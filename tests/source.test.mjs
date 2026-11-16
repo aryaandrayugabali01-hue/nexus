@@ -53,12 +53,15 @@ test('decimal parsing, hands quantity and multiplier validation', () => {
   assert.match(worker, /getLiveTradeMarketData\(symbol, '1m'\)/);
 });
 
-test('mobile layout includes integrated trade and amount controls', () => {
+test('mobile Trade follows ShariaEarn two-panel market and amount controls', () => {
   assert.match(APP_HTML, /id="trade-symbol"/);
   assert.match(APP_HTML, /id="trade-quantity"/);
   assert.match(APP_HTML, /data-trade-multiplier/);
   assert.match(APP_HTML, /data-trade-qty-step/);
-  assert.match(APP_HTML, /Hands Model/);
+  assert.match(APP_HTML, /nx-trade-market-grid/);
+  assert.match(APP_HTML, /nx-trade-chart-panel/);
+  assert.match(APP_HTML, /nx-trade-book-panel/);
+  assert.match(APP_HTML, /nx-trade-action-footer/);
   assert.match(APP_HTML, /data-trade-confirm/);
   assert.match(APP_HTML, /TRANSAKSI SEDANG DI PROSES/);
   assert.equal((APP_HTML.match(/function tradeView\(/g)||[]).length,1);
@@ -112,7 +115,7 @@ test('registration rate limit and market UI avoid claiming a live OHLC chart', (
   assert.match(worker, /registrationIp/);
   assert.match(worker, /Terlalu banyak percobaan registrasi/);
   assert.match(APP_HTML, /LIVE TICKER/);
-  assert.match(APP_HTML, /tradeCandleSvg\(m\?\.candles\)/);
+  assert.match(APP_HTML, /tradeCandleSvg\(m\?\.candles,price\)/);
   assert.match(APP_HTML, /Order Book/);
   assert.match(APP_HTML, /data-trade-period/);
   assert.doesNotMatch(APP_HTML, /Chart OHLC belum terhubung|Ilustrasi kedalaman · bukan antrean bursa/);
