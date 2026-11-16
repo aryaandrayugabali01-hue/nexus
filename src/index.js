@@ -716,8 +716,8 @@ async function routeApi(request, env, ctx) {
         FROM withdrawal_requests w JOIN users u ON u.id=w.user_id
       )`;
       const where = ` WHERE (?='all' OR type=?)
-        AND (?='' OR substr(COALESCE(reviewed_at,created_at),1,10)>=?)
-        AND (?='' OR substr(COALESCE(reviewed_at,created_at),1,10)<=?)
+        AND (?='' OR substr(COALESCE(completed.reviewed_at,completed.created_at),1,10)>=?)
+        AND (?='' OR substr(COALESCE(completed.reviewed_at,completed.created_at),1,10)<=?)
         AND (?='' OR instr(lower(id),lower(?))>0 OR instr(lower(COALESCE(user_phone,'')),lower(?))>0 OR instr(lower(COALESCE(bank,'')),lower(?))>0 OR instr(lower(COALESCE(account_number,'')),lower(?))>0)`;
       const binds = [type,type,dateFrom,dateFrom,dateTo,dateTo,search,search,search,search,search];
       const [countRow,pageRows,depositSummary,withdrawSummary] = await Promise.all([
