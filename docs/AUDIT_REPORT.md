@@ -165,15 +165,16 @@ Satu baris pengguna adalah akun kontrol Admin berstatus ACTIVE, bukan akun User 
 - Admin linked bank-account review is now present at `GET /api/admin/accounts` and in the Admin UI. It displays the bank/account data stored by NexusTrade and an internal verification flag; it does not independently verify ownership with a bank.
 
 ### Latest verified repository and deployment
-- Latest application UI source commit: `d4ac4e60596d759ca6f6b91b2c168f63a397376f`; final test assertion correction commit: `e86875becd570c1795dab4a44d525f0502adcbd2`.
-- GitHub `main` HEAD at the final application validation: `e86875becd570c1795dab4a44d525f0502adcbd2`.
-- GitHub Actions run `43869438893`: both `validate` and `deploy` jobs completed successfully.
-- Validation executed `npm run check && npm test`: **35 tests passed, 0 failed**. Coverage includes packed-source byte parity, browser-script parsing, Admin/Owner permission and control checks, audit metadata, role isolation, and the new Admin navigation panels.
-- Admin navigation now follows a ShariaEarn-style tabbed structure: Ringkasan, Deposit, Withdrawal, Trading, Saldo, Pengguna, Rekening, and Audit. Each tab switches the corresponding content panel; the existing API routes and authorization checks remain unchanged.
+- Admin navigation source commit: `d4ac4e60596d759ca6f6b91b2c168f63a397376f`; Owner bootstrap UI cleanup commit: `f8352eb52605e1f3f4bfed155e7cd1b42c92d5b7`; final regression-test correction commit: `911b19c689af43282234ea38e90962695f55e76a`.
+- GitHub `main` HEAD at the final application validation: `911b19c689af43282234ea38e90962695f55e76a`.
+- GitHub Actions run `43869973892`: both `validate` and `deploy` jobs completed successfully.
+- Validation executed `npm run check && npm test`: **36 tests passed, 0 failed**. Coverage includes packed-source byte parity, browser-script parsing, role isolation, Admin tab panels, audit metadata, and the separate Owner login/disabled-bootstrap contract.
+- Admin navigation uses eight responsive tabs: Ringkasan, Deposit, Withdrawal, Trading, Saldo, Pengguna, Rekening, and Audit. Every tab has a content panel and the client switches the panels without changing API permissions.
+- The obsolete “Owner Initialization” profile card and its submit handler were removed. Owner provisioning in the UI now uses only the dedicated `/owner/login` portal. With `OWNER_USERNAME` and `OWNER_PASSWORD` configured, the legacy bootstrap endpoint returns `OWNER_LOGIN_SEPARATE`; a successful first Owner login creates the control account and records `OWNER_LOGIN`.
 - Deployment completed the D1 migration check first. Wrangler reported **“No migrations to apply”**, then uploaded Worker `nexus`.
-- Cloudflare production Worker version: **57**, version ID `a84a83a4-586e-453f-85a9-8db8ffffc1aa`, with **100% traffic** in deployment `f2b63ea1-b0ad-4a49-86ae-eff70d0b2a00`.
+- Cloudflare production Worker version: **58**, version ID `b558016f-5711-45a8-8d2b-31409db63c08`, with **100% traffic** in deployment `e6711b53-77bf-47fd-837b-427bfb1dcbc9`.
 - Wrangler confirmed binding `DB (nexustrade-db)` and custom domain `nexustrade.web.id`.
-- The production workflow is serialized by branch-specific concurrency, cancels older in-progress runs, and ignores docs-only pushes under `docs/**`.
+- The production workflow serializes runs by branch, cancels older in-progress runs, and ignores docs-only pushes under `docs/**`.
 
 ### Production database inspection (read-only)
 - D1 database UUID remains `d67caf1c-4768-4dcb-bd3e-f80a0a5b050b`; database name remains `nexustrade-db`.
@@ -194,7 +195,8 @@ Satu baris pengguna adalah akun kontrol Admin berstatus ACTIVE, bukan akun User 
 | Owner console | **SESUAI (SOURCE + CI)** | Financial activity, proof viewer, user/role management, pause/resume, audit |
 | D1 migrations / foreign keys | **SESUAI** | 0001-0005 applied; no foreign-key violations |
 | Admin navigation parity | **SESUAI (SOURCE + CI)** | Eight responsive tabs with matching content panels; tests cover each panel and tab handler |
-| Worker deployment | **SESUAI** | Version 57, 100% traffic; run 43869438893 completed validate and deploy |
+| Owner login UI / bootstrap | **SESUAI (SOURCE + CI)** | Obsolete bootstrap card removed; separate Owner login is the only visible provisioning path |
+| Worker deployment | **SESUAI** | Version 58, 100% traffic; run 43869973892 completed validate and deploy |
 | Admin credential login | **BELUM DAPAT DIVERIFIKASI** | One prior ADMIN_LOGIN audit event exists; secret values are not readable through Cloudflare API |
 | Owner credential login | **BELUM DAPAT DIVERIFIKASI** | Owner secrets are configured, but no Owner row or successful Owner login exists yet |
 | Live public HTTP / health endpoint | **BELUM DAPAT DIVERIFIKASI** | Inspection environment could not fetch the public hostname; Cloudflare custom-domain binding itself is enabled |
