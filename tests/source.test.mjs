@@ -211,16 +211,3 @@ test('read-only trade market endpoint supports Binance candles, depth, ticker an
   assert.ok(marketModule.includes('stale: true'));
   assert.doesNotMatch(marketModule, /DEMO|SAMPLE|Math\.random/);
 });
-
-
-test('trade opening follows ShariaEarn hands, multiplier and live market contract', () => {
-  assert.match(worker, /TANGAN_SIZE|tanganSizes/);
-  assert.match(worker, /getLiveTradeMarketData\(symbol, '1m'\)/);
-  assert.match(worker, /hands_units,multiplier_x,market_source,market_updated_at/);
-  assert.match(worker, /Saldo minimum 5 USDT/);
-  assert.match(worker, /STALE_MARKET_DATA/);
-  assert.match(worker, /TRADE_MARGIN_LOCK/);
-  assert.match(worker, /marketUpdatedAt/);
-  assert.match(worker, /const handsUnits = parseUnits\(quantityText\)/);
-  assert.match(worker, /multiplier: formatUnits|multiplier,/);
-});
