@@ -13,6 +13,7 @@ const accountSecuritySchema = await readFile(new URL('../migrations/0006_account
 const inviteSchema = await readFile(new URL('../migrations/0007_invite_codes.sql', import.meta.url), 'utf8');
 const marketModule = await readFile(new URL('../src/market-data.js', import.meta.url), 'utf8');
 const auditTraceSchema = await readFile(new URL('../migrations/0009_audit_entity_lookup.sql', import.meta.url), 'utf8');
+const notificationSchema = await readFile(new URL('../migrations/0011_user_notifications.sql', import.meta.url), 'utf8');
 
 test('Nexus identity and independent Worker/D1 configuration', async () => {
   const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
@@ -251,4 +252,32 @@ test('Admin invitation manager issues one-time codes and never exposes stored ha
   assert.ok(ui.includes('data-admin-panel="invites"'));
   assert.ok(ui.includes('admin-invite-form'));
   assert.ok(ui.includes('Kode Undangan User'));
+});
+
+
+test('ShariaEarn Trade reference: live refresh, mobile two-panel layout and persistent position notifications', () => {
+  assert.match(APP_HTML, /nx-trade-market-grid/);
+  assert.match(APP_HTML, /nx-trade-chart-panel/);
+  assert.match(APP_HTML, /nx-trade-book-panel/);
+  assert.match(APP_HTML, /nx-trade-action-footer/);
+  assert.match(APP_HTML, /nx-trade-multipliers/);
+  assert.match(APP_HTML, /nx-trade-quantity/);
+  assert.match(APP_HTML, /tradeMarketTimer=window\.setInterval/);
+  assert.match(APP_HTML, /15000/);
+  assert.match(APP_HTML, /data-notifications-toggle/);
+  assert.match(APP_HTML, /data-notification-read/);
+  assert.match(APP_HTML, /data-notifications-read-all/);
+});
+
+test('Trade opened and settled events create deduplicated persistent User notifications', () => {
+  assert.match(notificationSchema, /CREATE TABLE IF NOT EXISTS user_notifications/);
+  assert.match(notificationSchema, /dedupe_key TEXT NOT NULL UNIQUE/);
+  assert.match(notificationSchema, /is_read INTEGER NOT NULL DEFAULT 0/);
+  assert.match(worker, /path === '\/api\/notifications' && method === 'GET'/);
+  assert.match(worker, /path === '\/api\/notifications' && method === 'POST'/);
+  assert.match(worker, /trade-open:/);
+  assert.match(worker, /trade-settled:/);
+  assert.match(worker, /Trade Dibuka/);
+  assert.match(worker, /Trade Profit/);
+  assert.match(worker, /TRADE_SETTLEMENT/);
 });
