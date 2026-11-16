@@ -135,7 +135,7 @@ function formatUnits(units) {
 function parseAssetUnits(value, asset) {
   if (asset === 'IDR') {
     const text = String(value ?? '').trim();
-    if (!/^[1-9]\\d{0,11}$/.test(text)) throw Object.assign(new Error('Nominal IDR harus rupiah bulat tanpa desimal.'), { status: 400 });
+    if (!/^[1-9]\d{0,11}$/.test(text)) throw Object.assign(new Error('Nominal IDR harus rupiah bulat tanpa desimal.'), { status: 400 });
     const units = Number(text);
     if (!Number.isSafeInteger(units) || units > 999999999999) throw Object.assign(new Error('Nominal IDR berada di luar batas.'), { status: 400 });
     return units;
@@ -144,7 +144,7 @@ function parseAssetUnits(value, asset) {
   if (!Number.isInteger(decimals)) throw Object.assign(new Error('Aset tidak tersedia untuk wallet.'), { status: 400 });
   const text = String(value ?? '').trim().replace(',', '.');
   const pieces = text.split('.');
-  if (!/^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]+)?$/.test(text) || (pieces[1] || '').length > decimals) {
+  if (!/^(?:0|[1-9][0-9]{0,11})(?:\.[0-9]+)?$/.test(text) || (pieces[1] || '').length > decimals) {
     throw Object.assign(new Error('Nominal aset tidak valid.'), { status: 400 });
   }
   const [whole, fraction = ''] = pieces;
@@ -615,8 +615,10 @@ async function routeApi(request, env, ctx) {
     const targetScale = toAsset === 'IDR' ? 1 : UNIT;
     const toUnits = Math.round(receivedAmount * targetScale);
     const feeUnits = 0;
-    const fromPrice = fromAsset === 'IDR' ? 1 / rateIdr : 1;
-    const toPrice = toAsset === 'IDR' ? 1 / rateIdr : 1;
+    const usdtRate = asset === 'USDT' ? rateIdr : (await getLiveUsdtIdrRate()).rate;
+    const assetPriceUsdt = asset === 'USDT' ? 1 : rateIdr / usdtRate;
+    const fromPrice = fromAsset === 'IDR' ? 1 / usdtRate : assetPriceUsdt;
+    const toPrice = toAsset === 'IDR' ? 1 / usdtRate : assetPriceUsdt;
     if (!Number.isSafeInteger(toUnits) || toUnits <= 0) return fail('Hasil konversi tidak valid.', 400, 'INVALID_EXCHANGE_RESULT');
     const ticket = await beginIdempotency(env, user.id, 'exchange', request, { fromAsset, toAsset, fromUnits });
     if (ticket.response) return ticket.response;
