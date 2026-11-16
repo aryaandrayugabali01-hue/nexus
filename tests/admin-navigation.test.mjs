@@ -9,7 +9,7 @@ test('Admin console has ShariaEarn-style section tabs and working panels', () =>
     assert.ok(APP_HTML.includes("['" + tab + "'"), 'missing Admin tab definition: ' + tab);
     assert.ok(APP_HTML.includes('data-admin-panel="' + tab + '"'), 'missing Admin panel: ' + tab);
   }
-  assert.ok(APP_HTML.includes('data-admin-tab="'+x[0]+'"'));
+  assert.ok(APP_HTML.includes("data-admin-tab=\"'+x[0]+'\""));
   assert.ok(APP_HTML.includes('function applyAdminTab()'));
   assert.ok(APP_HTML.includes('panel.style.display=panel.dataset.adminPanel===active'));
   assert.ok(APP_HTML.includes('state.adminTab=b.dataset.adminTab'));
