@@ -218,7 +218,7 @@ The follow-up security hardening was merged to `main` in commit `3e87edead5c5cec
 
 ### Verification boundaries
 
-The final Worker deployment after PR #2 is confirmed at 100% traffic: deployment `be20e03d-567e-4066-9c4a-3bfcedd41b4b`, version `3bb8c377-42ee-426e-a4ba-3e5d5918422d`, created `2026-11-16T12:28:54.782286Z`. Its deployed source map matches GitHub `main` `src/index.js` and `src/ui.js` byte-for-byte, including the frozen-control-account login guard and proof/logout audit events.
+The final Worker source is deployed to 100% traffic. The production source map has been compared with GitHub `main` and both `src/index.js` and `src/ui.js` match byte-for-byte, including the frozen-control-account login guard and proof/logout audit events. Documentation-only commits can trigger another deployment of the same source, so deployment identifiers may advance while the source remains identical.
 
 The GitHub connector did not expose a commit status/check entry or workflow-run log for the final push. The repository workflow is configured to run `npm run check && npm test` before the deployment job, but the Node test results could not be independently retrieved in this audit. Cloudflare successfully loaded and deployed the Worker module; this does not replace a separately verified Node test report.
 
