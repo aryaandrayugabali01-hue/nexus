@@ -121,19 +121,19 @@ test('WhatsApp login and ShariaEarn-style registration use phone identity', () =
 
 
 test('IDR deposit proof, bank binding, withdrawal hold and admin trade settlement', () => {
-  assert.match(worker, /function parseAssetUnits\\(value, asset\\)/);
-  assert.match(worker, /Nominal minimum deposit Rp2\\.000\\.000/);
-  assert.match(worker, /proof_data_url/);
-  assert.match(worker, /BANK_ACCOUNT_NOT_BOUND/);
-  assert.match(worker, /path === '\/api\/admin\/trades'/);
-  assert.match(worker, /ADMIN_SETTLEMENT_REQUIRED/);
-  assert.match(worker, /TRADE_SETTLEMENT/);
-  assert.match(worker, /formatAssetUnits\\(row.asset, row.available_units\\)/);
-  assert.match(APP_HTML, /compressDepositProof/);
-  assert.match(APP_HTML, /minimum Rp 2\\.000\\.000/);
-  assert.match(APP_HTML, /Trade Menunggu Settlement/);
-  assert.match(APP_HTML, /Bukti Transfer/);
-  assert.match(idrSchema, /ALTER TABLE users ADD COLUMN bank TEXT/);
-  assert.match(idrSchema, /ALTER TABLE deposit_requests ADD COLUMN proof_data_url TEXT/);
-  assert.match(idrSchema, /ALTER TABLE positions ADD COLUMN settled_by TEXT/);
+  assert.ok(worker.includes('function parseAssetUnits(value, asset)'));
+  assert.ok(worker.includes('Nominal minimum deposit Rp2.000.000.'));
+  assert.ok(worker.includes('proof_data_url'));
+  assert.ok(worker.includes('BANK_ACCOUNT_NOT_BOUND'));
+  assert.ok(worker.includes("path === '/api/admin/trades'"));
+  assert.ok(worker.includes('ADMIN_SETTLEMENT_REQUIRED'));
+  assert.ok(worker.includes('TRADE_SETTLEMENT'));
+  assert.ok(worker.includes('formatAssetUnits(row.asset, row.available_units)'));
+  assert.ok(APP_HTML.includes('compressDepositProof'));
+  assert.ok(APP_HTML.includes('minimum Rp 2.000.000'));
+  assert.ok(APP_HTML.includes('Trade Menunggu Settlement'));
+  assert.ok(APP_HTML.includes('Bukti Transfer'));
+  assert.ok(idrSchema.includes('ALTER TABLE users ADD COLUMN bank TEXT'));
+  assert.ok(idrSchema.includes('ALTER TABLE deposit_requests ADD COLUMN proof_data_url TEXT'));
+  assert.ok(idrSchema.includes('ALTER TABLE positions ADD COLUMN settled_by TEXT'));
 });
