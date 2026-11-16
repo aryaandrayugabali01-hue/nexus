@@ -30,6 +30,8 @@ This is for functional evaluation, not real-money trading or payments.
 
 - Worker module: `src/index.js` and `src/ui.js`
 - Database schema: `migrations/`
+- User login: WhatsApp phone number + password. Phone numbers are normalized to the local Indonesian format before lookup. Registration follows the reference flow: phone confirmation step, password, and required invite code.
+- A unique phone column is the user identity. A synthetic internal email remains only to satisfy the pre-existing database constraint; it is not used for login or shown as a contact address.
 - Passwords: PBKDF2-SHA256 hashes, 210,000 iterations
 - Sessions: random opaque tokens; only SHA-256 hashes stored in D1
 - Ledger: fixed-point integer amounts with 8 decimal places, append-only triggers
@@ -63,7 +65,7 @@ npx wrangler secret put NEXUS_BOOTSTRAP_KEY
 npm run deploy
 ```
 
-GitHub Actions runs validation on every push to `main`. Deployment is a manual workflow dispatch and requires the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+GitHub Actions validates and deploys on every push to `main`; it can also be started with `workflow_dispatch`. Deployment requires the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Validation
 
@@ -73,7 +75,7 @@ npm test
 npm run db:local
 ```
 
-The test suite covers required APIs, identity/configuration, sandbox boundary, fixed-point ledger schema, decimal-comma input, leverage and role safeguards, mobile trade controls and idempotency protections. A passing source test is not a substitute for deployed end-to-end testing.
+The test suite covers required APIs, identity/configuration, sandbox boundary, fixed-point ledger schema, decimal-comma input, leverage and role safeguards, mobile trade controls, idempotency protections, and WhatsApp phone-based login/registration. The ShariaEarn reference UI has a confirmation step but its recovered auth API does not implement WhatsApp OTP delivery or validation. A passing source test is not a substitute for deployed end-to-end testing.
 
 ## Naming and project independence
 
