@@ -53,11 +53,15 @@ test('decimal parsing, hands quantity and multiplier validation', () => {
 });
 
 test('mobile layout includes integrated trade and amount controls', () => {
-  assert.match(APP_HTML, /id="margin-input" inputmode="decimal"/);
-  assert.match(APP_HTML, /data-margin-step="\+"/);
-  assert.ok(APP_HTML.includes("['0.01','1','5','10','25','50','100']"));
-  assert.match(APP_HTML, /id="price-chart"/);
-  assert.match(APP_HTML, /Order book snapshot/);
+  assert.match(APP_HTML, /id="trade-symbol"/);
+  assert.match(APP_HTML, /id="trade-quantity"/);
+  assert.match(APP_HTML, /data-trade-multiplier/);
+  assert.match(APP_HTML, /data-trade-qty-step/);
+  assert.match(APP_HTML, /Hands Model/);
+  assert.match(APP_HTML, /data-trade-confirm/);
+  assert.match(APP_HTML, /TRANSAKSI SEDANG DI PROSES/);
+  assert.equal((APP_HTML.match(/function tradeView\(/g)||[]).length,1);
+  assert.doesNotMatch(APP_HTML,/id="margin-input"/);
   assert.match(APP_HTML, /Home/);
   assert.match(APP_HTML, /Transaksi/);
   assert.match(APP_HTML, /Trade/);
