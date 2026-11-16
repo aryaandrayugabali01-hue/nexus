@@ -6,6 +6,7 @@ const SYMBOLS = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT', 'DOGEUSD
 const UNIT = 100000000;
 const MAX_UNITS = 1000000000000000;
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
+const PASSWORD_HASH_ITERATIONS = 100000;
 const DEMO_PRICES = {
   BTCUSDT: { price: 92000, change24h: 1.35, name: 'Bitcoin' },
   ETHUSDT: { price: 3150, change24h: 0.82, name: 'Ethereum' },
@@ -67,7 +68,7 @@ async function digest(value) {
   return base64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)));
 }
 async function hashPassword(password) {
-  const iterations = 210000;
+  const iterations = PASSWORD_HASH_ITERATIONS;
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, key, 256);
@@ -77,7 +78,7 @@ async function verifyPassword(password, stored) {
   const [kind, count, saltText, expectedText] = String(stored || '').split('$');
   if (kind !== 'pbkdf2' || !count || !saltText || !expectedText) return false;
   const iterations = Number(count);
-  if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 500000) return false;
+  if (!Number.isInteger(iterations) || iterations !== PASSWORD_HASH_ITERATIONS) return false;
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: fromBase64(saltText), iterations, hash: 'SHA-256' }, key, 256);
   const actual = new Uint8Array(bits);

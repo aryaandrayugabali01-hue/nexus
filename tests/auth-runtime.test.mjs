@@ -1,0 +1,191 @@
+import assert from 'node:assert/strict';
+import { createHash, webcrypto } from 'node:crypto';
+import test from 'node:test';
+import app from '../src/index.js';
+
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+const INVITE = 'NXSK82MHOGE0';
+const INVITE_HASH = createHash('sha256').update(INVITE).digest('base64');
+
+class FakeD1 {
+  constructor() {
+    this.inviteUses = 0;
+    this.users = [];
+    this.wallets = [];
+    this.ledger = [];
+    this.sessions = [];
+    this.audit = [];
+    this.authAttempts = new Map();
+  }
+
+  prepare(sql) {
+    const db = this;
+    const statement = {
+      sql,
+      args: [],
+      bind(...args) { this.args = args; return this; },
+      first() { return db.first(this.sql, this.args); },
+      run() { return db.run(this.sql, this.args); },
+      all() { return Promise.resolve({ results: [] }); }
+    };
+    return statement;
+  }
+
+  async first(sql, args) {
+    if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
+    if (sql.includes('SELECT blocked_until FROM auth_attempts')) {
+      return { blocked_until: this.authAttempts.get(args[0])?.blocked_until || 0 };
+    }
+    if (sql.includes('SELECT code_hash FROM invite_codes')) {
+      return args[0] === INVITE_HASH && this.inviteUses === 0
+        ? { code_hash: INVITE_HASH }
+        : null;
+    }
+    if (sql.includes('SELECT id FROM users WHERE phone=? LIMIT 1')) {
+      const user = this.users.find(row => row.phone === args[0]);
+      return user ? { id: user.id } : null;
+    }
+    if (sql.includes('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=?')) {
+      return this.users.find(row => row.phone === args[0]) || null;
+    }
+    if (sql.includes('FROM sessions s JOIN users u')) {
+      const [tokenHash, now] = args;
+      const session = this.sessions.find(row => row.token_hash === tokenHash && row.expires_at > now);
+      if (!session) return null;
+      const user = this.users.find(row => row.id === session.user_id);
+      if (!user || user.status !== 'ACTIVE') return null;
+      return {
+        id: user.id, email: user.phone || user.display_name, phone: user.phone,
+        display_name: user.display_name, role: user.role, status: user.status,
+        created_at: user.created_at, bank: null, account_number: null,
+        account_name: null, is_verified: 0
+      };
+    }
+    throw new Error('Unexpected fake D1 first() query: ' + sql);
+  }
+
+  async run(sql, args) {
+    if (sql.includes('INSERT INTO auth_attempts')) {
+      const [key] = args;
+      const current = this.authAttempts.get(key) || { attempts: 0, blocked_until: 0 };
+      this.authAttempts.set(key, { ...current, attempts: current.attempts + 1 });
+      return { meta: { changes: 1 } };
+    }
+    if (sql.includes('DELETE FROM auth_attempts')) {
+      this.authAttempts.delete(args[0]);
+      return { meta: { changes: 1 } };
+    }
+    if (sql.includes('INSERT INTO sessions')) {
+      const [token_hash, user_id, expires_at] = args;
+      this.sessions.push({ token_hash, user_id, expires_at });
+      return { meta: { changes: 1 } };
+    }
+    if (sql.includes('INSERT INTO audit_logs')) {
+      this.audit.push(args);
+      return { meta: { changes: 1 } };
+    }
+    throw new Error('Unexpected fake D1 run() query: ' + sql);
+  }
+
+  async batch(statements) {
+    const results = [];
+    let lastChanges = 0;
+    for (const statement of statements) {
+      const { sql, args } = statement;
+      if (sql.startsWith('UPDATE invite_codes')) {
+        lastChanges = this.inviteUses === 0 && args[1] === INVITE_HASH ? 1 : 0;
+        if (lastChanges) this.inviteUses += 1;
+      } else if (sql.startsWith('INSERT INTO users')) {
+        if (lastChanges === 1) {
+          const [id,email,phone,invite_code_used,display_name,password_hash] = args;
+          this.users.push({
+            id,email,phone,invite_code_used,display_name,password_hash,
+            role:'user',status:'ACTIVE',created_at:new Date().toISOString()
+          });
+          lastChanges = 1;
+        } else lastChanges = 0;
+      } else if (sql.startsWith('INSERT INTO wallets')) {
+        const [userId,asset] = args;
+        if (this.users.some(row => row.id === userId)) {
+          this.wallets.push({ user_id:userId,asset,available_units:0,locked_units:0 });
+          lastChanges = 1;
+        } else lastChanges = 0;
+      } else if (sql.startsWith('UPDATE wallets SET available_units=? WHERE user_id=?')) {
+        const [amount,userId] = args;
+        const wallet = this.wallets.find(row => row.user_id === userId && row.asset === 'USDT');
+        if (wallet) { wallet.available_units = amount; lastChanges = 1; }
+        else lastChanges = 0;
+      } else if (sql.startsWith('INSERT INTO ledger')) {
+        this.ledger.push(args);
+        lastChanges = 1;
+      } else if (sql.startsWith('INSERT INTO audit_logs')) {
+        this.audit.push(args);
+        lastChanges = 1;
+      } else {
+        throw new Error('Unexpected fake D1 batch() query: ' + sql);
+      }
+      results.push({ meta: { changes: lastChanges } });
+    }
+    return results;
+  }
+}
+
+function request(path, body, headers = {}) {
+  return new Request('https://nexustrade.web.id' + path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: { 'Content-Type':'application/json', 'CF-Connecting-IP':'203.0.113.10', ...headers },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+}
+
+test('password hashing uses the Cloudflare Workers WebCrypto iteration ceiling', () => {
+  const constant = sourceText.match(/const PASSWORD_HASH_ITERATIONS = (\d+);/);
+  assert.ok(constant, 'shared password iteration constant must exist');
+  assert.equal(Number(constant[1]), 100000);
+  assert.ok(sourceText.includes('const iterations = PASSWORD_HASH_ITERATIONS;'));
+  assert.ok(sourceText.includes('iterations !== PASSWORD_HASH_ITERATIONS'));
+});
+
+const sourceText = (await import('node:fs')).readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
+
+test('registration creates an account, wallet, ledger, session, and a reusable login path', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const response = await app.fetch(request('/api/auth/register', {
+    phone:'081234567890', password:'NexusTest!2026', inviteCode:INVITE
+  }), env, {});
+  assert.equal(response.status, 201);
+  assert.match(response.headers.get('Set-Cookie') || '', /nexus_session=.*HttpOnly; Secure/);
+  assert.equal(DB.users.length, 1);
+  assert.equal(DB.wallets.length, 8);
+  assert.equal(DB.ledger.length, 1);
+  assert.equal(DB.sessions.length, 1);
+  assert.equal(DB.inviteUses, 1);
+
+  const cookie = response.headers.get('Set-Cookie').split(';')[0];
+  const me = await app.fetch(request('/api/auth/me', undefined, { Cookie:cookie }), env, {});
+  assert.equal(me.status, 200);
+  assert.equal((await me.json()).user.role, 'user');
+
+  const login = await app.fetch(request('/api/auth/login', {
+    phone:'081234567890', password:'NexusTest!2026'
+  }), env, {});
+  assert.equal(login.status, 200);
+  assert.equal(DB.sessions.length, 2);
+});
+
+test('an invitation code cannot create a second account', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const first = await app.fetch(request('/api/auth/register', {
+    phone:'081234567890', password:'NexusTest!2026', inviteCode:INVITE
+  }), env, {});
+  assert.equal(first.status, 201);
+  const second = await app.fetch(request('/api/auth/register', {
+    phone:'081234567891', password:'NexusTest!2026', inviteCode:INVITE
+  }), env, {});
+  assert.equal(second.status, 403);
+  assert.equal((await second.json()).error.code, 'INVALID_INVITE_CODE');
+  assert.equal(DB.users.length, 1);
+});
