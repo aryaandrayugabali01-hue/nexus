@@ -239,7 +239,22 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.id.endsWith(
   const endpoint=state.portal==='admin'?'/api/admin/login':'/api/owner/login';
   const res=await api(endpoint,{method:'POST',body:data});
   state.user=res.user;state.page=state.portal==='owner'?'owner':'admin';
-  render();toast('Login '+(state.portal==='owner'?'Owner':'Admin')+' berhasil.');
+  const app=$('#app');
+  document.body.classList.toggle('auth-screen',false);
+  document.title='NexusTrade | '+(state.portal==='owner'?'OWNER':'ADMIN');
+  $('#whoami').textContent=res.user.display_name+' · '+res.user.role;
+  $('#live-status').textContent=state.portal==='owner'?'OWNER PORTAL':'ADMIN PORTAL';
+  $('#bottom').style.display='none';
+  app.innerHTML='<div class="empty">Memuat '+(state.portal==='owner'?'Owner Console':'Admin Console')+'…</div>';
+  try{
+    const dashboard=state.portal==='owner'?await ownerView():await adminView();
+    if(state.page==='admin'){app.innerHTML=dashboard;applyAdminTab();}
+    else app.innerHTML=dashboard;
+    toast('Login '+(state.portal==='owner'?'Owner':'Admin')+' berhasil.');
+  }catch(err){
+    app.innerHTML='<section class="card"><h3>Dashboard '+(state.portal==='owner'?'Owner':'Admin')+' belum dapat dimuat</h3><p class="muted">'+esc(err.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';
+    toast(err.message);
+  }
 }if(f.id==='auth-form'){
   if(state.tab==='login'){
     const res=await api('/api/auth/login',{method:'POST',body:data});
