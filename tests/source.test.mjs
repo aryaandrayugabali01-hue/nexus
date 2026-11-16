@@ -188,7 +188,7 @@ test('invitation codes are validated by SHA-256 hash and never stored in clear t
   ]) assert.ok(inviteSchema.includes(hash));
   assert.match(inviteSchema, /code_hash TEXT NOT NULL UNIQUE/);
   assert.ok(worker.includes('const inviteHash = await digest(inviteCode)'));
-  assert.ok(worker.includes('WHERE code_hash=? AND is_active=1 LIMIT 1'));
+  assert.ok(worker.includes('WHERE code_hash=? AND is_active=1 AND use_count=0 LIMIT 1'));
   assert.ok(worker.includes('inviteCodeHash: inviteHash'));
   assert.doesNotMatch(inviteSchema, /NXSK82MHOGE0|NXO5J94L0GTO|NXO2VW4D6TTY|NX215215F32Y|NXVUKGW3RJ13/);
 });
