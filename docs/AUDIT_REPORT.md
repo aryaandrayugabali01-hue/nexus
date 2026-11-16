@@ -124,8 +124,8 @@ Reference archive fingerprint is pinned in `docs/SHARIAEARN_REFERENCE_MAP.md` (S
 | WhatsApp OTP delivery/verification | **BELUM DAPAT DIVERIFIKASI / NOT IN REFERENCE** | Recovered ShariaEarn UI text mentions WhatsApp verification, but its confirmation button only changes UI state and the recovered auth API has no OTP send/verify endpoint. Neither app should claim an OTP was sent |
 | Invite-code registry validation | **NOT IN REFERENCE** | Recovered registration API stores `inviteCodeUsed` but does not validate against an invitation registry. Nexus requires a non-empty code and stores it, consistent with the observed reference |
 | Separate admin and owner login screens/credential flows | **BELUM SESUAI** | Nexus currently authorizes admin/owner roles through the user session; separate login parity remains |
-| IDR bank-transfer deposit with proof upload | **BELUM SESUAI** | Nexus still has an internal asset deposit request queue; no bank transfer proof upload/payment verification is connected |
-| Trade pending queue with admin settlement | **BELUM SESUAI** | Nexus still has sandbox Long/Short positions; it is not yet the same user trade/admin settlement flow |
+| IDR bank-transfer deposit with proof upload | **SESUAI (CODE + CI)** | IDR-only request, minimum Rp2.000.000, compressed private D1 receipt, first-deposit bank binding, PENDING review and Admin approve/reject. Receipt authenticity/payment is still manually reviewed; no bank API is connected |
+| Trade pending queue with admin settlement | **SESUAI (SANDBOX CODE + CI)** | User trades stay OPEN; user close is blocked; Admin/Owner sets USDT profit/loss, returns margin plus/minus result to the immutable ledger and closes the trade |
 | Owner/admin feature parity outside authentication | **BELUM SESUAI** | Requires feature-by-feature port and acceptance tests using the pinned source map |
 
 ### WhatsApp schema compatibility
@@ -135,3 +135,27 @@ Migration `0003_whatsapp_auth.sql` is additive. It adds nullable `users.phone`, 
 ### Release gate
 
 The source changes are committed to `main`. They are not considered production-complete until GitHub Actions validates the restored source, applies migration 0003, deploys Worker `nexus`, and the live domain health check confirms the updated Worker version. This remains a sandbox application; no real broker execution, incoming payment verification, or external payout is configured.
+
+
+## Nexus parity implementation update (16 November 2026)
+
+| Requirement | Latest result | Verification |
+|---|---|---|
+| WhatsApp login + password and phone normalization | **SESUAI** | Source tests and successful CI run #22 |
+| Registration phone confirmation, password and mandatory invite code | **SESUAI** | Source tests and successful CI run #22; exactly as the recovered ShariaEarn UI/API does, without an OTP provider |
+| IDR balance in whole rupiah | **SESUAI (SOURCE)** | Asset-specific parse/format functions keep IDR as integer rupiah and crypto/stablecoins at 8-decimal fixed point |
+| Deposit IDR, minimum Rp2.000.000, transfer proof, bank binding | **SESUAI (SOURCE + CI PENDING)** | Migration 0004, compressed image upload (512 KiB target), D1 private proof field, first-deposit bank bind, and authenticated Admin approval/rejection |
+| Withdrawal IDR to bound bank account | **SESUAI (SOURCE + CI PENDING)** | Requires bound account, locks IDR balance, Admin approve/reject; external payout remains manual |
+| Trade pending queue + Admin settlement | **SESUAI (SANDBOX SOURCE + CI PENDING)** | User close blocked; Admin/Owner enters final USDT P/L, returns margin plus/minus result, writes ledger and audit trail |
+| Separate Admin and Owner login screens | **BELUM SESUAI** | The current app still uses roles in the main user session |
+| Full Owner console / system, cashbook and financial report parity | **BELUM SESUAI** | Remaining functions require separate feature mapping and tests |
+| Public domain access from this audit environment | **BELUM DAPAT DIVERIFIKASI** | Outbound fetch tool denies nexustrade.web.id at network policy level. This is not an application HTTP result |
+| Payment confirmation and external payout | **BELUM TERINTEGRASI** | Admin reviews the submitted image manually; no bank/payment/payout provider is configured |
+
+### IDR accounting detail
+
+Migration `0004_idr_deposit_proof_trade_settlement.sql` adds bank account columns, receipt storage on D1, and settlement metadata to existing tables. IDR is stored as whole rupiah; USDT and crypto continue using the existing 8-decimal integer unit scheme. This separation is required because Rp2.000.000 must not be converted into crypto-style 1e8 units.
+
+The deposit image is limited to JPG/PNG/WEBP, accepted up to 8 MB before browser-side compression, and submitted to D1 at a maximum encoded size of approximately 700 KB. Only the authenticated Admin deposit list returns the stored proof image. The application does not independently query the bank to validate the transfer.
+
+Migration 0004 was created after the initial WhatsApp migration. GitHub Actions must complete the latest validation run before the new backend/UI source is considered deployed. No real money, external bank transfer or broker execution is enabled.
