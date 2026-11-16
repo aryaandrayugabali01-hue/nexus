@@ -50,6 +50,9 @@ class FakeD1 {
     if (sql.includes('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=?')) {
       return this.users.find(row => row.phone === args[0]) || null;
     }
+    if (sql.includes('SELECT id,email,display_name,role,status FROM users WHERE email=?')) {
+      return this.users.find(row => row.email === args[0]) || null;
+    }
     if (sql.includes('FROM sessions s JOIN users u')) {
       const [tokenHash, now] = args;
       const session = this.sessions.find(row => row.token_hash === tokenHash && row.expires_at > now);
@@ -81,6 +84,19 @@ class FakeD1 {
       const [token_hash, user_id, expires_at] = args;
       this.sessions.push({ token_hash, user_id, expires_at });
       return { meta: { changes: 1 } };
+    }
+    if (sql.includes('INSERT OR IGNORE INTO users')) {
+      const [id,email,display_name,role] = args;
+      if (!this.users.some(row => row.email === email)) {
+        this.users.push({ id,email,display_name,role,status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString() });
+      }
+      return { meta: { changes: 1 } };
+    }
+    if (sql.includes('UPDATE users SET display_name=?')) {
+      const [displayName,,id] = args;
+      const user = this.users.find(row => row.id === id);
+      if (user) user.display_name = displayName;
+      return { meta: { changes: user ? 1 : 0 } };
     }
     if (sql.includes('INSERT INTO audit_logs')) {
       this.audit.push(args);
@@ -188,4 +204,39 @@ test('an invitation code cannot create a second account', async () => {
   assert.equal(second.status, 403);
   assert.equal((await second.json()).error.code, 'INVALID_INVITE_CODE');
   assert.equal(DB.users.length, 1);
+});
+
+test('Admin and Owner credentials establish separate role-validated sessions', async () => {
+  const DB = new FakeD1();
+  const env = {
+    DB,
+    ADMIN_USERNAME:'runtime-admin',
+    ADMIN_PASSWORD:'AdminRuntime!2026',
+    OWNER_USERNAME:'runtime-owner',
+    OWNER_PASSWORD:'OwnerRuntime!2026'
+  };
+
+  const adminLogin = await app.fetch(request('/api/admin/login', {
+    username:env.ADMIN_USERNAME, password:env.ADMIN_PASSWORD
+  }), env, {});
+  assert.equal(adminLogin.status, 200);
+  const adminCookie = adminLogin.headers.get('Set-Cookie').split(';')[0];
+  assert.match(adminLogin.headers.get('Set-Cookie'), /^nexus_admin_session=/);
+  const adminSession = await app.fetch(request('/api/admin/login', undefined, { Cookie:adminCookie }), env, {});
+  assert.equal(adminSession.status, 200);
+  assert.equal((await adminSession.json()).user.role, 'admin');
+  const adminOnOwnerRoute = await app.fetch(request('/api/owner/login', undefined, { Cookie:adminCookie }), env, {});
+  assert.equal(adminOnOwnerRoute.status, 401);
+
+  const ownerLogin = await app.fetch(request('/api/owner/login', {
+    username:env.OWNER_USERNAME, password:env.OWNER_PASSWORD
+  }), env, {});
+  assert.equal(ownerLogin.status, 200);
+  const ownerCookie = ownerLogin.headers.get('Set-Cookie').split(';')[0];
+  assert.match(ownerLogin.headers.get('Set-Cookie'), /^nexus_owner_session=/);
+  const ownerSession = await app.fetch(request('/api/owner/login', undefined, { Cookie:ownerCookie }), env, {});
+  assert.equal(ownerSession.status, 200);
+  assert.equal((await ownerSession.json()).user.role, 'owner');
+  const ownerOnAdminRoute = await app.fetch(request('/api/admin/login', undefined, { Cookie:ownerCookie }), env, {});
+  assert.equal(ownerOnAdminRoute.status, 401);
 });
