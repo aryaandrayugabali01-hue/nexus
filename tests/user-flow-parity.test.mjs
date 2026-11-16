@@ -42,7 +42,7 @@ test('wallet and other User data do not wait for the market feed', () => {
 });
 
 test('first-deposit bank details are serialized inside the deposit form', () => {
-  assert.ok(ui.includes('id=\\"deposit-form\\">'+bankBinding));
+  assert.ok(ui.includes('id="deposit-form">'+bankBinding));
   assert.ok(ui.includes('name="bank"'));
   assert.ok(ui.includes('name="accountNumber"'));
   assert.ok(ui.includes('name="accountName"'));
