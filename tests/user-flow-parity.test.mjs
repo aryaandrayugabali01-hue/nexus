@@ -31,7 +31,12 @@ test('Home exposes the four ShariaEarn-style User quick actions and selects the 
 test('wallet and other User data do not wait for the market feed', () => {
   assert.ok(ui.includes("api('/api/market').then"));
   assert.ok(ui.includes('Promise.allSettled([api(\'/api/wallet\'),api(\'/api/transactions\'),api(\'/api/trading/positions\')])'));
-  assert.ok(worker.includes('Promise.allSettled([walletRows(env, user.id), marketData()])'));
+  const walletStart=worker.indexOf("if (path === '/api/wallet' && method === 'GET') {");
+  const walletEnd=worker.indexOf("if (path === '/api/transactions' && method === 'GET') {",walletStart);
+  const walletRoute=worker.slice(walletStart,walletEnd);
+  assert.ok(walletStart>=0&&walletEnd>walletStart);
+  assert.ok(walletRoute.includes('walletRows(env, user.id)'));
+  assert.ok(!walletRoute.includes('marketData()'));
   assert.ok(worker.includes('marketAvailable: priceAvailable'));
 });
 
