@@ -15,3 +15,12 @@ test('password change audit stores request context', () => {
 test('owner bootstrap audit stores request context', () => {
   assert.ok(source.includes("audit(env, { ...user, role: 'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request)"));
 });
+
+const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+
+test('Admin bank-account review is connected to its protected API', () => {
+  assert.ok(source.includes("path === '/api/admin/accounts' && method === 'GET'"));
+  assert.ok(source.includes('FROM users u WHERE u.account_number IS NOT NULL'));
+  assert.ok(ui.includes("api('/api/admin/accounts')"));
+  assert.ok(ui.includes('Rekening Pengguna'));
+});
