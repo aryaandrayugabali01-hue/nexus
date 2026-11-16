@@ -28,7 +28,7 @@ The ShariaEarn++ public URLs /, /?admin and /owner could not be retrieved by thi
 - D1 binding DB matched UUID d67caf1c-4768-4dcb-bd3e-f80a0a5b050b.
 - D1 nexustrade-db is in APAC.
 - Cloudflare secret-name inventory: ADMIN_PASSWORD, ADMIN_USERNAME, NEXUS_BOOTSTRAP_KEY, OWNER_PASSWORD, OWNER_USERNAME.
-- Secret values are not exposed by Cloudflare's secret inventory API. Their contents and validity are unknown. Source scan shows only NEXUS_BOOTSTRAP_KEY is consumed by the current runtime; the four ADMIN/OWNER username/password bindings are not referenced by the current source.
+- Secret values are not exposed by Cloudflare's secret inventory API, so their correctness cannot be verified by inspection. The active Worker source reads ADMIN_USERNAME/ADMIN_PASSWORD and OWNER_USERNAME/OWNER_PASSWORD for separate Admin and Owner control login. NEXUS_BOOTSTRAP_KEY remains a legacy bootstrap fallback.
 
 ## Production D1 audit
 
@@ -134,7 +134,7 @@ Migration `0003_whatsapp_auth.sql` is additive. It adds nullable `users.phone`, 
 
 ### Release gate
 
-The source changes are committed to `main`. They are not considered production-complete until GitHub Actions validates the restored source, applies migration 0003, deploys Worker `nexus`, and the live domain health check confirms the updated Worker version. This remains a sandbox application; no real broker execution, incoming payment verification, or external payout is configured.
+Earlier source changes were committed to `main`. The Admin/Owner finalization work in this report is staged on `finalization/admin-owner-20261116`; it is not production-complete until this branch is promoted to `main`, GitHub Actions validates the restored source, applies pending migrations and deploys Worker `nexus`, and the updated Worker can be verified. This remains a sandbox application; no real broker execution, incoming payment verification, or external payout is configured.
 
 
 ## Nexus parity implementation update (16 November 2026)
@@ -147,7 +147,7 @@ The source changes are committed to `main`. They are not considered production-c
 | Deposit IDR, minimum Rp2.000.000, transfer proof, bank binding | **SESUAI (SOURCE + CI PENDING)** | Migration 0004, compressed image upload (512 KiB target), D1 private proof field, first-deposit bank bind, and authenticated Admin approval/rejection |
 | Withdrawal IDR to bound bank account | **SESUAI (SOURCE + CI PENDING)** | Requires bound account, locks IDR balance, Admin approve/reject; external payout remains manual |
 | Trade pending queue + Admin settlement | **SESUAI (SANDBOX SOURCE + CI PENDING)** | User close blocked; Admin/Owner enters final USDT P/L, returns margin plus/minus result, writes ledger and audit trail |
-| Separate Admin and Owner login screens | **BELUM SESUAI** | The current app still uses roles in the main user session |
+| Separate Admin and Owner login screens | **SESUAI (SOURCE)** | `/admin/login` and `/owner/login` use separate secret credentials, cookies, session lifetimes and login rate-limit buckets; runtime credential success remains unverified |
 | Full Owner console / system, cashbook and financial report parity | **BELUM SESUAI** | Remaining functions require separate feature mapping and tests |
 | Public domain access from this audit environment | **BELUM DAPAT DIVERIFIKASI** | Outbound fetch tool denies nexustrade.web.id at network policy level. This is not an application HTTP result |
 | Payment confirmation and external payout | **BELUM TERINTEGRASI** | Admin reviews the submitted image manually; no bank/payment/payout provider is configured |
@@ -156,6 +156,40 @@ The source changes are committed to `main`. They are not considered production-c
 
 Migration `0004_idr_deposit_proof_trade_settlement.sql` adds bank account columns, receipt storage on D1, and settlement metadata to existing tables. IDR is stored as whole rupiah; USDT and crypto continue using the existing 8-decimal integer unit scheme. This separation is required because Rp2.000.000 must not be converted into crypto-style 1e8 units.
 
-The deposit image is limited to JPG/PNG/WEBP, accepted up to 8 MB before browser-side compression, and submitted to D1 at a maximum encoded size of approximately 700 KB. Only the authenticated Admin deposit list returns the stored proof image. The application does not independently query the bank to validate the transfer.
+The deposit image is limited to JPG/PNG/WEBP, accepted up to 8 MB before browser-side compression, and submitted to D1 at a maximum encoded size of approximately 700 KB. Authenticated Admin and Owner endpoints can retrieve the stored proof image under their respective session cookies. Owner activity exposes proof availability and a separate Owner-only proof route. The application does not independently query the bank to validate the transfer.
 
 Migration 0004 was created after the initial WhatsApp migration. GitHub Actions must complete the latest validation run before the new backend/UI source is considered deployed. No real money, external bank transfer or broker execution is enabled.
+
+
+## Admin/Owner finalization update (16 November 2026)
+
+**Implementation status: staged, not yet deployed.** Changes are prepared on branch `finalization/admin-owner-20261116`; the production Worker and D1 have not been altered by this staged code.
+
+| Area | Implementation in staged source | Test / production status |
+|---|---|---|
+| Admin login | Dedicated `/admin/login`; ADMIN_USERNAME/ADMIN_PASSWORD; `nexus_admin_session` | Source contract added; credential login cannot be tested without the secret values |
+| Owner login | Dedicated `/owner/login`; OWNER_USERNAME/OWNER_PASSWORD; `nexus_owner_session` | Source contract added; credential login cannot be tested without the secret values |
+| User login | WhatsApp number + password; separate `nexus_session` | Source inspected; no OTP provider configured |
+| Admin user controls | ACTIVE/FROZEN control for User accounts only; user sessions are rejected when status is not ACTIVE | Source contract added; requires CI and role-credential test |
+| Admin activity | Admin-only audit endpoint and Admin UI log panel | Source contract added; historical actions without request metadata remain without IP/location |
+| Owner transaction evidence | Owner-only proof endpoint and evidence display for deposits | Source contract added; no production proof exists because the production database had zero deposit rows |
+| Owner audit/IP/location | Audit events receive CF-Connecting-IP and Cloudflare city/region/country/timezone/user-agent metadata; Owner UI renders available fields | New events only; historical entries cannot be backfilled |
+| Owner system control | New singleton `system_control` table and pause/resume API/UI; pauses User write actions while leaving Admin/Owner operations available | Additive migration `0005_system_control.sql`; pending remote application |
+| Owner user management | User listing, role assignment with Owner protection, ACTIVE/FROZEN controls | Source contract added; account actions require runtime tests |
+| Accounting/trading | Existing fixed-point wallet/ledger, deposit and withdrawal review, sandbox position settlement retained | No real money, bank payout or broker execution enabled |
+
+### Migration 0005
+
+The migration creates one singleton control row using `CREATE TABLE IF NOT EXISTS` and `INSERT OR IGNORE`. It does not drop, rebuild, or rewrite existing tables. The application must not be considered deployed until the migration appears in the D1 migration history and the Worker deployment follows successful CI validation.
+
+### Audit metadata limitations
+
+IP is taken from Cloudflare's `CF-Connecting-IP`; location is the coarse Cloudflare request metadata (`city`, `region`, `country`, `timezone`), not GPS or a home address. Some requests may not contain location fields. Existing audit rows were not modified or fabricated. Browser-side audit displays show “Belum tercatat” where historic metadata is absent.
+
+### Open production gates
+
+1. The four Admin/Owner secret values remain hidden from inspection; correct credentials and real login/logout behavior must be tested with the account holder's actual credentials.
+2. CI must pass `npm run check && npm test` against the restored packed source.
+3. Migration 0005 must be applied to D1 `nexustrade-db`, without changing its UUID or historical data.
+4. Worker `nexus` and `https://nexustrade.web.id/api/health` must be checked after deployment. The connector's outbound restriction has previously prevented a direct domain fetch, so that restriction must not be mistaken for an HTTP failure.
+5. Android acceptance of login, Admin, Owner, evidence viewing, pause/resume and logout still requires a real authenticated session. No production test account or transaction was created during this audit.
