@@ -32,6 +32,7 @@ This is for functional evaluation, not real-money trading or payments.
 - Worker module: `src/index.js` and `src/ui.js`
 - Database schema: `migrations/`
 - User login: WhatsApp phone number + password. Phone numbers are normalized to the local Indonesian format before lookup. Registration follows the reference flow: phone confirmation step, password, and required invite code.
+- Admin and Owner use separate login pages (`/admin/login` and `/owner/login`) with `ADMIN_USERNAME`/`ADMIN_PASSWORD` and `OWNER_USERNAME`/`OWNER_PASSWORD` Cloudflare Secrets. They receive distinct role sessions, mapped to internal control-account records for audit, approval and settlement.
 - A unique phone column is the user identity. A synthetic internal email remains only to satisfy the pre-existing database constraint; it is not used for login or shown as a contact address.
 - Passwords: PBKDF2-SHA256 hashes, 210,000 iterations
 - Sessions: random opaque tokens; only SHA-256 hashes stored in D1
