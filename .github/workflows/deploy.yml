@@ -2,9 +2,14 @@ name: NexusTrade CI and Deploy
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: nexus-production-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   validate:
     runs-on: ubuntu-latest
