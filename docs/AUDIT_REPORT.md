@@ -248,3 +248,12 @@ A direct application HTTP health request from the connected inspection environme
 - Public HTTP access to https://nexustrade.web.id/api/health remains unverified from this audit environment because the external fetch was denied at the network layer. This is not evidence that the domain is down.
 
 The application remains SANDBOX_TRADING. The current release is not certified for real-money deposits, payouts, custody or broker execution.
+
+
+## Admin linked bank-account review update (16 November 2026)
+
+The latest commits on `main` add the Admin-only `GET /api/admin/accounts` endpoint and a “Rekening Pengguna” panel. The endpoint reads linked bank-account fields already present in `users` (`bank`, `account_number`, `account_name`, `is_verified`) and adds wallet totals plus ledger transaction count. The Admin route uses the separate Admin session guard.
+
+This panel is an inspection view. It shows whether an account is marked verified in NexusTrade; it does not contact a bank or independently verify ownership. No new payment gateway or bank integration was added.
+
+The repository also refreshes both packed source snapshots and adds tests for the new Admin API/UI, request metadata and browser-script parsing. The production Worker version observed before these latest Admin commits did not yet include `/api/admin/accounts`. The normal GitHub workflow must restore the packed source, run `npm run check && npm test`, apply any pending D1 migrations, and deploy this latest `main` revision before this feature can be treated as live.
