@@ -32,7 +32,7 @@ test('auth, wallet, market, exchange, trade and admin APIs exist', () => {
 
 test('sandbox balance and non-real execution boundary are visible', () => {
   assert.match(APP_HTML, /MODE SIMULASI/);
-  assert.match(APP_HTML, /10.000 USDT simulasi/);
+  assert.match(APP_HTML, /saldo uji 10.000 USDT/);
   assert.match(worker, /realExecution:\s*false/);
 });
 
