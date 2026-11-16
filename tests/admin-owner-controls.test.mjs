@@ -63,3 +63,16 @@ test('real execution and real payouts remain disabled', () => {
   assert.match(ui, /MODE SIMULASI/);
   assert.match(ui, /tidak ada pencairan bank otomatis/i);
 });
+
+test('a frozen Admin or Owner control account cannot be reactivated by login', () => {
+  assert.match(worker, /CONTROL_ACCOUNT_DISABLED/);
+  assert.match(worker, /CONTROL_ROLE_MISMATCH/);
+  assert.doesNotMatch(worker, /UPDATE users SET role=\?,status='ACTIVE'/);
+});
+
+test('viewing deposit proof and all role-specific logout actions are audited', () => {
+  assert.match(worker, /DEPOSIT_PROOF_VIEWED/);
+  assert.match(worker, /USER_LOGOUT/);
+  assert.match(worker, /ADMIN_LOGOUT/);
+  assert.match(worker, /OWNER_LOGOUT/);
+});
