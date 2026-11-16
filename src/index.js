@@ -16,6 +16,41 @@ const DEMO_PRICES = {
   DOGEUSDT: { price: 0.16, change24h: 3.05, name: 'Dogecoin' }
 };
 
+let usdtIdrCache = null;
+async function getLiveUsdtIdrRate() {
+  const now = Date.now();
+  const previous = usdtIdrCache;
+  if (previous && now - previous.cachedAt < 60000) return previous.data;
+  const validRate = value => Number.isFinite(Number(value)) && Number(value) >= 10000 && Number(value) <= 30000;
+  try {
+    const response = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=idr', {
+      headers: { 'Accept': 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) throw new Error('CoinGecko HTTP ' + response.status);
+    const payload = await response.json();
+    if (!validRate(payload && payload.tether && payload.tether.idr)) throw new Error('Kurs Tether/IDR tidak valid.');
+    const data = { rate: Number(payload.tether.idr), source: 'CoinGecko', updatedAt: new Date().toISOString() };
+    usdtIdrCache = { cachedAt: Date.now(), data };
+    return data;
+  } catch (primaryError) {
+    try {
+      const response = await fetch('https://open.er-api.com/v6/latest/USD', {
+        headers: { 'Accept': 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(5000)
+      });
+      if (!response.ok) throw new Error('ExchangeRate-API HTTP ' + response.status);
+      const payload = await response.json();
+      if (payload.result !== 'success' || !validRate(payload.rates && payload.rates.IDR)) throw new Error('Kurs USD/IDR tidak valid.');
+      const data = { rate: Number(payload.rates.IDR), source: 'ExchangeRate-API', updatedAt: payload.time_last_update_utc || new Date().toISOString() };
+      usdtIdrCache = { cachedAt: Date.now(), data };
+      return data;
+    } catch (fallbackError) {
+      if (previous && now - previous.cachedAt < 600000) return previous.data;
+      throw Object.assign(new Error('Kurs USDT/IDR live tidak tersedia. Coba kembali saat penyedia kurs pulih.'), {
+        status: 503, code: 'EXCHANGE_RATE_UNAVAILABLE', cause: fallbackError || primaryError
+      });
+    }
+  }
+}
 const INTEGRATION_STATUS = Object.freeze({
   marketData: 'PUBLIC_TICKER_WITH_SAMPLE_FALLBACK',
   brokerExecution: 'NOT_CONFIGURED',
@@ -188,9 +223,10 @@ async function marketData() {
 function marketPrice(market, asset) {
   if (asset === 'USDT') return 1;
   if (asset === 'IDR') return 0;
-  const row = market.markets.find(item => item.base === asset);
-  if (!row) throw Object.assign(new Error(`Harga ${asset} belum tersedia.`), { status: 400 });
-  return row.price;
+  const rows = Array.isArray(market && market.markets) ? market.markets : [];
+  const row = rows.find(item => item.base === asset);
+  const price = Number(row && row.price);
+  return Number.isFinite(price) && price > 0 ? price : 0;
 }
 async function beginIdempotency(env, userId, operation, request, payload) {
   const key = String(request.headers.get('Idempotency-Key') || '').trim();
@@ -329,6 +365,10 @@ async function routeApi(request, env, ctx) {
     return json({ ok: true, brand: 'NEXUS', app: 'NexusTrade', assets: ASSETS, maxLeverage: 10, sandbox: true, realExecution: false, integrations: INTEGRATION_STATUS });
   }
   if (path === '/api/market' && method === 'GET') {
+    if (url.searchParams.get('rates') === 'exchange') {
+      try { return json({ ok: true, data: await getLiveUsdtIdrRate() }); }
+      catch (error) { return fail(error instanceof Error ? error.message : 'Kurs USDT/IDR live tidak tersedia.', Number(error?.status) || 503, error?.code || 'EXCHANGE_RATE_UNAVAILABLE'); }
+    }
     const requestedSymbol = String(url.searchParams.get('symbol') || '').trim().toUpperCase();
     if (requestedSymbol) {
       const interval = String(url.searchParams.get('interval') || '1m');
@@ -463,15 +503,69 @@ async function routeApi(request, env, ctx) {
     return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(token) });
   }
   if (path === '/api/wallet' && method === 'GET') {
-    const [rows, market] = await Promise.all([walletRows(env, user.id), marketData()]);
-    const wallets = (rows.results || []).map(row => ({ ...row, available: formatAssetUnits(row.asset, row.available_units), locked: formatAssetUnits(row.asset, row.locked_units), price_usdt: marketPrice(market, row.asset) }));
+    const [rowsResult, marketResult] = await Promise.allSettled([walletRows(env, user.id), marketData()]);
+    if (rowsResult.status !== 'fulfilled') throw rowsResult.reason;
+    const market = marketResult.status === 'fulfilled' ? marketResult.value : { source: 'UNAVAILABLE', isLive: false, markets: [] };
+    const priceAvailable = marketResult.status === 'fulfilled' && market.isLive === true;
+    const wallets = (rowsResult.value.results || []).map(row => ({
+      ...row,
+      available: formatAssetUnits(row.asset, row.available_units),
+      locked: formatAssetUnits(row.asset, row.locked_units),
+      price_usdt: row.asset === 'USDT' ? 1 : priceAvailable ? marketPrice(market, row.asset) : 0
+    }));
     const totalUsdt = wallets.reduce((sum, row) => sum + (row.available + row.locked) * row.price_usdt, 0);
-    return json({ ok: true, wallets, totalUsdt, marketSource: market.source });
+    return json({ ok: true, wallets, totalUsdt, marketSource: market.source, marketAvailable: priceAvailable });
   }
   if (path === '/api/transactions' && method === 'GET') {
-    const rows = await env.DB.prepare(`SELECT id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,note,created_at
-      FROM ledger WHERE user_id=? ORDER BY created_at DESC LIMIT 100`).bind(user.id).all();
-    return json({ ok: true, transactions: (rows.results || []).map(row => ({ ...row, available: formatAssetUnits(row.asset, row.available_delta), locked: formatAssetUnits(row.asset, row.locked_delta) })) });
+    const [ledgerRows, deposits, withdrawals, exchanges, positions] = await Promise.all([
+      env.DB.prepare(`SELECT id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,note,created_at FROM ledger WHERE user_id=? ORDER BY created_at DESC LIMIT 150`).bind(user.id).all(),
+      env.DB.prepare(`SELECT id,asset,amount_units,status,reference_note,method,review_note,created_at,reviewed_at FROM deposit_requests WHERE user_id=? ORDER BY created_at DESC LIMIT 100`).bind(user.id).all(),
+      env.DB.prepare(`SELECT id,asset,amount_units,status,destination,review_note,created_at,reviewed_at FROM withdrawal_requests WHERE user_id=? ORDER BY created_at DESC LIMIT 100`).bind(user.id).all(),
+      env.DB.prepare(`SELECT id,from_asset,to_asset,from_units,to_units,from_price_usdt,to_price_usdt,fee_units,created_at FROM exchange_trades WHERE user_id=? ORDER BY created_at DESC LIMIT 100`).bind(user.id).all(),
+      env.DB.prepare(`SELECT id,symbol,side,margin_units,quantity_units,multiplier_x,leverage,entry_price,exit_price,pnl_units,status,opened_at,closed_at,settlement_note FROM positions WHERE user_id=? ORDER BY opened_at DESC LIMIT 100`).bind(user.id).all()
+    ]);
+    const transactions = [];
+    for (const row of deposits.results || []) transactions.push({
+      id: row.id, type: 'deposit', event_type: 'DEPOSIT', asset: row.asset,
+      amount: formatAssetUnits(row.asset, row.amount_units), status: String(row.status || 'PENDING').toLowerCase(),
+      detail: JSON.stringify({ referenceNote: row.reference_note, method: row.method, reviewNote: row.review_note }),
+      note: row.reference_note || row.method, available: 0, locked: 0, created_at: row.created_at, reviewed_at: row.reviewed_at
+    });
+    for (const row of withdrawals.results || []) transactions.push({
+      id: row.id, type: 'withdraw', event_type: 'WITHDRAWAL', asset: row.asset,
+      amount: formatAssetUnits(row.asset, row.amount_units), status: String(row.status || 'PENDING').toLowerCase(),
+      detail: JSON.stringify({ destination: row.destination, reviewNote: row.review_note }),
+      note: row.destination, available: 0, locked: 0, created_at: row.created_at, reviewed_at: row.reviewed_at
+    });
+    for (const row of exchanges.results || []) {
+      const sent = formatAssetUnits(row.from_asset, row.from_units);
+      const received = formatAssetUnits(row.to_asset, row.to_units);
+      transactions.push({
+        id: row.id, type: 'exchange', event_type: 'EXCHANGE', asset: row.from_asset, amount: sent, status: 'completed',
+        detail: JSON.stringify({ from: row.from_asset, to: row.to_asset, sentAmount: sent, receivedAmount: received, rate: Number(row.from_price_usdt || 0) / Math.max(Number(row.to_price_usdt || 0), Number.EPSILON), fee: formatAssetUnits(row.from_asset, row.fee_units || 0) }),
+        note: 'Penukaran aset', available: 0, locked: 0, created_at: row.created_at
+      });
+    }
+    for (const row of positions.results || []) {
+      const margin = formatUnits(row.margin_units);
+      const profitLoss = formatUnits(row.pnl_units);
+      transactions.push({
+        id: row.id, type: row.status === 'OPEN' ? 'trade_pending' : 'trade_settled',
+        event_type: row.status === 'OPEN' ? 'TRADE_PENDING' : 'TRADE_SETTLED',
+        asset: row.symbol, amount: margin, status: row.status === 'OPEN' ? 'pending' : 'settled',
+        detail: JSON.stringify({ symbol: row.symbol, direction: String(row.side || '').toLowerCase(), margin, profitLoss, returnedBalance: margin + profitLoss, quantity: formatUnits(row.quantity_units), multiplier: Number(row.multiplier_x || row.leverage || 1), entryPrice: Number(row.entry_price || 0), exitPrice: Number(row.exit_price || 0), settlementNote: row.settlement_note || '' }),
+        note: row.settlement_note || 'Posisi trading simulasi', available: 0, locked: 0, created_at: row.closed_at || row.opened_at
+      });
+    }
+    const representedIds = new Set(transactions.map(item => item.id));
+    for (const row of ledgerRows.results || []) {
+      if (row.reference_id && representedIds.has(row.reference_id)) continue;
+      if (['DEPOSIT','WITHDRAWAL','EXCHANGE','TRADE'].includes(String(row.reference_type || '').toUpperCase())) continue;
+      const type = row.event_type === 'DEMO_CREDIT' ? 'register' : String(row.event_type || '').toUpperCase().includes('ADMIN') ? 'admin_balance_set' : 'adjustment';
+      transactions.push({ ...row, type, status: 'completed', amount: formatAssetUnits(row.asset, Math.abs(Number(row.available_delta || 0))), available: formatAssetUnits(row.asset, row.available_delta), locked: formatAssetUnits(row.asset, row.locked_delta) });
+    }
+    transactions.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+    return json({ ok: true, transactions: transactions.slice(0, 100) });
   }
   if (path === '/api/deposits' && method === 'POST') {
     const body = await readJson(request);
