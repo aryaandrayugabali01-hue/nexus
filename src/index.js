@@ -574,6 +574,36 @@ async function routeApi(request, env, ctx) {
     transactions.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
     return json({ ok: true, transactions: transactions.slice(0, 100) });
   }
+  if (path === '/api/notifications' && method === 'GET') {
+    const url = new URL(request.url);
+    const unreadOnly = url.searchParams.get('unread') === 'true';
+    const rawLimit = Number(url.searchParams.get('limit') || 30);
+    if (!Number.isSafeInteger(rawLimit) || rawLimit < 1 || rawLimit > 100) return fail('limit harus 1 sampai 100.', 400, 'INVALID_NOTIFICATION_LIMIT');
+    const [rows, unread] = await Promise.all([
+      env.DB.prepare(`SELECT id,title,body,type,reference_type,reference_id,is_read,created_at,read_at
+        FROM user_notifications WHERE user_id=? AND (?=0 OR is_read=0)
+        ORDER BY created_at DESC LIMIT ?`).bind(user.id, unreadOnly ? 1 : 0, rawLimit).all(),
+      env.DB.prepare('SELECT COUNT(*) AS unread_count FROM user_notifications WHERE user_id=? AND is_read=0').bind(user.id).first()
+    ]);
+    return json({ ok: true, items: (rows.results || []).map(row => ({ ...row, is_read: Number(row.is_read) === 1 })),
+      unreadCount: Number(unread?.unread_count || 0) });
+  }
+  if (path === '/api/notifications' && method === 'POST') {
+    const body = await readJson(request);
+    const now = new Date().toISOString();
+    if (body.markAllRead === true) {
+      const result = await env.DB.prepare('UPDATE user_notifications SET is_read=1,read_at=? WHERE user_id=? AND is_read=0').bind(now, user.id).run();
+      return json({ ok: true, marked: 'all', count: Number(result.meta?.changes || 0) });
+    }
+    const notificationId = String(body.notificationId || '').trim();
+    if (!notificationId || notificationId.length > 80) return fail('notificationId wajib diisi.', 400, 'INVALID_NOTIFICATION_ID');
+    const existing = await env.DB.prepare('SELECT id,is_read FROM user_notifications WHERE id=? AND user_id=? LIMIT 1').bind(notificationId, user.id).first();
+    if (!existing) return fail('Notifikasi tidak ditemukan.', 404, 'NOTIFICATION_NOT_FOUND');
+    if (Number(existing.is_read) !== 1) {
+      await env.DB.prepare('UPDATE user_notifications SET is_read=1,read_at=? WHERE id=? AND user_id=? AND is_read=0').bind(now, notificationId, user.id).run();
+    }
+    return json({ ok: true, notificationId, marked: true });
+  }
   if (path === '/api/deposits' && method === 'POST') {
     const body = await readJson(request);
     const asset = String(body.asset || 'IDR').toUpperCase();
@@ -745,6 +775,8 @@ async function routeApi(request, env, ctx) {
           .bind(marginUnits, marginUnits, now, user.id, marginUnits, 500000000),
         env.DB.prepare("INSERT INTO positions(id,user_id,symbol,side,margin_units,leverage,quantity_units,entry_price,fee_units,hands_units,multiplier_x,market_source,market_updated_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? WHERE changes()=1")
           .bind(id, user.id, symbol, side, marginUnits, legacyLeverage, quantityUnits, market.price, feeUnits, handsUnits, multiplier, market.source, market.updatedAt),
+        env.DB.prepare("INSERT OR IGNORE INTO user_notifications(id,user_id,title,body,type,reference_type,reference_id,dedupe_key) SELECT ?,?,'Trade Dibuka',?,'info','POSITION',?,? WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)")
+          .bind(uuid(), user.id, 'Posisi ' + side + ' ' + symbol + '/USDT dibuka: ' + formatUnits(handsUnits) + ' tangan, pengganda ' + multiplier + 'X, harga masuk ' + market.price + ' USDT, margin ' + formatUnits(marginUnits) + ' USDT. Menunggu penyelesaian Admin.', id, 'trade-open:' + id, id),
         env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','TRADE_MARGIN_LOCK',?,?,'POSITION',?,?,? WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)")
           .bind(uuid(), user.id, -marginUnits, marginUnits, id, 'trade-margin-' + id, side + ' ' + symbol + ' margin locked', id),
         env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','TRADE_FEE',?,?,?,?,'Biaya pembukaan posisi sandbox' WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)")
@@ -899,7 +931,13 @@ async function routeApi(request, env, ctx) {
       const batch = await env.DB.batch([
         env.DB.prepare("UPDATE positions SET status='CLOSED',exit_price=?,pnl_units=?,closed_at=?,settlement_note=?,settled_by=?,settled_at=? WHERE id=? AND status='OPEN' AND EXISTS(SELECT 1 FROM wallets WHERE user_id=positions.user_id AND asset='USDT' AND locked_units>=positions.margin_units)").bind(exitPrice, pnlUnits, now, note, user.id, now, id),
         env.DB.prepare("UPDATE wallets SET locked_units=locked_units-?,available_units=available_units+?,updated_at=? WHERE user_id=? AND asset='USDT' AND changes()=1").bind(position.margin_units, returnedUnits, now, position.user_id),
-        env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','TRADE_SETTLEMENT',?,?,'POSITION',?,?,? WHERE changes()=1").bind(uuid(), position.user_id, returnedUnits, -position.margin_units, id, 'trade-settle-' + id, note || 'Trade diselesaikan oleh admin')
+        env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','TRADE_SETTLEMENT',?,?,'POSITION',?,?,? WHERE changes()=1").bind(uuid(), position.user_id, returnedUnits, -position.margin_units, id, 'trade-settle-' + id, note || 'Trade diselesaikan oleh admin'),
+        env.DB.prepare("INSERT OR IGNORE INTO user_notifications(id,user_id,title,body,type,reference_type,reference_id,dedupe_key) SELECT ?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM ledger WHERE idempotency_key=? AND event_type='TRADE_SETTLEMENT')")
+          .bind(uuid(), position.user_id, pnlUnits > 0 ? 'Trade Profit' : pnlUnits < 0 ? 'Trade Loss' : 'Trade Impas',
+            'Trade ' + position.side + ' ' + position.symbol + '/USDT selesai. Margin ' + formatUnits(position.margin_units) +
+            ' USDT, P/L ' + (pnlUnits > 0 ? '+' : '') + formatUnits(pnlUnits) + ' USDT, saldo dikembalikan ' +
+            formatUnits(returnedUnits) + ' USDT.' + (note ? ' Catatan Admin: ' + note : ''),
+            pnlUnits > 0 ? 'success' : pnlUnits < 0 ? 'warning' : 'info', 'POSITION', id, 'trade-settled:' + id, 'trade-settle-' + id)
       ]);
       if (!(batch[1]?.meta?.changes > 0)) { await releaseIdempotency(env, user.id, ticket); return fail('Trade sudah diproses atau saldo margin terkunci tidak konsisten.', 409); }
       const result = { ok: true, id: id, status: 'CLOSED', margin: formatUnits(position.margin_units), profitLoss: formatUnits(pnlUnits), returnedBalance: formatUnits(returnedUnits) };
