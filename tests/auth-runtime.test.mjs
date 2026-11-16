@@ -7,6 +7,7 @@ if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
 const INVITE = 'NXSK82MHOGE0';
 const INVITE_HASH = createHash('sha256').update(INVITE).digest('base64');
+const sourceText = (await import('node:fs')).readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
 
 class FakeD1 {
   constructor() {
@@ -147,7 +148,6 @@ test('password hashing uses the Cloudflare Workers WebCrypto iteration ceiling',
   assert.ok(sourceText.includes('iterations !== PASSWORD_HASH_ITERATIONS'));
 });
 
-const sourceText = (await import('node:fs')).readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
 
 test('registration creates an account, wallet, ledger, session, and a reusable login path', async () => {
   const DB = new FakeD1();
