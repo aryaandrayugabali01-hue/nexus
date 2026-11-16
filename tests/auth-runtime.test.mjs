@@ -12,6 +12,7 @@ const sourceText = (await import('node:fs')).readFileSync(new URL('../src/index.
 class FakeD1 {
   constructor() {
     this.inviteUses = 0;
+    this.invites = [];
     this.users = [];
     this.wallets = [];
     this.ledger = [];
@@ -28,9 +29,14 @@ class FakeD1 {
       bind(...args) { this.args = args; return this; },
       first() { return db.first(this.sql, this.args); },
       run() { return db.run(this.sql, this.args); },
-      all() { return Promise.resolve({ results: [] }); }
+      all() { return db.all(this.sql, this.args); }
     };
     return statement;
+  }
+
+  async all(sql) {
+    if (sql.includes('FROM invite_codes')) return { results: this.invites.map(({ id, is_active, use_count, created_at, last_used_at }) => ({ id, is_active, use_count, created_at, last_used_at })) };
+    return { results: [] };
   }
 
   async first(sql, args) {
@@ -39,9 +45,9 @@ class FakeD1 {
       return { blocked_until: this.authAttempts.get(args[0])?.blocked_until || 0 };
     }
     if (sql.includes('SELECT code_hash FROM invite_codes')) {
-      return args[0] === INVITE_HASH && this.inviteUses === 0
-        ? { code_hash: INVITE_HASH }
-        : null;
+      const issued = this.invites.find(row => row.code_hash === args[0] && row.is_active === 1 && row.use_count === 0);
+      if (issued) return { code_hash: issued.code_hash };
+      return args[0] === INVITE_HASH && this.inviteUses === 0 ? { code_hash: INVITE_HASH } : null;
     }
     if (sql.includes('SELECT id FROM users WHERE phone=? LIMIT 1')) {
       const user = this.users.find(row => row.phone === args[0]);
@@ -98,6 +104,11 @@ class FakeD1 {
       if (user) user.display_name = displayName;
       return { meta: { changes: user ? 1 : 0 } };
     }
+    if (sql.includes('INSERT INTO invite_codes')) {
+      const [id, code_hash, created_at] = args;
+      this.invites.push({ id, code_hash, is_active: 1, use_count: 0, created_at, last_used_at: null });
+      return { meta: { changes: 1 } };
+    }
     if (sql.includes('INSERT INTO audit_logs')) {
       this.audit.push(args);
       return { meta: { changes: 1 } };
@@ -111,8 +122,9 @@ class FakeD1 {
     for (const statement of statements) {
       const { sql, args } = statement;
       if (sql.startsWith('UPDATE invite_codes')) {
-        lastChanges = this.inviteUses === 0 && args[1] === INVITE_HASH ? 1 : 0;
-        if (lastChanges) this.inviteUses += 1;
+        const issued = this.invites.find(row => row.code_hash === args[1] && row.is_active === 1 && row.use_count === 0);
+        if (issued) { issued.use_count += 1; issued.last_used_at = args[0]; lastChanges = 1; }
+        else { lastChanges = this.inviteUses === 0 && args[1] === INVITE_HASH ? 1 : 0; if (lastChanges) this.inviteUses += 1; }
       } else if (sql.startsWith('INSERT INTO users')) {
         if (lastChanges === 1) {
           const [id,email,phone,invite_code_used,display_name,password_hash] = args;
@@ -240,4 +252,60 @@ test('Admin and Owner credentials establish separate role-validated sessions', a
   assert.equal((await ownerSession.json()).user.role, 'owner');
   const ownerOnAdminRoute = await app.fetch(request('/api/admin/login', undefined, { Cookie:ownerCookie }), env, {});
   assert.equal(ownerOnAdminRoute.status, 401);
+});
+
+
+test('Admin can issue a single-use invitation and the code is stored only as a hash', async () => {
+  const DB = new FakeD1();
+  const env = {
+    DB,
+    ADMIN_USERNAME:'runtime-admin',
+    ADMIN_PASSWORD:'AdminRuntime!2026',
+    OWNER_USERNAME:'runtime-owner',
+    OWNER_PASSWORD:'OwnerRuntime!2026'
+  };
+  const login = await app.fetch(request('/api/admin/login', {
+    username:env.ADMIN_USERNAME, password:env.ADMIN_PASSWORD
+  }), env, {});
+  assert.equal(login.status, 200);
+  const adminCookie = login.headers.get('Set-Cookie').split(';')[0];
+
+  const created = await app.fetch(request('/api/admin/invites', {}, { Cookie:adminCookie }), env, {});
+  assert.equal(created.status, 201);
+  const issued = await created.json();
+  assert.ok(/^NX-[A-HJ-NP-Z2-9]{20}$/.test(issued.code));
+  assert.equal(DB.invites.length, 1);
+  assert.equal(DB.invites[0].code_hash, createHash('sha256').update(issued.code).digest('base64'));
+  assert.equal(DB.invites[0].is_active, 1);
+  assert.equal(DB.invites[0].use_count, 0);
+  assert.ok(DB.audit.some(row => row[2] === 'INVITE_CODE_CREATED'));
+
+  const listed = await app.fetch(request('/api/admin/invites', undefined, { Cookie:adminCookie }), env, {});
+  assert.equal(listed.status, 200);
+  const listBody = await listed.json();
+  assert.equal(listBody.invites.length, 1);
+  assert.equal(listBody.invites[0].use_count, 0);
+  assert.equal(JSON.stringify(listBody).includes('code_hash'), false);
+  assert.equal(JSON.stringify(listBody).includes(issued.code), false);
+
+  const registered = await app.fetch(request('/api/auth/register', {
+    phone:'089999900001', password:'NexusQA!2026', inviteCode:issued.code
+  }), env, {});
+  assert.equal(registered.status, 201);
+  assert.equal(DB.invites[0].use_count, 1);
+
+  const reused = await app.fetch(request('/api/auth/register', {
+    phone:'089999900002', password:'NexusQA!2026', inviteCode:issued.code
+  }), env, {});
+  assert.equal(reused.status, 403);
+  assert.equal((await reused.json()).error.code, 'INVALID_INVITE_CODE');
+
+  const ownerLogin = await app.fetch(request('/api/owner/login', {
+    username:env.OWNER_USERNAME, password:env.OWNER_PASSWORD
+  }), env, {});
+  assert.equal(ownerLogin.status, 200);
+  const ownerToken = ownerLogin.headers.get('Set-Cookie').split(';')[0].split('=').slice(1).join('=');
+  const ownerCookieAsAdmin = 'nexus_admin_session=' + ownerToken;
+  const forbidden = await app.fetch(request('/api/admin/invites', {}, { Cookie:ownerCookieAsAdmin }), env, {});
+  assert.equal(forbidden.status, 403);
 });

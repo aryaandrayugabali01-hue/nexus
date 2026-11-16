@@ -25,7 +25,7 @@ test('Nexus identity and independent Worker/D1 configuration', async () => {
 });
 
 test('auth, wallet, market, exchange, trade and admin APIs exist', () => {
-  for (const route of ['/api/health','/api/auth/register','/api/auth/login','/api/auth/logout','/api/wallet','/api/transactions','/api/deposits','/api/withdrawals','/api/exchange','/api/trading/open','/api/admin/overview','/api/owner/audit']) {
+  for (const route of ['/api/health','/api/auth/register','/api/auth/login','/api/auth/logout','/api/wallet','/api/transactions','/api/deposits','/api/withdrawals','/api/exchange','/api/trading/open','/api/admin/overview','/api/admin/invites','/api/owner/audit']) {
     assert.ok(worker.includes(route), 'missing ' + route);
   }
 });
@@ -240,4 +240,15 @@ test('trade opening follows ShariaEarn hands, multiplier and live market contrac
 test('Owner transaction IP lookups have a supporting audit entity index', () => {
   assert.match(auditTraceSchema, /CREATE INDEX IF NOT EXISTS idx_audit_entity_action_created/);
   assert.match(auditTraceSchema, /audit_logs\(entity_id, action, created_at DESC\)/);
+});
+
+
+test('Admin invitation manager issues one-time codes and never exposes stored hashes', () => {
+  assert.ok(worker.includes("path === '/api/admin/invites' && method === 'GET'"));
+  assert.ok(worker.includes("path === '/api/admin/invites' && method === 'POST'"));
+  assert.ok(worker.includes("requireRole(user, ['admin'])"));
+  assert.ok(worker.includes("codeHashStored: true"));
+  assert.ok(ui.includes('data-admin-panel="invites"'));
+  assert.ok(ui.includes('admin-invite-form'));
+  assert.ok(ui.includes('Kode Undangan User'));
 });
