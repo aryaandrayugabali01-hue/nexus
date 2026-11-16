@@ -722,6 +722,14 @@ async function routeApi(request, env, ctx) {
       ]);
       return json({ ok: true, stats: { users: results[0].users, openPositions: results[1].open_positions, pendingDeposits: results[2].pending_deposits, pendingWithdrawals: results[3].pending_withdrawals, ledgerEntries: results[4].ledger_entries } });
     }
+    if (path === '/api/admin/accounts' && method === 'GET') {
+      const rows = await env.DB.prepare(`SELECT u.id,u.phone,u.display_name,u.bank,u.account_number,u.account_name,u.is_verified,
+        COALESCE((SELECT SUM(w.available_units+w.locked_units) FROM wallets w WHERE w.user_id=u.id AND w.asset='USDT'),0) AS total_units_usdt,
+        COALESCE((SELECT SUM(w.available_units+w.locked_units) FROM wallets w WHERE w.user_id=u.id AND w.asset='IDR'),0) AS total_units_idr,
+        COALESCE((SELECT COUNT(*) FROM ledger l WHERE l.user_id=u.id),0) AS transaction_count
+        FROM users u WHERE u.account_number IS NOT NULL AND u.account_number<>'' ORDER BY u.created_at DESC LIMIT 300`).all();
+      return json({ ok: true, accounts: rows.results || [] });
+    }
     if (path === '/api/admin/users' && method === 'GET') {
       const rows = await env.DB.prepare(`SELECT u.id,u.phone AS email,u.phone,u.display_name,u.role,u.status,u.created_at,
         COALESCE(SUM(w.available_units+w.locked_units),0) AS total_units_usdt
