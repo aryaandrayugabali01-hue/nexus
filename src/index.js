@@ -896,7 +896,8 @@ export default {
       if (url.pathname.startsWith('/api/')) return await routeApi(request, env, ctx);
       if (url.pathname === '/favicon.svg') return response(FAVICON, 200, { 'Content-Type': 'image/svg+xml' });
       if (url.pathname === '/manifest.webmanifest') return response(MANIFEST, 200, { 'Content-Type': 'application/manifest+json' });
-      if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/admin/login' || url.pathname === '/owner/login') {
+      const pagePath=url.pathname.replace(/\/+$/,'')||'/';
+      if (pagePath === '/' || pagePath === '/index.html' || pagePath === '/admin' || pagePath === '/owner' || pagePath === '/admin/login' || pagePath === '/owner/login') {
         return response(APP_HTML, 200, {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'no-store',
