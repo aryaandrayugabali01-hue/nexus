@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFile } from 'node:fs/promises';
+
+const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
+const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+
+test('User registration follows phone entry, confirmation, password and one-use invitation', () => {
+  assert.ok(ui.includes("state.registerStep==='confirm'"));
+  assert.ok(ui.includes('data-register-confirm'));
+  assert.ok(ui.includes('data-register-back'));
+  assert.ok(ui.includes("state.registerStep='confirm'"));
+  assert.ok(ui.includes("state.registerStep='password'"));
+  assert.ok(ui.includes('name="inviteCode"'));
+  assert.ok(worker.includes("WHERE code_hash=? AND is_active=1 AND use_count=0 LIMIT 1"));
+  assert.ok(worker.includes("UPDATE invite_codes SET use_count=use_count+1"));
+  assert.ok(worker.includes('const passwordHash = await hashPassword(password)'));
+});
+
+test('Home exposes the four ShariaEarn-style User quick actions and selects the requested transaction tab', () => {
+  for (const tab of ['deposit','exchange','withdraw','history']) {
+    assert.ok(ui.includes('data-tx-tab="' + tab + '"'), 'missing quick action for ' + tab);
+  }
+  assert.ok(ui.includes('if(b.dataset.txTab)state.txTab=b.dataset.txTab'));
+  assert.ok(ui.includes("data-nav=\"home\""));
+  assert.ok(ui.includes("data-nav=\"transactions\""));
+  assert.ok(ui.includes("data-nav=\"trade\""));
+  assert.ok(ui.includes("data-nav=\"profile\""));
+});
+
+test('wallet and other User data do not wait for the market feed', () => {
+  assert.ok(ui.includes("api('/api/market').then"));
+  assert.ok(ui.includes('Promise.allSettled([api(\'/api/wallet\'),api(\'/api/transactions\'),api(\'/api/trading/positions\')])'));
+  assert.ok(worker.includes('Promise.allSettled([walletRows(env, user.id), marketData()])'));
+  assert.ok(worker.includes('marketAvailable: priceAvailable'));
+});
+
+test('first-deposit bank details are serialized inside the deposit form', () => {
+  assert.ok(ui.includes("'<form id=\"deposit-form\">'+bankBinding"));
+  assert.ok(ui.includes('name="bank"'));
+  assert.ok(ui.includes('name="accountNumber"'));
+  assert.ok(ui.includes('name="accountName"'));
+  assert.ok(ui.includes("data.proofMeta=pf?"));
+  assert.ok(worker.includes('Bank, nomor rekening, dan nama pemilik wajib diisi pada deposit pertama.'));
+});
+
+test('User history includes pending requests, exchange records and trade settlement details', () => {
+  for (const table of ['deposit_requests','withdrawal_requests','exchange_trades','positions']) {
+    assert.ok(worker.includes('FROM ' + table + ' WHERE user_id=?'), 'history source missing: ' + table);
+  }
+  for (const type of ['trade_pending','trade_settled','exchange','deposit','withdraw']) {
+    assert.ok(ui.includes("type==='" + type + "'") || ui.includes("type==='trade_pending'||type==='trade_settled'"), 'missing history renderer for ' + type);
+  }
+  assert.ok(ui.includes('transaction-search'));
+  assert.ok(ui.includes('transaction-filter'));
+  assert.ok(ui.includes('transactionHistoryRows()'));
+  assert.ok(ui.includes('Saldo kembali'));
+});
+
+test('User profile masks sensitive identifiers and exposes account security controls', () => {
+  assert.ok(ui.includes('function maskPrivateValue(value,show)'));
+  assert.ok(ui.includes('data-reveal-phone'));
+  assert.ok(ui.includes('data-reveal-bank'));
+  assert.ok(ui.includes('data-copy-value'));
+  assert.ok(ui.includes('id="password-form"'));
+  assert.ok(ui.includes("api('/api/profile/password'"));
+  assert.ok(worker.includes("path === '/api/profile/password' && method === 'POST'"));
+});
+
+test('IDR exchange uses a live quote source and does not execute digital exchanges at sample prices', () => {
+  assert.ok(worker.includes("url.searchParams.get('rates') === 'exchange'"));
+  assert.ok(worker.includes('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=idr'));
+  assert.ok(worker.includes('https://open.er-api.com/v6/latest/USD'));
+  assert.ok(worker.includes("market.isLive !== true"));
+  assert.ok(worker.includes("const targetScale = toAsset === 'IDR' ? 1 : UNIT"));
+  assert.ok(worker.includes("const feeUnits = 0;"));
+});
+
+test('non-live sample prices are not returned to User market pages', () => {
+  assert.ok(worker.includes("if (publicMarket.isLive !== true) return json({ ok: true, source: 'UNAVAILABLE', isLive: false, updatedAt: null, markets: []"));
+  assert.ok(ui.includes("state.marketLive?'LIVE TICKER':'MARKET UNAVAILABLE'"));
+});
