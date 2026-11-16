@@ -29,7 +29,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   deploy:
-    if: github.event_name == 'workflow_dispatch'
     needs: validate
     runs-on: ubuntu-latest
     steps:

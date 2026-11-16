@@ -20,7 +20,7 @@ test('Nexus identity and independent Worker/D1 configuration', async () => {
 
 test('auth, wallet, market, exchange, trade and admin APIs exist', () => {
   for (const route of ['/api/health','/api/auth/register','/api/auth/login','/api/auth/logout','/api/wallet','/api/transactions','/api/deposits','/api/withdrawals','/api/exchange','/api/trading/open','/api/admin/overview','/api/owner/audit']) {
-    assert.ok(worker.includes(route), `missing ${route}`);
+    assert.ok(worker.includes(route), 'missing ' + route);
   }
 });
 
@@ -58,7 +58,7 @@ test('mobile layout includes integrated trade and amount controls', () => {
 
 test('financial mutations require payload-bound idempotency keys', () => {
   for (const operation of ['deposit','withdrawal','exchange','trade-open','trade-close','admin-wallet-adjust']) {
-    assert.ok(worker.includes(`'${operation}'`), `missing ${operation}`);
+    assert.ok(worker.includes("'" + operation + "'"), 'missing ' + operation);
   }
   assert.match(worker, /MISSING_IDEMPOTENCY_KEY/);
   assert.match(worker, /IDEMPOTENCY_KEY_REUSED/);
@@ -71,4 +71,31 @@ test('Nexus owner/admin controls and independent project identifiers', () => {
   assert.match(worker, /\/api\/owner\/roles/);
   assert.match(APP_HTML, /admin-adjust-form/);
   assert.match(APP_HTML, /owner-role-form/);
+});
+
+test('production account, custom domain and preview surface are pinned closed', async () => {
+  const config = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+  assert.equal(config.account_id, '67d2069a9ae076d3ce63a9aca629ea8b');
+  assert.equal(config.workers_dev, false);
+  assert.equal(config.preview_urls, false);
+  assert.equal(config.observability.enabled, true);
+  assert.equal(config.observability.logs.enabled, true);
+  assert.equal(config.observability.traces.enabled, true);
+  assert.equal(config.d1_databases[0].database_id, 'd67caf1c-4768-4dcb-bd3e-f80a0a5b050b');
+});
+
+test('real-money integrations are explicitly not configured and API responses are not cacheable', () => {
+  for (const integration of ['brokerExecution', 'depositProvider', 'payoutProvider', 'custody']) {
+    assert.match(worker, new RegExp(integration + ": 'NOT_CONFIGURED'"));
+  }
+  assert.match(worker, /realExecution:\s*false/);
+  assert.match(worker, /'Cache-Control': 'no-store'/);
+});
+
+test('registration rate limit and market UI avoid claiming a live OHLC chart', () => {
+  assert.match(worker, /register:\$\{registrationIp\}/);
+  assert.match(worker, /Terlalu banyak percobaan registrasi/);
+  assert.match(APP_HTML, /LIVE TICKER/);
+  assert.match(APP_HTML, /Chart OHLC belum terhubung/);
+  assert.match(APP_HTML, /Ilustrasi kedalaman · bukan antrean bursa/);
 });

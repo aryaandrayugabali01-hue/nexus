@@ -1,69 +1,111 @@
 # NexusTrade | Audit & Deployment Report
 
 Audit date: 16 November 2026 (WIB)
-Repository: `aryaandrayugabali01-hue/nexus`, branch `main`
-Cloudflare account: `67d2069a9ae076d3ce63a9aca629ea8b`
+Repository: aryaandrayugabali01-hue/nexus, branch main
+Cloudflare account: 67d2069a9ae076d3ce63a9aca629ea8b
+
+## Executive result
+
+**Status: NOT READY for real-money trading, deposits or withdrawals.** The application remains SANDBOX_TRADING. It can be used to review internal account, wallet-ledger, admin and simulated trading workflows only. CI validation or a Worker deployment does not prove that a broker order, payment or payout was executed.
 
 ## Infrastructure isolation
 
-| Layer | ShariaEarn++ | NexusTrade |
+| Layer | ShariaEarn++ reference | NexusTrade |
 |---|---|---|
-| Owner/account | `zaindodi9@gmail.com` | `aryaandrayugabali01@gmail.com` |
-| Provider | Neon PostgreSQL | Cloudflare D1 |
-| Project/database | Neon project `little-dawn-38626513` | D1 `nexustrade-db` |
-| Resource ID | `little-dawn-38626513` | `d67caf1c-4768-4dcb-bd3e-f80a0a5b050b` |
-| Runtime binding | ShariaEarn++ Neon project | Worker `nexus` binding `DB` |
+| Application database | Separate Neon PostgreSQL project/owner | Cloudflare D1 nexustrade-db |
+| Database ID | little-dawn-38626513 | d67caf1c-4768-4dcb-bd3e-f80a0a5b050b |
+| Runtime | ShariaEarn++ application | Worker nexus, binding DB |
+| Git repository | Source access not verified | aryaandrayugabali01-hue/nexus, main |
 
-The providers, owners, project identifiers and runtime resources are different. NexusTrade uses only its own D1 binding. No ShariaEarn++ secrets, database, credentials or bindings are shared. No ShariaEarn++ resource was modified during this audit.
+NexusTrade source and Worker use only the specified NexusTrade D1 UUID. No ShariaEarn++ or PremiumDigital runtime identifiers appear in the Nexus runtime, migration schema, or Wrangler configuration. No ShariaEarn++ application, repository, database, Worker, secret or configuration was changed.
 
-## NexusTrade production infrastructure
+The ShariaEarn++ public URLs /, /?admin and /owner could not be retrieved by this audit session (public fetch returned a cache miss). Its current interface and implementation are therefore **unverified** here. No feature was claimed as ported without source evidence.
 
-- Cloudflare zone `nexustrade.web.id`: Active.
-- Worker `nexus`: exists and custom domain `nexustrade.web.id` is attached/enabled.
-- Latest inspected deployment: Worker version 4, ID `1fa0ed33-5d2a-40f3-bc61-c83a718d9b25`, receiving 100% traffic; created `2026-11-16T07:14:25Z`.
-- Worker module inspection returned the full NexusTrade application module, not the smoke-test placeholder mentioned in the earlier report.
-- Worker D1 binding `DB`: UUID `d67caf1c-4768-4dcb-bd3e-f80a0a5b050b`.
-- D1 `nexustrade-db`: reachable through Cloudflare D1 API in APAC.
-- Worker secret inventory: empty. In particular, `NEXUS_BOOTSTRAP_KEY` is not configured, so the in-app Owner Initialization action cannot currently succeed.
-- The public page and `/api/health` could not be fetched from this audit runtime. This is an unresolved external reachability check, not proof that the public site is down.
+## Production resource inspection
 
-## D1 schema and production data
+- Worker nexus, latest inspected before this release: version 7, ID 5fec3746-2643-4138-b68e-c3af8d6fefbd, receiving 100% traffic.
+- Custom domain nexustrade.web.id was attached to Worker nexus and enabled.
+- D1 binding DB matched UUID d67caf1c-4768-4dcb-bd3e-f80a0a5b050b.
+- D1 nexustrade-db is in APAC.
+- Cloudflare secret-name inventory: ADMIN_PASSWORD, ADMIN_USERNAME, NEXUS_BOOTSTRAP_KEY, OWNER_PASSWORD, OWNER_USERNAME.
+- Secret values are not exposed by Cloudflare's secret inventory API. Their contents and validity are unknown. Source scan shows only NEXUS_BOOTSTRAP_KEY is consumed by the current runtime; the four ADMIN/OWNER username/password bindings are not referenced by the current source.
 
-The D1 contains the 12 application tables `users`, `sessions`, `wallets`, `ledger`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`, `positions`, `audit_logs`, `owner_guard`, `auth_attempts` and `idempotency_requests`, plus an unreferenced `nexus_deploy_staging` table and the two ledger immutability triggers. The `_cf_KV` table is Cloudflare-managed.
+## Production D1 audit
 
-Read-only production counts at audit time: users 0, sessions 0, wallets 0, ledger entries 0, positions 0, pending deposits 0, pending withdrawals 0, and no row in `owner_guard`. No test user, wallet or financial transaction was inserted during this audit.
+Application tables: users, sessions, wallets, ledger, deposit_requests, withdrawal_requests, exchange_trades, positions, audit_logs, owner_guard, auth_attempts and idempotency_requests. The database also contains Cloudflare-managed _cf_KV and an unreferenced nexus_deploy_staging table with 5 rows. The staging table was preserved.
 
-The D1 schema is independent of ShariaEarn++'s PostgreSQL schema and UUID.
+| Table | Rows at audit time |
+|---|---:|
+| users | 0 |
+| sessions | 0 |
+| wallets | 0 |
+| ledger | 0 |
+| positions | 0 |
+| deposit_requests | 0 |
+| withdrawal_requests | 0 |
+| owner_guard | 0 |
+| audit_logs | 0 |
+| idempotency_requests | 0 |
+| nexus_deploy_staging | 5 |
 
-## Implemented source behavior
+Migrations 0001_initial.sql and 0002_idempotency.sql are recorded as applied. PRAGMA foreign_key_check returned no rows. The D1 Admin API rejected PRAGMA integrity_check with SQLITE_AUTH, so a full SQLite integrity check was not completed. No production user or transaction records were inserted during this audit.
 
-- Registration, login, logout, profile and secure cookie sessions.
-- Multi-asset internal wallet, fixed-point amounts and append-only ledger.
-- Deposit request queue and admin approval. Approval credits the internal ledger; it does not verify an incoming payment.
-- Withdrawal request with a reserved internal balance and admin review. Approval does not execute an external payout.
-- Internal asset conversion based on a market-data quote; not an exchange order.
-- Long/Short sandbox positions, margin locking, local P&L and settlement; not sent to a broker or exchange.
-- Admin user review, request approvals, position monitoring and manual wallet adjustment.
-- Owner bootstrap, role administration and audit log.
-- Responsive mobile UI with chart, order-book snapshot, Long/Short controls, decimal-comma input and 0.01 margin minimum.
-- Payload-bound idempotency key on balance-changing operations.
+## Implemented source behavior and limits
 
-## Validation
+| Feature | Implemented behavior | Remaining production boundary |
+|---|---|---|
+| Registration/login | User records, PBKDF2-SHA256 password hashes, rate-limited login and registration, secure cookie sessions | Owner bootstrap secret must be verified by the project owner |
+| Wallet/ledger | Fixed-point 8-decimal units, append-only ledger triggers, payload-bound idempotency | Internal records only, not custodied funds |
+| Deposit | Request queue and admin review | Admin approval credits internal ledger; no incoming payment verification |
+| Withdrawal | Request queue, locked-balance reservation, admin approve/reject | Approval settles internal hold; no external payout is sent |
+| Exchange | Internal conversion using market quote | Not an external exchange or broker order |
+| Long/Short | Local simulated positions, margin lock, P&L and settlement | SANDBOX only; no external broker/exchange order |
+| Market data | Public Binance 24-hour ticker with static sample fallback | No configured Indonesian-authorised provider feed; OHLC and exchange order book are not connected |
+| Admin | User review, deposit/withdrawal queue, position review, manual wallet adjustment | Operates on internal simulation ledger |
+| Owner | One-time owner bootstrap, role administration and audit log | owner_guard is empty; bootstrap has not been tested in production |
+| UI | Responsive layout, Home, Transaksi, Trade, Profile, Admin and Owner views | Physical mobile/desktop acceptance test not completed here |
 
-- `node --check src/index.js`: PASS.
-- `node --check src/ui.js`: PASS.
-- `npm run check`: PASS.
-- `npm test`: PASS, 8/8 tests.
-- D1 schema and production table inventory: PASS.
-- Production Worker deployment and DB binding inspected: PASS.
-- Local Wrangler end-to-end test: NOT RUN because Wrangler was not installed in the extracted workspace and package installation timed out.
-- Public browser/API reachability: NOT VERIFIED from the audit runtime.
-- Source identity scan: no ShariaEarn++/PremiumDigital identifiers in Nexus runtime, schema, Worker configuration or UI.
+New registrations receive 10,000 USDT simulation credit. It has no cash value and cannot be withdrawn as cash. The terminal labels execution as simulated and the order-book view as illustrative. The price panel explicitly states that the OHLC chart is not connected. The market badge distinguishes LIVE TICKER from SAMPLE FEED.
 
-## Release boundary and blockers
+## Changes in this release
 
-This release is a sandbox application, not a real-money trading venue. It has no configured broker/exchange order execution, payment gateway, custodian, payment rail, blockchain signer or payout integration. New accounts are seeded with 10,000 USDT clearly labelled as simulation credit.
+- API JSON responses use Cache-Control: no-store.
+- Health and public configuration explicitly report realExecution=false and disclose that broker execution, deposit provider, payout provider and custody are NOT_CONFIGURED.
+- Registration attempts are rate-limited by Cloudflare source IP using the existing auth_attempts table.
+- The chart no longer depicts a fabricated OHLC line as historical market data.
+- wrangler.jsonc explicitly pins the Cloudflare account, Worker, D1 UUID, custom domain, migration directory and observability. workers_dev=false and preview_urls=false close workers.dev and version-preview endpoints while retaining the custom production domain.
+- GitHub Actions deploys the existing Worker after a main push passes validation. Existing Cloudflare repository secrets and the pinned Wrangler configuration are used.
+- Both compressed source snapshots were regenerated from tested JavaScript modules so the restore step cannot overwrite the changes with old source.
 
-For an Indonesian real-money derivatives flow, a generic global futures API is not sufficient. OJK's POJK 23/2025 describes derivatives trading on an OJK-approved exchange with a cooperation agreement between the trader and exchange, segregated margin arrangements, consumer risk-knowledge testing and related obligations. The selected provider, exchange agreement and execution API for the requested Long/Short product are not configured or evidenced in this project.
+## Validation and evidence
 
-The immediate application setup blocker is the missing `NEXUS_BOOTSTRAP_KEY` Worker secret. It must be configured securely in the Cloudflare dashboard before the first user can initialize Owner and enable the admin console. Live trading remains blocked until a valid provider integration, per-user trading authorization, balance/order reconciliation, and appropriate operational/legal controls are implemented and tested.
+- node --check src/index.js: PASS.
+- node --check src/ui.js: PASS.
+- npm run check: PASS after restoring the packed source snapshots.
+- npm test: PASS, 13/13 tests, including Worker health/config route runtime tests with a D1 stub.
+- Worker version, traffic allocation, secret-name inventory, custom domain and D1 binding: inspected through Cloudflare API before this release.
+- D1 schema, production row counts, migration records and foreign-key check: inspected with read-only D1 queries.
+- Public production page/API HTTP test: NOT VERIFIED. The audit execution environment blocked outbound requests to the domain. This does not establish that the domain is down.
+- Local Wrangler deployment or local D1 emulator E2E: NOT RUN in the extracted workspace.
+- Production registration, session creation, wallet mutation and idempotency replay: NOT exercised, to avoid creating records in the empty production database.
+- Owner initialization: NOT exercised because secret values cannot be read from Cloudflare's secret-name inventory.
+
+## Deployment configuration
+
+Cloudflare documents workers_dev as controlling the workers.dev endpoint and preview_urls as controlling Worker Version/Preview URLs. Both are explicitly false in this release configuration. The custom domain remains configured. Observability logs and traces remain enabled and persisted. The post-deployment Worker settings must be checked again after GitHub Actions completes.
+
+## Indonesian regulatory and provider boundary
+
+POJK 23 Tahun 2025 (effective 10 November 2025) expands the Digital Financial Asset perimeter to include certain digital-asset derivatives. OJK's public explanation says an exchange trading derivative digital financial assets must first obtain OJK approval; a trader executing customer orders on an OJK-approved exchange must have a cooperation agreement with that exchange and notify OJK in writing; margin must use a designated account arrangement; and customers must complete a knowledge test. PADK OJK 3 Tahun 2026, effective 1 September 2026, provides additional implementation requirements. The exact classification of NexusTrade's intended product and applicable legal requirements must be confirmed with qualified Indonesian counsel and relevant regulators.
+
+OJK published a Digital Financial Asset Trading Operator list with status dated 22 September 2026. No provider or exchange from that list has been selected, contracted or connected in this repository. A fiat payment/payout provider has not been selected or checked against Bank Indonesia's current licensing register. A generic global futures API or payment API key alone does not prove that the planned Indonesian product is authorised.
+
+## Actions required from the project owner
+
+1. **Owner bootstrap:** privately set or rotate NEXUS_BOOTSTRAP_KEY in the existing Worker secret manager to a random value of at least 32 characters. Register the intended first account, enter the key once under Profile → Owner Initialization, then verify the owner role and owner_guard row. Do not send the secret in chat. The current owner_guard table is empty.
+2. **Trading provider:** select an eligible Indonesian-authorised provider/exchange for the exact product (spot or derivatives), supply official API documentation, sandbox/production credentials, cooperation agreement/authorisation where required, customer-account model, asset list, risk/knowledge-test requirements, custody/margin model, and supported order/position/history endpoints.
+3. **Payments:** select a suitably licensed Indonesian payment provider and payout rail; complete merchant onboarding; supply official API docs, webhook signature specification, reconciliation process, refunds/chargebacks handling and production credentials.
+4. **Operational/legal controls:** supply the operating legal entity and counsel-approved customer agreement, risk disclosures, fee schedule, KYC/AML/sanctions workflow, complaint/refund process, incident response and records-retention policy. These are not evidenced as complete in the current source.
+5. **Acceptance tests:** after provider integrations are implemented, test deposits, refunds, withdrawals, order submission/cancel/replace, broker confirmations, position sync, stop-loss/take-profit, partial fills, connection recovery, ledger reconciliation and production webhooks with provider-approved test accounts before enabling live funds.
+
+Until those requirements are met and independently tested, NexusTrade must remain a sandbox. No balance, deposit approval, withdrawal approval or Long/Short position in the current application represents a real-money transaction.
