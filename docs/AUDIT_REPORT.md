@@ -152,3 +152,52 @@ Satu baris pengguna adalah akun kontrol Admin berstatus ACTIVE, bukan akun User 
 **NexusTrade siap memasuki uji penerimaan sandbox terkontrol.** Admin dan Owner telah memiliki jalur autentikasi terpisah pada source dan Worker; endpoint role dilindungi; fungsi inti Admin/Owner tersedia; database dan migrasi sesuai; source utama dan source terkompresi konsisten; Worker versi 51 menerima 100% traffic.
 
 **NexusTrade belum boleh dinyatakan siap untuk penggunaan uang nyata.** Owner login aktual dan pengujian Android masih menunggu tindakan akun pemilik. Pembayaran, pencairan bank, custody dan broker execution belum terintegrasi.
+
+
+## Final audit and production deployment confirmation (16 November 2026)
+
+### Source and reference
+- ShariaEarn ZIP fingerprint was confirmed against `docs/SHARIAEARN_REFERENCE_MAP.md`; the archived reference was not re-extracted or re-audited wholesale.
+- The relevant ShariaEarn source confirms separate Admin and Owner login routes, distinct role credentials, and isolated control sessions.
+- NexusTrade keeps the existing implementation model: WhatsApp number + password for User, and separate username/password control portals for Admin (`/admin/login`) and Owner (`/owner/login`). The Worker uses separate HttpOnly, Secure cookies (`nexus_session`, `nexus_admin_session`, `nexus_owner_session`) with hashed session tokens stored in the Nexus D1 database.
+- Direct Admin/Owner API routes choose the corresponding session cookie and apply role checks. Automated regression tests exercise cross-role cookie rejection and unauthenticated direct access.
+- Owner Console HTML construction was corrected so the financial summary panels append to the page markup. A dedicated test parses the rendered inline browser JavaScript before deployment.
+- Admin linked bank-account review is now present at `GET /api/admin/accounts` and in the Admin UI. It displays the bank/account data stored by NexusTrade and an internal verification flag; it does not independently verify ownership with a bank.
+
+### Latest verified repository and deployment
+- GitHub `main` head at the time of this report: `d503d0df1cffafee7c9ea6271bc5f34bbc4484f6`.
+- GitHub Actions run `43867720140`: both `validate` and `deploy` jobs completed successfully.
+- Validation executed `npm run check && npm test`: **34 tests passed, 0 failed**.
+- Validation includes restored packed source snapshots matching the readable source, browser-script syntax parsing, Admin/Owner controls, sensitive audit metadata, and role-isolation tests.
+- Deployment applied D1 migrations first. Wrangler reported **“No migrations to apply”**, then deployed Worker `nexus`.
+- Cloudflare production Worker version: **51**, version ID `464faf69-0395-457c-aa02-bcaf010da27d`, with **100% traffic** in deployment `c85fa3ca-2628-45f5-85a5-31f91d72bc99`.
+- Wrangler deploy output confirmed the Worker binding `DB (nexustrade-db)` and custom domain `nexustrade.web.id`.
+
+### Production database inspection (read-only)
+- D1 database UUID remains `d67caf1c-4768-4dcb-bd3e-f80a0a5b050b`; database name remains `nexustrade-db`.
+- Migrations `0001_initial.sql` through `0005_system_control.sql` are recorded as applied.
+- The Owner system-control singleton exists and `is_paused=0` (not paused).
+- `PRAGMA foreign_key_check` returned no violations.
+- Current user table contains one ACTIVE Admin control account. No Owner account is currently provisioned.
+- Current production tables contain zero wallet rows, zero deposit requests, zero withdrawal requests, and zero trading positions. Consequently no production financial workflow can be exercised against existing transaction data. No synthetic transaction or balance was inserted in this audit.
+
+### Readiness classification
+
+| Area | Status | Evidence / limitation |
+|---|---|---|
+| ShariaEarn reference map | **SESUAI** | ZIP fingerprint and map match |
+| GitHub main / packed source | **SESUAI** | Latest CI passed source parity and syntax checks |
+| Admin / Owner login route separation | **SESUAI (SOURCE + REGRESSION TEST)** | Separate portals, separate cookies, cross-role tests |
+| Admin dashboard and controls | **SESUAI (SOURCE + CI)** | Dashboard, deposit/withdrawal review, proof, trade settlement, wallet adjustment, linked-account view, user status and audit |
+| Owner console | **SESUAI (SOURCE + CI)** | Financial activity, proof viewer, user/role management, pause/resume, audit |
+| D1 migrations / foreign keys | **SESUAI** | 0001-0005 applied; no foreign-key violations |
+| Worker deployment | **SESUAI** | Version 51, 100% traffic; latest workflow deploy successful |
+| Admin credential login | **BELUM DAPAT DIVERIFIKASI** | One prior ADMIN_LOGIN audit event exists; secret values are not readable through Cloudflare API |
+| Owner credential login | **BELUM DAPAT DIVERIFIKASI** | Owner secrets are configured, but no Owner row or successful Owner login exists yet |
+| Live public HTTP / health endpoint | **BELUM DAPAT DIVERIFIKASI** | Inspection environment could not fetch the public hostname; Cloudflare custom-domain binding itself is enabled |
+| User registration/login and Android acceptance | **BELUM DAPAT DIVERIFIKASI** | No safe test user was created; an authenticated Android session was not available |
+| Deposit, withdrawal, balance, trading settlement end-to-end | **BELUM DAPAT DIVERIFIKASI** | No production wallet or transaction rows are present |
+| Real payment, bank payout, custody, broker execution | **NOT ENABLED** | Integrations remain NOT_CONFIGURED; application remains SANDBOX_TRADING |
+
+### Remaining release gate
+The code validation and Worker deployment have succeeded, but **NexusTrade is not certified for live financial use**. The final acceptance step requires the account holder to test the Owner and Admin portals with the secrets already configured in Cloudflare, and to carry out Android-based role/access checks. Do not send secret values in chat. Any real deposit/payout/broker integration must remain disabled until an actual provider is configured and tested.
