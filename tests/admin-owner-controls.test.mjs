@@ -76,3 +76,14 @@ test('viewing deposit proof and all role-specific logout actions are audited', (
   assert.match(worker, /ADMIN_LOGOUT/);
   assert.match(worker, /OWNER_LOGOUT/);
 });
+
+test('Owner transaction activity shows separate user and reviewer IP/location from audit events', () => {
+  for (const marker of [
+    "$.request.ip", "$.request.city", "$.request.region", "$.request.country",
+    "DEPOSIT_REQUESTED", "WITHDRAWAL_REQUESTED", "DEPOSIT_APPROVED", "WITHDRAWAL_APPROVED"
+  ]) assert.ok(worker.includes(marker), 'missing audit field ' + marker);
+  assert.match(worker, /userIp: row\.user_ip/);
+  assert.match(worker, /reviewerIp: row\.reviewer_ip/);
+  assert.match(ui, /IP User \/ Lokasi/);
+  assert.match(ui, /IP Admin \/ Lokasi/);
+});
