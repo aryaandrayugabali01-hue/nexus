@@ -131,16 +131,8 @@ async function requireUser(request, env, cookieName = 'nexus_session') {
 function requireRole(user, roles = ['admin', 'owner']) {
   if (!roles.includes(user.role)) throw Object.assign(new Error('Akses tidak diizinkan.'), { status: 403, code: 'FORBIDDEN' });
 }
-function auditRequestContext(request) {
-  if (!request) return {};
-  const cf = request.cf || {};
-  return { ip: request.headers.get('CF-Connecting-IP') || null, city: cf.city || null, region: cf.region || null, country: cf.country || null, timezone: cf.timezone || null, userAgent: String(request.headers.get('User-Agent') || '').slice(0,240) };
-}
-async function audit(env, actor, action, entityType, entityId, metadata = {}, request = null) {
-  const details = { ...metadata, request: auditRequestContext(request) };
-  await env.DB.prepare('INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)')
-    .bind(uuid(), actor?.id || null, action, entityType, entityId || null, JSON.stringify(details)).run();
-}
+function auditRequestContext(request) { if(!request)return {}; const cf=request.cf||{}; return {ip:request.headers.get('CF-Connecting-IP')||null,city:cf.city||null,region:cf.region||null,country:cf.country||null,timezone:cf.timezone||null,userAgent:String(request.headers.get('User-Agent')||'').slice(0,240)}; }
+async function audit(env,actor,action,entityType,entityId,metadata={},request=null){const details={...metadata,request:auditRequestContext(request)};await env.DB.prepare('INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)').bind(uuid(),actor?.id||null,action,entityType,entityId||null,JSON.stringify(details)).run();}
 async function marketData() {
   const symbolsParam = encodeURIComponent(JSON.stringify(SYMBOLS));
   try {
@@ -326,12 +318,11 @@ async function routeApi(request, env, ctx) {
     return json({ ok: true, brand: 'NEXUS', app: 'NexusTrade', assets: ASSETS, maxLeverage: 10, sandbox: true, realExecution: false, integrations: INTEGRATION_STATUS });
   }
   if (path === '/api/market' && method === 'GET') return json({ ok: true, ...(await marketData()), tradingMode: 'SANDBOX' });
-
-  const systemControlState = await env.DB.prepare('SELECT is_paused,reason FROM system_control WHERE singleton_id=1').first();
-  const systemPaused = Number(systemControlState?.is_paused || 0) === 1;
-  const controlPath = path.startsWith('/api/admin/') || path.startsWith('/api/owner/');
-  const authPath = path === '/api/auth/login' || path === '/api/auth/logout';
-  if (systemPaused && method !== 'GET' && !controlPath && !authPath) return fail('Aktivitas transaksi pengguna sedang dijeda oleh Owner. Silakan coba kembali nanti.', 503, 'SYSTEM_PAUSED');
+  const systemControlState=await env.DB.prepare('SELECT is_paused,reason FROM system_control WHERE singleton_id=1').first();
+  const systemPaused=Number(systemControlState?.is_paused||0)===1;
+  const controlPath=path.startsWith('/api/admin/')||path.startsWith('/api/owner/');
+  const authPath=path==='/api/auth/login'||path==='/api/auth/logout';
+  if(systemPaused&&method!=='GET'&&!controlPath&&!authPath)return fail('Aktivitas transaksi pengguna sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
 
   if (path === '/api/auth/register' && method === 'POST') {
     const registrationIp = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -643,13 +634,11 @@ async function routeApi(request, env, ctx) {
       if (!validDate(dateFrom) || !validDate(dateTo) || (dateFrom && dateTo && dateFrom > dateTo)) return fail('Rentang tanggal tidak valid.', 400);
       if (search.length > 100) return fail('Kata pencarian maksimal 100 karakter.', 400);
       const cte = `WITH completed AS (
-        SELECT d.id,'deposit' AS type,d.asset,d.amount_units,d.status,d.created_at,d.reviewed_at,d.reviewed_by,
-          u.bank,u.account_number,u.phone AS user_phone
-        FROM deposit_requests d JOIN users u ON u.id=d.user_id WHERE d.status='APPROVED'
+        SELECT d.id,'deposit' AS type,d.asset,d.amount_units,d.status,d.created_at,d.reviewed_at,d.reviewed_by,CASE WHEN d.proof_data_url IS NOT NULL AND length(d.proof_data_url)>0 THEN 1 ELSE 0 END AS proof_available,
+          u.bank,u.account_number,u.phone AS user_phone FROM deposit_requests d JOIN users u ON u.id=d.user_id
         UNION ALL
-        SELECT w.id,'withdraw' AS type,w.asset,w.amount_units,w.status,w.created_at,w.reviewed_at,w.reviewed_by,
-          u.bank,u.account_number,u.phone AS user_phone
-        FROM withdrawal_requests w JOIN users u ON u.id=w.user_id WHERE w.status='APPROVED'
+        SELECT w.id,'withdraw' AS type,w.asset,w.amount_units,w.status,w.created_at,w.reviewed_at,w.reviewed_by,0 AS proof_available,
+          u.bank,u.account_number,u.phone AS user_phone FROM withdrawal_requests w JOIN users u ON u.id=w.user_id
       )`;
       const where = ` WHERE (?='all' OR type=?)
         AND (?='' OR substr(COALESCE(reviewed_at,created_at),1,10)>=?)
@@ -669,7 +658,7 @@ async function routeApi(request, env, ctx) {
         const account = String(row.account_number || '');
         return {
           id: row.id, type: row.type, amount: formatAssetUnits(row.asset,row.amount_units),
-          status: row.status, asset: row.asset, bank: row.bank || null,
+          status: row.status, asset: row.asset, bank: row.bank || null, proofAvailable:Number(row.proof_available)===1,
           accountNumber: account ? (account.length <= 4 ? '••••' : '••••••' + account.slice(-4)) : null,
           reviewedBy: row.reviewer_name || null, reviewedAt: row.reviewed_at || null, createdAt: row.created_at,
           userPhone: phone ? (phone.length <= 4 ? '••••' : '••••••' + phone.slice(-4)) : null
@@ -849,6 +838,8 @@ async function routeApi(request, env, ctx) {
       await audit(env, user, 'WALLET_ADJUSTED', 'USER', targetId, { asset, delta: formatAssetUnits(asset, delta), note }, request);
       return json(result);
     }
+    if(path.startsWith('/api/owner/deposits/')&&path.endsWith('/proof')&&method==='GET'){requireRole(user,['owner']);const id=path.split('/')[4];if(!/^[0-9a-f-]{36}$/i.test(id))return fail('ID deposit tidak valid.',400);const proof=await env.DB.prepare('SELECT proof_data_url,status FROM deposit_requests WHERE id=? LIMIT 1').bind(id).first();if(!proof?.proof_data_url)return fail('Bukti transfer tidak ditemukan.',404,'PROOF_NOT_FOUND');return json({ok:true,status:proof.status,proofDataUrl:proof.proof_data_url});}
+    if(path==='/api/admin/audit'&&method==='GET'){requireRole(user,['admin']);const rows=await env.DB.prepare("SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id WHERE a.actor_user_id=? OR a.actor_user_id IN (SELECT id FROM users WHERE role='admin') ORDER BY a.created_at DESC LIMIT 200").bind(user.id).all();return json({ok:true,logs:rows.results||[]});}
     if (path === '/api/owner/audit' && method === 'GET') {
       requireRole(user, ['owner']);
       const rows = await env.DB.prepare(`SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id ORDER BY a.created_at DESC LIMIT 300`).all();
