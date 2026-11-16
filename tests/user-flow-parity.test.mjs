@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
+import { APP_HTML } from '../src/ui.js';
 
 const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
-const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const ui = APP_HTML;
 
 test('User registration follows phone entry, confirmation, password and one-use invitation', () => {
   assert.ok(ui.includes("state.registerStep==='confirm'"));
@@ -22,10 +23,10 @@ test('Home exposes the four ShariaEarn-style User quick actions and selects the 
     assert.ok(ui.includes('data-tx-tab="' + tab + '"'), 'missing quick action for ' + tab);
   }
   assert.ok(ui.includes('if(b.dataset.txTab)state.txTab=b.dataset.txTab'));
-  assert.ok(ui.includes("data-nav=\"home\""));
-  assert.ok(ui.includes("data-nav=\"transactions\""));
-  assert.ok(ui.includes("data-nav=\"trade\""));
-  assert.ok(ui.includes("data-nav=\"profile\""));
+  assert.ok(ui.includes('data-nav="home"'));
+  assert.ok(ui.includes('data-nav="transactions"'));
+  assert.ok(ui.includes('data-nav="trade"'));
+  assert.ok(ui.includes('data-nav="profile"'));
 });
 
 test('wallet and other User data do not wait for the market feed', () => {
