@@ -14,24 +14,24 @@ async function getLiveUsdtIdrRate() {
   if (previous && now - previous.cachedAt < 60000) return previous.data;
   const validRate = value => Number.isFinite(Number(value)) && Number(value) >= 10000 && Number(value) <= 30000;
   try {
-    const response = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=idr', {
+    const response = await fetch('https://open.er-api.com/v6/latest/USD', {
       headers: { 'Accept': 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(5000)
     });
-    if (!response.ok) throw new Error('CoinGecko HTTP ' + response.status);
+    if (!response.ok) throw new Error('ExchangeRate-API HTTP ' + response.status);
     const payload = await response.json();
-    if (!validRate(payload && payload.tether && payload.tether.idr)) throw new Error('Kurs Tether/IDR tidak valid.');
-    const data = { rate: Number(payload.tether.idr), source: 'CoinGecko', updatedAt: new Date().toISOString() };
+    if (payload.result !== 'success' || !validRate(payload.rates && payload.rates.IDR)) throw new Error('Kurs USD/IDR tidak valid.');
+    const data = { rate: Number(payload.rates.IDR), source: 'ExchangeRate-API', updatedAt: payload.time_last_update_utc || new Date().toISOString() };
     usdtIdrCache = { cachedAt: Date.now(), data };
     return data;
   } catch (primaryError) {
     try {
-      const response = await fetch('https://open.er-api.com/v6/latest/USD', {
+      const response = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=idr', {
         headers: { 'Accept': 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(5000)
       });
-      if (!response.ok) throw new Error('ExchangeRate-API HTTP ' + response.status);
+      if (!response.ok) throw new Error('CoinGecko HTTP ' + response.status);
       const payload = await response.json();
-      if (payload.result !== 'success' || !validRate(payload.rates && payload.rates.IDR)) throw new Error('Kurs USD/IDR tidak valid.');
-      const data = { rate: Number(payload.rates.IDR), source: 'ExchangeRate-API', updatedAt: payload.time_last_update_utc || new Date().toISOString() };
+      if (!validRate(payload && payload.tether && payload.tether.idr)) throw new Error('Kurs Tether/IDR tidak valid.');
+      const data = { rate: Number(payload.tether.idr), source: 'CoinGecko', updatedAt: new Date().toISOString() };
       usdtIdrCache = { cachedAt: Date.now(), data };
       return data;
     } catch (fallbackError) {
