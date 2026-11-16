@@ -18,8 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Restore packed source modules
-        run: npm run source:restore
+      - name: Pack compressed distribution modules from canonical source
+        run: npm run source:pack
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Validate
@@ -41,8 +41,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Restore packed source modules
-        run: npm run source:restore
+      - name: Pack compressed distribution modules from canonical source
+        run: npm run source:pack
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Apply D1 migrations
