@@ -66,7 +66,7 @@ function tradeView(){
  '<button id="open-trade" style="width:100%;margin-top:12px" '+(sufficient?'':'disabled')+'>'+(state.side==='LONG'?'Buka Posisi Panjang (Long)':'Buka Posisi Pendek (Short)')+'</button><div class="tiny" style="margin-top:8px">Margin dihitung ulang oleh server berdasarkan harga pasar live. Order berhenti saat sumber harga tidak tersedia.</div></section>'+
  '<section class="card span12"><div class="row between"><b>Posisi Saya</b><button class="ghost" data-refresh>Refresh</button></div>'+(positionRows||'<div class="empty">Belum ada posisi trading.</div>')+'</section></div>';
 }
-function assetPrice(base){return state.market.find(x=>x.base===base)?.price||1}
+function assetPrice(base){const row=state.market.find(x=>x.base===base);const price=Number(row&&row.price);return Number.isFinite(price)&&price>0?price:0}
 function applyWalletMarketPrices(){
   state.wallet=state.wallet.map(function(row){
     if(row.asset==='USDT')return {...row,price_usdt:1};
@@ -212,7 +212,7 @@ function transactionHistoryRows(){
     const statusText=status==='pending'?'Menunggu':status==='approved'?'Disetujui':status==='rejected'?'Ditolak':status==='settled'?'Selesai':status==='failed'?'Gagal':'Selesai';
     const amount=Number(item.amount??item.available??0);
     const asset=String(item.asset||'').toUpperCase();
-    const amountText=asset==='IDR'?'Rp '+money(amount,0):money(amount,asset==='BTC'||asset==='ETH'?8:4)+' '+asset;
+    const amountText=type.startsWith('trade_')?money(amount,4)+' USDT margin':asset==='IDR'?'Rp '+money(amount,0):money(amount,asset==='BTC'||asset==='ETH'?8:4)+' '+asset;
     let title=String(item.event_type||type).replaceAll('_',' ');
     if(type==='deposit')title='Deposit IDR';
     if(type==='withdraw')title='Withdrawal IDR';
