@@ -77,7 +77,7 @@ test('IDR exchange uses a live quote source and does not execute digital exchang
   assert.ok(worker.includes("url.searchParams.get('rates') === 'exchange'"));
   assert.ok(worker.includes('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=idr'));
   assert.ok(worker.includes('https://open.er-api.com/v6/latest/USD'));
-  assert.ok(worker.includes("market.isLive !== true"));
+  assert.ok(worker.includes('market.isLive !== true || market.stale === true'));
   assert.ok(worker.includes("const targetScale = toAsset === 'IDR' ? 1 : UNIT"));
   assert.ok(worker.includes("const feeUnits = 0;"));
 });
