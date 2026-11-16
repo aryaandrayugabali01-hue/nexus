@@ -59,7 +59,7 @@ test('mobile layout includes integrated trade and amount controls', () => {
 });
 
 test('financial mutations require payload-bound idempotency keys', () => {
-  for (const operation of ['deposit','withdrawal','exchange','trade-open','trade-close','admin-wallet-adjust']) {
+  for (const operation of ['deposit','withdrawal','exchange','trade-open','trade-settlement','admin-wallet-adjust']) {
     assert.ok(worker.includes("'" + operation + "'"), 'missing ' + operation);
   }
   assert.match(worker, /MISSING_IDEMPOTENCY_KEY/);
