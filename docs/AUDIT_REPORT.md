@@ -233,3 +233,18 @@ A direct application HTTP health request from the connected inspection environme
 - Security hardening from PR #2 on the deployed Worker: **SESUAI (SOURCE MATCHED PRODUCTION)**.
 - Node test suite and Android acceptance: **BELUM DAPAT DIVERIFIKASI**.
 - Real payments, bank payouts and broker execution: **NOT ENABLED; SANDBOX ONLY**.
+
+
+## Verification delta after audit-context correction (16 November 2026)
+
+- Main source commit: `3e9861c9fd7d10efcc1fa9c3eed8feed51816a8d`.
+- Packed Worker source refresh: `6ba2e92e5b6deafb8e2781fdf4c3a1d32cc477dc`.
+- Regression tests added at `tests/audit-context.test.mjs`; the tests assert that USER_LOGIN, PASSWORD_CHANGED and OWNER_BOOTSTRAPPED pass the Request object in the request-context argument of the audit helper.
+- The previous source passed the Request object as metadata, leaving the audit helper's request-context parameter null for those three events. The corrected source passes an empty metadata object followed by the Request.
+- CI validation and production deployment of this correction remain pending until the latest main workflow run is confirmed. The Worker deployment observed at 2026-11-16T12:28:38Z still contained the pre-correction audit call signature at the time of inspection.
+- Production D1 read-only inspection now shows one ACTIVE Admin control account, one expired session row, zero Owner accounts, and an empty owner_guard. No user wallet or transaction rows were present. The earlier report's zero-user count is stale; the current row is an Admin control account, not a registered User.
+- Cloudflare secret-name inventory contains ADMIN_USERNAME, ADMIN_PASSWORD, OWNER_USERNAME, OWNER_PASSWORD and NEXUS_BOOTSTRAP_KEY. Secret values remain unreadable through the API. Actual Admin/Owner credential login is therefore not tested in this audit.
+- Migration 0005_system_control.sql is recorded in D1 migration history and the singleton pause state is currently false.
+- Public HTTP access to https://nexustrade.web.id/api/health remains unverified from this audit environment because the external fetch was denied at the network layer. This is not evidence that the domain is down.
+
+The application remains SANDBOX_TRADING. The current release is not certified for real-money deposits, payouts, custody or broker execution.
