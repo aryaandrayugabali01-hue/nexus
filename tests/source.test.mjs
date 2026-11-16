@@ -7,6 +7,7 @@ const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 const schema = await readFile(new URL('../migrations/0001_initial.sql', import.meta.url), 'utf8');
 const idemSchema = await readFile(new URL('../migrations/0002_idempotency.sql', import.meta.url), 'utf8');
+const whatsappAuthSchema = await readFile(new URL('../migrations/0003_whatsapp_auth.sql', import.meta.url), 'utf8');
 
 test('Nexus identity and independent Worker/D1 configuration', async () => {
   const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
@@ -98,4 +99,20 @@ test('registration rate limit and market UI avoid claiming a live OHLC chart', (
   assert.match(APP_HTML, /LIVE TICKER/);
   assert.match(APP_HTML, /Chart OHLC belum terhubung/);
   assert.match(APP_HTML, /Ilustrasi kedalaman · bukan antrean bursa/);
+});
+
+
+test('WhatsApp login and ShariaEarn-style registration use phone identity', () => {
+  assert.match(worker, /function normalizePhone\(value\)/);
+  assert.match(worker, /WHERE phone=\? LIMIT 1/);
+  assert.match(worker, /invite_code_used/);
+  assert.match(worker, /Password harus terdiri dari 6 sampai 128 karakter/);
+  assert.match(APP_HTML, /Nomor WhatsApp/);
+  assert.match(APP_HTML, /name="phone"/);
+  assert.match(APP_HTML, /name="inviteCode"/);
+  assert.match(APP_HTML, /data-register-back/);
+  assert.doesNotMatch(APP_HTML, /name="email"/);
+  assert.match(whatsappAuthSchema, /ADD COLUMN phone TEXT/);
+  assert.match(whatsappAuthSchema, /ADD COLUMN invite_code_used TEXT/);
+  assert.match(whatsappAuthSchema, /users_phone_unique/);
 });
