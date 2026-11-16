@@ -17,8 +17,8 @@ function response(payload, status = 200) {
 function krakenTicker(price, open) {
   return {
     c: [String(price)], o: String(open),
-    h: [String(price + 5), String(price + 4)],
-    l: [String(price - 5), String(price - 4)],
+    h: [String(price * 1.05), String(price * 1.04)],
+    l: [String(price * 0.95), String(price * 0.96)],
     v: ['100', '200']
   };
 }
