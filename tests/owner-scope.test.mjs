@@ -9,7 +9,7 @@ test('Owner is limited to the two requested capabilities: activity monitoring an
   for (const marker of [
     "path === '/api/owner/activity'",
     "path === '/api/owner/audit'",
-    "path === '/api/owner/system'",
+    "path==='/api/owner/system'",
     "/api/owner/deposits/",
     'owner-system-form',
     'IP User / Lokasi',
@@ -52,7 +52,7 @@ test('Admin retains all eight operations sections and its existing server routes
     "path === '/api/admin/withdrawals'",
     "path === '/api/admin/positions'",
     "path === '/api/admin/wallet/adjust'",
-    "path === '/api/admin/audit'"
+    "path==='/api/admin/audit'"
   ]) assert.ok(worker.includes(route), 'Admin route removed: ' + route);
 });
 

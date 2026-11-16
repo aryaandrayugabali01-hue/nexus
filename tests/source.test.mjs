@@ -73,11 +73,13 @@ test('financial mutations require payload-bound idempotency keys', () => {
   assert.match(idemSchema, /PRIMARY KEY \(user_id, operation, idempotency_key\)/);
 });
 
-test('Nexus owner/admin controls and independent project identifiers', () => {
+test('Nexus Admin retains wallet controls and Owner is limited to monitoring and system control', () => {
   assert.match(worker, /\/api\/admin\/wallet\/adjust/);
-  assert.match(worker, /\/api\/owner\/roles/);
+  assert.match(worker, /\/api\/owner\/activity/);
+  assert.match(worker, /\/api\/owner\/system/);
   assert.match(APP_HTML, /admin-adjust-form/);
-  assert.match(APP_HTML, /owner-role-form/);
+  assert.doesNotMatch(worker, /\/api\/owner\/roles/);
+  assert.doesNotMatch(APP_HTML, /owner-role-form/);
 });
 
 test('production account, custom domain and preview surface are pinned closed', async () => {
