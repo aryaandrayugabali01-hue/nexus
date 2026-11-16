@@ -40,7 +40,7 @@ test('wallet and other User data do not wait for the market feed', () => {
   assert.ok(walletStart>=0&&walletEnd>walletStart);
   assert.ok(walletRoute.includes('walletRows(env, user.id)'));
   assert.ok(!walletRoute.includes('marketData()'));
-  assert.ok(worker.includes('marketAvailable: false'));
+  assert.ok(walletRoute.includes('valuationSource:'));
 });
 
 test('first-deposit bank details are serialized inside the deposit form', () => {

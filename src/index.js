@@ -2,7 +2,7 @@ import { APP_HTML } from './ui.js';
 import { getLiveMarketSnapshot, getLiveTradeMarketData } from './market-data.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
-const SHARIA_EXCHANGE_RATES_IDR = Object.freeze({ BTC: 650000000, ETH: 30000000, HT: 13000, TEST: 18000 });
+const SHARIA_EXCHANGE_RATES_IDR = Object.freeze({ HT: 13000 });
 const UNIT = 100000000;
 const MAX_UNITS = 1000000000000000;
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -192,6 +192,21 @@ function marketPrice(market, asset) {
   const row = rows.find(item => item.base === asset);
   const price = Number(row && row.price);
   return Number.isFinite(price) && price > 0 ? price : 0;
+}
+async function getLiveAssetRateIdr(asset) {
+  const symbol = String(asset || '').trim().toUpperCase();
+  if (symbol === 'USDT') return await getLiveUsdtIdrRate();
+  if (symbol === 'HT') {
+    const usdtRate = await getLiveUsdtIdrRate();
+    return { rate: SHARIA_EXCHANGE_RATES_IDR.HT, priceUsdt: SHARIA_EXCHANGE_RATES_IDR.HT / usdtRate.rate, source: 'ShariaEarn reference rate', updatedAt: usdtRate.updatedAt };
+  }
+  if (symbol === 'TEST') throw Object.assign(new Error('Kurs TEST tidak tersedia pada daftar pasar acuan. Penukaran TEST belum dapat dihitung.'), { status: 503, code: 'EXCHANGE_RATE_UNAVAILABLE' });
+  if (symbol !== 'BTC' && symbol !== 'ETH') throw Object.assign(new Error('Kurs aset belum tersedia.'), { status: 503, code: 'EXCHANGE_RATE_UNAVAILABLE' });
+  const [market, usdtRate] = await Promise.all([getLiveMarketSnapshot(), getLiveUsdtIdrRate()]);
+  if (!market || market.isLive !== true || market.stale === true) throw Object.assign(new Error('Kurs live ' + symbol + ' belum tersedia.'), { status: 503, code: 'MARKET_DATA_UNAVAILABLE' });
+  const priceUsdt = marketPrice(market, symbol);
+  if (!Number.isFinite(priceUsdt) || priceUsdt <= 0) throw Object.assign(new Error('Ticker live ' + symbol + ' tidak tersedia.'), { status: 503, code: 'MARKET_DATA_UNAVAILABLE' });
+  return { rate: priceUsdt * usdtRate.rate, priceUsdt, source: String(market.source || 'Live market') + ' + ' + usdtRate.source, updatedAt: market.updatedAt || usdtRate.updatedAt };
 }
 async function beginIdempotency(env, userId, operation, request, payload) {
   const key = String(request.headers.get('Idempotency-Key') || '').trim();
@@ -471,20 +486,41 @@ async function routeApi(request, env, ctx) {
   }
   if (path === '/api/wallet' && method === 'GET') {
     const rows = await walletRows(env, user.id);
-    const wallets = (rows.results || []).map(row => ({
+    const raw = rows.results || [];
+    const balance = asset => {
+      const row = raw.find(item => item.asset === asset);
+      return ((Number(row && row.available_units) || 0) + (Number(row && row.locked_units) || 0)) / UNIT;
+    };
+    const needsLiveRate = balance('USDT') > 0 || balance('BTC') > 0 || balance('ETH') > 0;
+    const needsMarket = balance('BTC') > 0 || balance('ETH') > 0;
+    const [usdtRate, market] = await Promise.all([
+      needsLiveRate ? getLiveUsdtIdrRate().catch(() => null) : Promise.resolve(null),
+      needsMarket ? getLiveMarketSnapshot().catch(() => null) : Promise.resolve(null)
+    ]);
+    const marketIsFresh = Boolean(market && market.isLive === true && market.stale !== true);
+    const btcPrice = marketIsFresh ? marketPrice(market, 'BTC') : 0;
+    const ethPrice = marketIsFresh ? marketPrice(market, 'ETH') : 0;
+    const wallets = raw.map(row => ({
       ...row,
       available: formatAssetUnits(row.asset, row.available_units),
       locked: formatAssetUnits(row.asset, row.locked_units),
-      price_usdt: row.asset === 'USDT' ? 1 : 0
+      price_usdt: row.asset === 'USDT' ? 1 : row.asset === 'HT' && usdtRate ? SHARIA_EXCHANGE_RATES_IDR.HT / usdtRate.rate : row.asset === 'BTC' ? btcPrice : row.asset === 'ETH' ? ethPrice : 0
     }));
-    const balance = asset => {
-      const row = wallets.find(item => item.asset === asset);
-      return Number(row ? row.available + row.locked : 0);
-    };
-    const totalIdr = balance('USDT') * 15000 + balance('IDR') +
-      balance('BTC') * 650000000 + balance('ETH') * 30000000 +
-      balance('HT') * 13000 + balance('TEST') * 18000;
-    return json({ ok: true, wallets, totalIdr, marketSource: 'SEPARATE_MARKET_REQUEST', marketAvailable: false });
+    const hasUnpricedAsset = balance('TEST') > 0 ||
+      (balance('USDT') > 0 && !usdtRate) ||
+      (balance('BTC') > 0 && (!usdtRate || !(btcPrice > 0))) ||
+      (balance('ETH') > 0 && (!usdtRate || !(ethPrice > 0)));
+    const totalIdr = hasUnpricedAsset ? null :
+      balance('IDR') + balance('USDT') * Number(usdtRate && usdtRate.rate || 0) +
+      balance('BTC') * btcPrice * Number(usdtRate && usdtRate.rate || 0) +
+      balance('ETH') * ethPrice * Number(usdtRate && usdtRate.rate || 0) +
+      balance('HT') * SHARIA_EXCHANGE_RATES_IDR.HT;
+    return json({
+      ok: true, wallets, totalIdr, valuationComplete: !hasUnpricedAsset,
+      valuationSource: 'Live USDT/IDR + live BTC/ETH market + ShariaEarn HT reference',
+      marketSource: market && market.source || 'UNAVAILABLE', marketAvailable: marketIsFresh,
+      exchangeRateSource: usdtRate && usdtRate.source || null
+    });
   }
   if (path === '/api/transactions' && method === 'GET') {
     const [ledgerRows, deposits, withdrawals, exchanges, positions] = await Promise.all([
@@ -600,23 +636,19 @@ async function routeApi(request, env, ctx) {
     if (!isIdrToAsset && !isAssetToIdr) return fail('Penukaran hanya tersedia antara IDR dan satu aset wallet.');
     const asset = isIdrToAsset ? toAsset : fromAsset;
     const fromUnits = parseAssetUnits(body.amount, fromAsset);
-    let rateIdr;
-    let rateSource = 'ShariaEarn reference rate';
-    if (asset === 'USDT') {
-      const rate = await getLiveUsdtIdrRate();
-      rateIdr = rate.rate;
-      rateSource = rate.source;
-    } else {
-      rateIdr = SHARIA_EXCHANGE_RATES_IDR[asset];
-    }
+    let assetRate;
+    try { assetRate = await getLiveAssetRateIdr(asset); }
+    catch (error) { return fail(error instanceof Error ? error.message : 'Kurs aset belum tersedia.', Number(error && error.status) || 503, error && error.code || 'EXCHANGE_RATE_UNAVAILABLE'); }
+    const rateIdr = Number(assetRate && assetRate.rate);
+    const rateSource = String(assetRate && assetRate.source || '');
     if (!Number.isFinite(rateIdr) || rateIdr <= 0) return fail('Kurs aset belum tersedia.', 503, 'EXCHANGE_RATE_UNAVAILABLE');
     const sourceAmount = formatAssetUnits(fromAsset, fromUnits);
     const receivedAmount = isIdrToAsset ? sourceAmount / rateIdr : sourceAmount * rateIdr;
     const targetScale = toAsset === 'IDR' ? 1 : UNIT;
     const toUnits = Math.round(receivedAmount * targetScale);
     const feeUnits = 0;
-    const usdtRate = asset === 'USDT' ? rateIdr : (await getLiveUsdtIdrRate()).rate;
-    const assetPriceUsdt = asset === 'USDT' ? 1 : rateIdr / usdtRate;
+    const usdtRate = asset === 'USDT' ? rateIdr : Number(rateIdr / (Number(assetRate && assetRate.priceUsdt) || 1));
+    const assetPriceUsdt = asset === 'USDT' ? 1 : Number(assetRate && assetRate.priceUsdt || rateIdr / usdtRate);
     const fromPrice = fromAsset === 'IDR' ? 1 / usdtRate : assetPriceUsdt;
     const toPrice = toAsset === 'IDR' ? 1 / usdtRate : assetPriceUsdt;
     if (!Number.isSafeInteger(toUnits) || toUnits <= 0) return fail('Hasil konversi tidak valid.', 400, 'INVALID_EXCHANGE_RESULT');
