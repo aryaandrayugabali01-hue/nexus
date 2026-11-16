@@ -723,7 +723,7 @@ async function routeApi(request, env, ctx) {
       const [countRow,pageRows,depositSummary,withdrawSummary] = await Promise.all([
         env.DB.prepare(cte + ' SELECT COUNT(*) AS total FROM completed' + where).bind(...binds).first(),
         env.DB.prepare(cte + ` SELECT completed.*,COALESCE(reviewer.display_name,completed.reviewed_by,'Admin') AS reviewer_name
-          FROM completed LEFT JOIN users reviewer ON reviewer.id=completed.reviewed_by` + where + ' ORDER BY COALESCE(reviewed_at,created_at) DESC,created_at DESC LIMIT ? OFFSET ?')
+          FROM completed LEFT JOIN users reviewer ON reviewer.id=completed.reviewed_by` + where + ' ORDER BY COALESCE(completed.reviewed_at,completed.created_at) DESC,completed.created_at DESC LIMIT ? OFFSET ?')
           .bind(...binds,rawLimit,rawOffset).all(),
         env.DB.prepare("SELECT COUNT(*) AS count,COALESCE(SUM(amount_units),0) AS amount FROM deposit_requests WHERE status='APPROVED'").first(),
         env.DB.prepare("SELECT asset,COUNT(*) AS count,COALESCE(SUM(amount_units),0) AS amount FROM withdrawal_requests WHERE status='APPROVED' GROUP BY asset ORDER BY asset").all()
