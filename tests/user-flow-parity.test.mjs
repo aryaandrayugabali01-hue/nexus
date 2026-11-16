@@ -33,7 +33,7 @@ test('User pages follow ShariaEarn Home quick actions and separate transaction p
 
 test('wallet and other User data do not wait for the market feed', () => {
   assert.ok(ui.includes("api('/api/market').then"));
-  assert.ok(ui.includes('Promise.allSettled([api(\'/api/wallet\'),api(\'/api/transactions\'),api(\'/api/trading/positions\')])'));
+  assert.ok(ui.includes('Promise.allSettled([api(\'/api/wallet\'),api(\'/api/transactions\'),api(\'/api/trading/positions\'),api(\'/api/notifications\')])'));
   const walletStart=worker.indexOf("if (path === '/api/wallet' && method === 'GET') {");
   const walletEnd=worker.indexOf("if (path === '/api/transactions' && method === 'GET') {",walletStart);
   const walletRoute=worker.slice(walletStart,walletEnd);
