@@ -1,7 +1,8 @@
 import { APP_HTML } from './ui.js';
 import { getLiveMarketSnapshot, getLiveTradeMarketData } from './market-data.js';
 
-const ASSETS = ['USDT', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'DOGE', 'IDR'];
+const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
+const SHARIA_EXCHANGE_RATES_IDR = Object.freeze({ BTC: 650000000, ETH: 30000000, HT: 13000, TEST: 18000 });
 const UNIT = 100000000;
 const MAX_UNITS = 1000000000000000;
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -134,12 +135,22 @@ function formatUnits(units) {
 function parseAssetUnits(value, asset) {
   if (asset === 'IDR') {
     const text = String(value ?? '').trim();
-    if (!/^[1-9]\d{0,11}$/.test(text)) throw Object.assign(new Error('Nominal IDR harus rupiah bulat tanpa desimal.'), { status: 400 });
+    if (!/^[1-9]\\d{0,11}$/.test(text)) throw Object.assign(new Error('Nominal IDR harus rupiah bulat tanpa desimal.'), { status: 400 });
     const units = Number(text);
     if (!Number.isSafeInteger(units) || units > 999999999999) throw Object.assign(new Error('Nominal IDR berada di luar batas.'), { status: 400 });
     return units;
   }
-  return parseUnits(value);
+  const decimals = ({ USDT: 2, BTC: 8, ETH: 6, HT: 4, TEST: 4 })[asset];
+  if (!Number.isInteger(decimals)) throw Object.assign(new Error('Aset tidak tersedia untuk wallet.'), { status: 400 });
+  const text = String(value ?? '').trim().replace(',', '.');
+  const pieces = text.split('.');
+  if (!/^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]+)?$/.test(text) || (pieces[1] || '').length > decimals) {
+    throw Object.assign(new Error('Nominal aset tidak valid.'), { status: 400 });
+  }
+  const [whole, fraction = ''] = pieces;
+  const units = Number(whole) * UNIT + Number((fraction + '00000000').slice(0, 8));
+  if (!Number.isSafeInteger(units) || units <= 0 || units > MAX_UNITS) throw Object.assign(new Error('Nominal aset berada di luar batas.'), { status: 400 });
+  return units;
 }
 function formatAssetUnits(asset, units) {
   return asset === 'IDR' ? Number(units || 0) : formatUnits(units);
@@ -370,9 +381,6 @@ async function routeApi(request, env, ctx) {
           .bind(userId, internalEmail, phone, inviteHash, displayName, passwordHash)
       ];
       for (const asset of ASSETS) statements.push(env.DB.prepare('INSERT INTO wallets(user_id,asset,available_units,locked_units) SELECT ?,?,0,0 WHERE EXISTS(SELECT 1 FROM users WHERE id=?)').bind(userId, asset, userId));
-      const demoSeed = 10000 * UNIT;
-      statements.push(env.DB.prepare("UPDATE wallets SET available_units=? WHERE user_id=? AND asset='USDT'").bind(demoSeed, userId));
-      statements.push(env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','DEMO_CREDIT',?,0,'SYSTEM','SIGNUP',?,'Saldo simulasi awal, bukan dana nyata' WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, demoSeed, 'signup-demo-' + userId, userId));
       statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'USER_REGISTERED','USER',?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, userId, JSON.stringify({ phone, inviteCodeHash: inviteHash, request: auditRequestContext(request) }), userId));
       const registrationBatch = await env.DB.batch(statements);
       if (!(registrationBatch[1]?.meta?.changes > 0)) return fail('Kode undangan sudah digunakan atau tidak lagi aktif.', 403, 'INVALID_INVITE_CODE');
@@ -382,7 +390,7 @@ async function routeApi(request, env, ctx) {
     }
     await rateLimitAuth(env, registrationKey, true);
     const token = await sessionForUser(env, userId);
-    return json({ ok: true, user: { id: userId, phone, email: phone, display_name: displayName, role: 'user', status: 'ACTIVE' }, sandboxCredit: 10000 }, 201, { 'Set-Cookie': sessionCookie(token) });
+    return json({ ok: true, user: { id: userId, phone, email: phone, display_name: displayName, role: 'user', status: 'ACTIVE' } }, 201, { 'Set-Cookie': sessionCookie(token) });
   }
 
   if (path === '/api/auth/login' && method === 'POST') {
@@ -469,8 +477,14 @@ async function routeApi(request, env, ctx) {
       locked: formatAssetUnits(row.asset, row.locked_units),
       price_usdt: row.asset === 'USDT' ? 1 : 0
     }));
-    const totalUsdt = wallets.filter(row => row.asset === 'USDT').reduce((sum, row) => sum + row.available + row.locked, 0);
-    return json({ ok: true, wallets, totalUsdt, marketSource: 'SEPARATE_MARKET_REQUEST', marketAvailable: false });
+    const balance = asset => {
+      const row = wallets.find(item => item.asset === asset);
+      return Number(row ? row.available + row.locked : 0);
+    };
+    const totalIdr = balance('USDT') * 15000 + balance('IDR') +
+      balance('BTC') * 650000000 + balance('ETH') * 30000000 +
+      balance('HT') * 13000 + balance('TEST') * 18000;
+    return json({ ok: true, wallets, totalIdr, marketSource: 'SEPARATE_MARKET_REQUEST', marketAvailable: false });
   }
   if (path === '/api/transactions' && method === 'GET') {
     const [ledgerRows, deposits, withdrawals, exchanges, positions] = await Promise.all([
@@ -515,6 +529,7 @@ async function routeApi(request, env, ctx) {
     }
     const representedIds = new Set(transactions.map(item => item.id));
     for (const row of ledgerRows.results || []) {
+      if (['DEMO_CREDIT','REGISTRATION_CREDIT_REVERSED'].includes(String(row.event_type || '').toUpperCase())) continue;
       if (row.reference_id && representedIds.has(row.reference_id)) continue;
       if (['DEPOSIT','WITHDRAWAL','EXCHANGE','TRADE'].includes(String(row.reference_type || '').toUpperCase())) continue;
       const type = row.event_type === 'DEMO_CREDIT' ? 'register' : String(row.event_type || '').toUpperCase().includes('ADMIN') ? 'admin_balance_set' : 'adjustment';
@@ -580,25 +595,28 @@ async function routeApi(request, env, ctx) {
     const body = await readJson(request);
     const fromAsset = String(body.fromAsset || '').toUpperCase();
     const toAsset = String(body.toAsset || '').toUpperCase();
-    if (!ASSETS.includes(fromAsset) || !ASSETS.includes(toAsset) || fromAsset === toAsset) return fail('Pasangan aset tidak valid.');
+    const isIdrToAsset = fromAsset === 'IDR' && ASSETS.includes(toAsset) && toAsset !== 'IDR';
+    const isAssetToIdr = toAsset === 'IDR' && ASSETS.includes(fromAsset) && fromAsset !== 'IDR';
+    if (!isIdrToAsset && !isAssetToIdr) return fail('Penukaran hanya tersedia antara IDR dan satu aset wallet.');
+    const asset = isIdrToAsset ? toAsset : fromAsset;
     const fromUnits = parseAssetUnits(body.amount, fromAsset);
-    const usesCryptoQuote = !['IDR','USDT'].includes(fromAsset) || !['IDR','USDT'].includes(toAsset);
-    const market = usesCryptoQuote ? await marketData() : { source: 'USDT_IDR_LIVE', isLive: true, markets: [] };
-    if (usesCryptoQuote && (market.isLive !== true || market.stale === true)) return fail('Kurs live belum tersedia atau snapshot terlalu lama. Exchange ditahan sampai harga publik aktual tersedia.', 503, 'MARKET_DATA_UNAVAILABLE');
-    const rate = fromAsset === 'IDR' || toAsset === 'IDR' ? await getLiveUsdtIdrRate() : null;
-    const priceUsdt = asset => {
-      if (asset === 'USDT') return 1;
-      if (asset === 'IDR') return rate ? 1 / rate.rate : 0;
-      return marketPrice(market, asset);
-    };
-    const fromPrice = priceUsdt(fromAsset);
-    const toPrice = priceUsdt(toAsset);
-    if (!(fromPrice > 0) || !(toPrice > 0)) return fail('Kurs aset live belum tersedia untuk pasangan ini.', 503, 'MARKET_DATA_UNAVAILABLE');
+    let rateIdr;
+    let rateSource = 'ShariaEarn reference rate';
+    if (asset === 'USDT') {
+      const rate = await getLiveUsdtIdrRate();
+      rateIdr = rate.rate;
+      rateSource = rate.source;
+    } else {
+      rateIdr = SHARIA_EXCHANGE_RATES_IDR[asset];
+    }
+    if (!Number.isFinite(rateIdr) || rateIdr <= 0) return fail('Kurs aset belum tersedia.', 503, 'EXCHANGE_RATE_UNAVAILABLE');
     const sourceAmount = formatAssetUnits(fromAsset, fromUnits);
-    const receivedAmount = sourceAmount * fromPrice / toPrice;
+    const receivedAmount = isIdrToAsset ? sourceAmount / rateIdr : sourceAmount * rateIdr;
     const targetScale = toAsset === 'IDR' ? 1 : UNIT;
     const toUnits = Math.round(receivedAmount * targetScale);
     const feeUnits = 0;
+    const fromPrice = fromAsset === 'IDR' ? 1 / rateIdr : 1;
+    const toPrice = toAsset === 'IDR' ? 1 / rateIdr : 1;
     if (!Number.isSafeInteger(toUnits) || toUnits <= 0) return fail('Hasil konversi tidak valid.', 400, 'INVALID_EXCHANGE_RESULT');
     const ticket = await beginIdempotency(env, user.id, 'exchange', request, { fromAsset, toAsset, fromUnits });
     if (ticket.response) return ticket.response;
@@ -609,7 +627,7 @@ async function routeApi(request, env, ctx) {
       env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND changes()=1`).bind(toUnits, now, user.id, toAsset),
       env.DB.prepare(`INSERT INTO exchange_trades(id,user_id,from_asset,to_asset,from_units,to_units,from_price_usdt,to_price_usdt,fee_units) SELECT ?,?,?,?,?,?,?,?,? WHERE changes()=1`).bind(id, user.id, fromAsset, toAsset, fromUnits, toUnits, fromPrice, toPrice, feeUnits),
       env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,?,'EXCHANGE_OUT',?,?,?,?,'Exchange debit tanpa biaya tersembunyi' WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, fromAsset, -fromUnits, 'EXCHANGE', id, `exchange-out-${id}`, id),
-      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,?,'EXCHANGE_IN',?,?,?,?,'Hasil konversi berdasarkan harga live saat permintaan' WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, toAsset, toUnits, 'EXCHANGE', id, `exchange-in-${id}`, id)
+      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,?,'EXCHANGE_IN',?,?,?,?,'Hasil konversi berdasarkan kurs ShariaEarn' WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, toAsset, toUnits, 'EXCHANGE', id, `exchange-in-${id}`, id)
     ]);
     if (!(batch[2]?.meta?.changes > 0)) {
       await releaseIdempotency(env, user.id, ticket);
@@ -618,14 +636,14 @@ async function routeApi(request, env, ctx) {
     const result = {
       ok: true, id, fromAsset, toAsset,
       from: formatAssetUnits(fromAsset, fromUnits), to: formatAssetUnits(toAsset, toUnits),
+      receivedAmount: formatAssetUnits(toAsset, toUnits),
       fee: formatAssetUnits(fromAsset, feeUnits), fromPrice, toPrice,
-      exchangeRate: rate?.rate || null, exchangeRateSource: rate?.source || null,
-      marketSource: market.source, marketUpdatedAt: rate?.updatedAt || market.updatedAt || null
+      exchangeRate: rateIdr, exchangeRateSource: rateSource
     };
     await completeIdempotency(env, user.id, ticket, result);
     await audit(env, user, 'EXCHANGE_EXECUTED', 'EXCHANGE', id, {
       fromAsset, toAsset, from: result.from, to: result.to, fee: result.fee,
-      exchangeRate: rate?.rate || null, exchangeRateSource: rate?.source || null, marketSource: market.source
+      exchangeRate: rateIdr, exchangeRateSource: rateSource
     }, request);
     return json(result);
   }
