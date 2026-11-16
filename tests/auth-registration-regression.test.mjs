@@ -31,6 +31,11 @@ test('invite codes are consumed exactly once, atomically with account creation',
 test('Owner activity query binds every SQL placeholder', () => {
   const expected = 'const binds = [type,type,dateFrom,dateFrom,dateTo,dateTo,search,search,search,search,search];';
   assert.ok(worker.includes(expected));
+  assert.ok(worker.includes('completed.bank'));
+  assert.ok(worker.includes('completed.account_number'));
+  assert.ok(worker.includes('completed.user_phone'));
+  assert.ok(worker.includes('completed.id'));
+  assert.ok(worker.includes('completed.created_at'));
   assert.equal((expected.match(/,/g) || []).length + 1, 11);
 });
 

@@ -715,10 +715,10 @@ async function routeApi(request, env, ctx) {
           (SELECT json_extract(a.metadata_json,'$.request.country') FROM audit_logs a WHERE a.entity_id=w.id AND a.action IN ('WITHDRAWAL_APPROVED','WITHDRAWAL_REJECTED') ORDER BY a.created_at DESC LIMIT 1) AS reviewer_country
         FROM withdrawal_requests w JOIN users u ON u.id=w.user_id
       )`;
-      const where = ` WHERE (?='all' OR type=?)
+      const where = ` WHERE (?='all' OR completed.type=?)
         AND (?='' OR substr(COALESCE(completed.reviewed_at,completed.created_at),1,10)>=?)
         AND (?='' OR substr(COALESCE(completed.reviewed_at,completed.created_at),1,10)<=?)
-        AND (?='' OR instr(lower(completed.id),lower(?))>0 OR instr(lower(COALESCE(user_phone,'')),lower(?))>0 OR instr(lower(COALESCE(bank,'')),lower(?))>0 OR instr(lower(COALESCE(account_number,'')),lower(?))>0)`;
+        AND (?='' OR instr(lower(completed.id),lower(?))>0 OR instr(lower(COALESCE(completed.user_phone,'')),lower(?))>0 OR instr(lower(COALESCE(completed.bank,'')),lower(?))>0 OR instr(lower(COALESCE(completed.account_number,'')),lower(?))>0)`;
       const binds = [type,type,dateFrom,dateFrom,dateTo,dateTo,search,search,search,search,search];
       const [countRow,pageRows,depositSummary,withdrawSummary] = await Promise.all([
         env.DB.prepare(cte + ' SELECT COUNT(*) AS total FROM completed' + where).bind(...binds).first(),
