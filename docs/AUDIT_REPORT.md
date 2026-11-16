@@ -165,13 +165,13 @@ Satu baris pengguna adalah akun kontrol Admin berstatus ACTIVE, bukan akun User 
 - Admin linked bank-account review is now present at `GET /api/admin/accounts` and in the Admin UI. It displays the bank/account data stored by NexusTrade and an internal verification flag; it does not independently verify ownership with a bank.
 
 ### Latest verified repository and deployment
-- GitHub `main` head at the time of this report: `d503d0df1cffafee7c9ea6271bc5f34bbc4484f6`.
-- GitHub Actions run `43867720140`: both `validate` and `deploy` jobs completed successfully.
-- Validation executed `npm run check && npm test`: **34 tests passed, 0 failed**.
-- Validation includes restored packed source snapshots matching the readable source, browser-script syntax parsing, Admin/Owner controls, sensitive audit metadata, and role-isolation tests.
-- Deployment applied D1 migrations first. Wrangler reported **“No migrations to apply”**, then deployed Worker `nexus`.
-- Cloudflare production Worker version: **51**, version ID `464faf69-0395-457c-aa02-bcaf010da27d`, with **100% traffic** in deployment `c85fa3ca-2628-45f5-85a5-31f91d72bc99`.
-- Wrangler deploy output confirmed the Worker binding `DB (nexustrade-db)` and custom domain `nexustrade.web.id`.
+- Latest application source commit (Worker source and packed snapshots): `d503d0df1cffafee7c9ea6271bc5f34bbc4484f6`. Commits after this source revision changed the audit document and deployment workflow only; no later application-source change is pending deployment.
+- GitHub `main` workflow-hardening commit: `92a28712df516fcd1ad3a8ee469968381a7ab7ea`.
+- GitHub Actions run `43868621525`: both `validate` and `deploy` jobs completed successfully.
+- Validation executed `npm run check && npm test`: **34 tests passed, 0 failed**. The tests include packed-source parity, browser-script parsing, Admin/Owner controls, request-context audit checks, and role-isolation regression tests.
+- Deployment completed D1 migration check before Worker upload. Wrangler deployed Worker `nexus` and reported its `DB (nexustrade-db)` binding and the `nexustrade.web.id` custom domain.
+- Cloudflare production Worker version: **56**, version ID `30b81bb2-c95d-4cfc-9795-045126b603a4`, with **100% traffic** in deployment `e4ec455e-1cc2-4853-acdc-129d80555337`.
+- The deployment workflow now serializes production runs using a branch-specific concurrency group and cancels older in-progress runs. Documentation-only pushes under `docs/**` no longer trigger a Worker deployment; manual workflow dispatch remains available.
 
 ### Production database inspection (read-only)
 - D1 database UUID remains `d67caf1c-4768-4dcb-bd3e-f80a0a5b050b`; database name remains `nexustrade-db`.
@@ -191,7 +191,7 @@ Satu baris pengguna adalah akun kontrol Admin berstatus ACTIVE, bukan akun User 
 | Admin dashboard and controls | **SESUAI (SOURCE + CI)** | Dashboard, deposit/withdrawal review, proof, trade settlement, wallet adjustment, linked-account view, user status and audit |
 | Owner console | **SESUAI (SOURCE + CI)** | Financial activity, proof viewer, user/role management, pause/resume, audit |
 | D1 migrations / foreign keys | **SESUAI** | 0001-0005 applied; no foreign-key violations |
-| Worker deployment | **SESUAI** | Version 51, 100% traffic; latest workflow deploy successful |
+| Worker deployment | **SESUAI** | Version 56, 100% traffic; run 43868621525 completed validate and deploy |
 | Admin credential login | **BELUM DAPAT DIVERIFIKASI** | One prior ADMIN_LOGIN audit event exists; secret values are not readable through Cloudflare API |
 | Owner credential login | **BELUM DAPAT DIVERIFIKASI** | Owner secrets are configured, but no Owner row or successful Owner login exists yet |
 | Live public HTTP / health endpoint | **BELUM DAPAT DIVERIFIKASI** | Inspection environment could not fetch the public hostname; Cloudflare custom-domain binding itself is enabled |
