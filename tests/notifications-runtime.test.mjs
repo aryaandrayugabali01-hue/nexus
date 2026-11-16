@@ -1,0 +1,140 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash, webcrypto } from 'node:crypto';
+import app from '../src/index.js';
+
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+const token = 'nexus-notification-test-session';
+const tokenHash = createHash('sha256').update(token).digest('base64');
+const user = {
+  id: 'notification-user-1',
+  email: '081234567890',
+  phone: '081234567890',
+  display_name: 'Notification User',
+  role: 'user',
+  status: 'ACTIVE',
+  created_at: '2026-11-17T00:00:00.000Z',
+  bank: null,
+  account_number: null,
+  account_name: null,
+  is_verified: 0
+};
+
+class NotificationD1 {
+  constructor() {
+    this.rows = [
+      { id: 'notif-unread-1', user_id: user.id, title: 'Trade Dibuka', body: 'Posisi LONG PAXG dibuka.', type: 'info', reference_type: 'POSITION', reference_id: 'position-1', is_read: 0, created_at: '2026-11-17T01:00:00.000Z', read_at: null },
+      { id: 'notif-read-1', user_id: user.id, title: 'Trade Profit', body: 'Trade selesai.', type: 'success', reference_type: 'POSITION', reference_id: 'position-2', is_read: 1, created_at: '2026-11-17T00:00:00.000Z', read_at: '2026-11-17T00:01:00.000Z' },
+      { id: 'notif-other-user', user_id: 'another-user', title: 'Private', body: 'Other account.', type: 'info', reference_type: null, reference_id: null, is_read: 0, created_at: '2026-11-17T02:00:00.000Z', read_at: null }
+    ];
+  }
+
+  prepare(sql) {
+    const db = this;
+    return {
+      sql,
+      args: [],
+      bind(...args) { this.args = args; return this; },
+      first() { return db.first(this.sql, this.args); },
+      all() { return db.all(this.sql, this.args); },
+      run() { return db.run(this.sql, this.args); }
+    };
+  }
+
+  async first(sql, args) {
+    if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
+    if (sql.includes('FROM sessions s JOIN users u')) {
+      assert.equal(args[0], tokenHash);
+      return user;
+    }
+    if (sql.includes('SELECT COUNT(*) AS unread_count FROM user_notifications')) {
+      return { unread_count: this.rows.filter(row => row.user_id === args[0] && row.is_read === 0).length };
+    }
+    if (sql.includes('SELECT id,is_read FROM user_notifications')) {
+      return this.rows.find(row => row.id === args[0] && row.user_id === args[1]) || null;
+    }
+    throw new Error('Unexpected first query: ' + sql);
+  }
+
+  async all(sql, args) {
+    if (sql.includes('FROM user_notifications')) {
+      const userId = args[0];
+      const unreadOnly = Number(args[1]) === 1;
+      const limit = Number(args[2]);
+      const rows = this.rows
+        .filter(row => row.user_id === userId && (!unreadOnly || row.is_read === 0))
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .slice(0, limit);
+      return { results: rows };
+    }
+    throw new Error('Unexpected all query: ' + sql);
+  }
+
+  async run(sql, args) {
+    if (sql.includes('UPDATE user_notifications SET is_read=1') && sql.includes('WHERE user_id=? AND is_read=0')) {
+      let changes = 0;
+      for (const row of this.rows) {
+        if (row.user_id === args[1] && row.is_read === 0) {
+          row.is_read = 1;
+          row.read_at = args[0];
+          changes++;
+        }
+      }
+      return { meta: { changes } };
+    }
+    if (sql.includes('UPDATE user_notifications SET is_read=1') && sql.includes('WHERE id=? AND user_id=? AND is_read=0')) {
+      const row = this.rows.find(item => item.id === args[1] && item.user_id === args[2] && item.is_read === 0);
+      if (row) {
+        row.is_read = 1;
+        row.read_at = args[0];
+        return { meta: { changes: 1 } };
+      }
+      return { meta: { changes: 0 } };
+    }
+    throw new Error('Unexpected run query: ' + sql);
+  }
+}
+
+function request(path, method = 'GET', body) {
+  return new Request('https://nexustrade.web.id' + path, {
+    method,
+    headers: {
+      Cookie: 'nexus_session=' + token,
+      ...(body ? { 'Content-Type': 'application/json' } : {})
+    },
+    ...(body ? { body: JSON.stringify(body) } : {})
+  });
+}
+
+test('User notification endpoint returns only that user and reports unread count', async () => {
+  const db = new NotificationD1();
+  const response = await app.fetch(request('/api/notifications?unread=true'), { DB: db }, {});
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.unreadCount, 1);
+  assert.equal(body.items.length, 1);
+  assert.equal(body.items[0].id, 'notif-unread-1');
+  assert.equal(body.items[0].is_read, false);
+});
+
+test('User can mark one notification read without affecting another account', async () => {
+  const db = new NotificationD1();
+  const response = await app.fetch(request('/api/notifications', 'POST', { notificationId: 'notif-unread-1' }), { DB: db }, {});
+  assert.equal(response.status, 200);
+  assert.equal(db.rows.find(row => row.id === 'notif-unread-1').is_read, 1);
+  assert.equal(db.rows.find(row => row.id === 'notif-other-user').is_read, 0);
+
+  const forbidden = await app.fetch(request('/api/notifications', 'POST', { notificationId: 'notif-other-user' }), { DB: db }, {});
+  assert.equal(forbidden.status, 404);
+});
+
+test('User can mark all own notifications read', async () => {
+  const db = new NotificationD1();
+  const response = await app.fetch(request('/api/notifications', 'POST', { markAllRead: true }), { DB: db }, {});
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).count, 1);
+  assert.equal(db.rows.find(row => row.id === 'notif-unread-1').is_read, 1);
+  assert.equal(db.rows.find(row => row.id === 'notif-other-user').is_read, 0);
+});
