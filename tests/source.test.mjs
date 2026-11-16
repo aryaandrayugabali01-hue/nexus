@@ -11,6 +11,7 @@ const whatsappAuthSchema = await readFile(new URL('../migrations/0003_whatsapp_a
 const idrSchema = await readFile(new URL('../migrations/0004_idr_deposit_proof_trade_settlement.sql', import.meta.url), 'utf8');
 const accountSecuritySchema = await readFile(new URL('../migrations/0006_account_review_audit_immutability.sql', import.meta.url), 'utf8');
 const inviteSchema = await readFile(new URL('../migrations/0007_invite_codes.sql', import.meta.url), 'utf8');
+const marketModule = await readFile(new URL('../src/market-data.js', import.meta.url), 'utf8');
 
 test('Nexus identity and independent Worker/D1 configuration', async () => {
   const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
@@ -194,4 +195,19 @@ test('deposit evidence validates actual JPEG, PNG and WEBP file signatures', () 
   assert.ok(worker.includes('bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47'));
   assert.ok(worker.includes('bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50'));
   assert.ok(worker.includes('is_verified=0'));
+});
+
+
+test('read-only trade market endpoint supports Binance candles, depth, ticker and Kraken fallback', () => {
+  assert.ok(worker.includes("import { getLiveTradeMarketData } from './market-data.js'"));
+  assert.ok(worker.includes("url.searchParams.get('symbol')"));
+  assert.ok(worker.includes("url.searchParams.get('interval')"));
+  assert.ok(worker.includes("await getLiveTradeMarketData(requestedSymbol, interval)"));
+  assert.ok(marketModule.includes("source: 'Binance Spot'"));
+  assert.ok(marketModule.includes("source: 'Kraken'"));
+  assert.ok(marketModule.includes('/klines?'));
+  assert.ok(marketModule.includes('/depth?'));
+  assert.ok(marketModule.includes('/ticker/24hr?'));
+  assert.ok(marketModule.includes('stale: true'));
+  assert.doesNotMatch(marketModule, /DEMO|SAMPLE|Math\.random/);
 });

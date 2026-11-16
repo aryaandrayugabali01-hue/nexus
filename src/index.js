@@ -1,4 +1,5 @@
 import { APP_HTML } from './ui.js';
+import { getLiveTradeMarketData } from './market-data.js';
 
 const ASSETS = ['USDT', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'DOGE', 'IDR'];
 const SYMBOLS = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT', 'DOGEUSDT'];
@@ -326,7 +327,18 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/config' && method === 'GET') {
     return json({ ok: true, brand: 'NEXUS', app: 'NexusTrade', assets: ASSETS, maxLeverage: 10, sandbox: true, realExecution: false, integrations: INTEGRATION_STATUS });
   }
-  if (path === '/api/market' && method === 'GET') return json({ ok: true, ...(await marketData()), tradingMode: 'SANDBOX' });
+  if (path === '/api/market' && method === 'GET') {
+    const requestedSymbol = String(url.searchParams.get('symbol') || '').trim().toUpperCase();
+    if (requestedSymbol) {
+      const interval = String(url.searchParams.get('interval') || '1m');
+      try {
+        return json({ ok: true, data: await getLiveTradeMarketData(requestedSymbol, interval), tradingMode: 'SANDBOX' });
+      } catch (error) {
+        return fail(error instanceof Error ? error.message : 'Data pasar live tidak tersedia.', Number(error?.status) || 503, error?.code || 'MARKET_DATA_UNAVAILABLE');
+      }
+    }
+    return json({ ok: true, ...(await marketData()), tradingMode: 'SANDBOX' });
+  }
   const control=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();const paused=Number(control?.is_paused||0)===1;if(paused&&method!=='GET'&&!path.startsWith('/api/admin/')&&!path.startsWith('/api/owner/')&&path!=='/api/auth/login'&&path!=='/api/auth/logout')return fail('Aktivitas transaksi pengguna sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
 
   if (path === '/api/auth/register' && method === 'POST') {
