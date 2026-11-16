@@ -232,7 +232,7 @@ function authView(){
 }
 function marketCard(m){return \`<div class="market"><div><b>\${esc(m.base)}/USDT</b><div class="tiny">\${esc(m.name)}</div></div><div style="text-align:right"><b>\${money(m.price, m.price<1?4:2)}</b><div class="\${Number(m.change24h)>=0?'up':'down'} tiny">\${Number(m.change24h)>=0?'+':''}\${money(m.change24h,2)}%</div></div></div>\`}
 function walletValue(){return state.wallet.reduce((sum,w)=>sum+(Number(w.available||0)+Number(w.locked||0))*(w.asset==='USDT'?1:Number(w.price_usdt||0)),0)}
-function maskPhone(value){ const digits=String(value||'').replace(/\D/g,''); return digits.length>6?digits.slice(0,3)+'***'+digits.slice(-3):digits||'-'; }
+function maskPhone(value){ const digits=String(value||'').replace(/\\D/g,''); return digits.length>6?digits.slice(0,3)+'***'+digits.slice(-3):digits||'-'; }
 function homeView(){
  const idr=state.wallet.find(function(w){return w.asset==='IDR';})||{available:0,locked:0};
  const usdt=state.wallet.find(function(w){return w.asset==='USDT';})||{available:0,locked:0};
