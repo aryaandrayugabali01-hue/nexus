@@ -14,7 +14,10 @@ test('direct /admin and /owner paths are served as control portals', () => {
 });
 
 test('portal identity is inferred from the current route without a role chooser', () => {
-  assert.ok(ui.includes('function portalFromPath(pathname)'));
+  assert.ok(ui.includes('function portalFromPath(pathname,search)'));
+  assert.ok(ui.includes("params.has('admin')"));
+  assert.ok(ui.includes("params.has('owner')"));
+  assert.ok(ui.includes('portal:portalFromPath(location.pathname,location.search)'));
   assert.ok(ui.includes("path==='/admin'||path==='/admin/login'"));
   assert.ok(ui.includes("path==='/owner'||path==='/owner/login'"));
   assert.doesNotMatch(ui, /data-portal=/);
@@ -32,4 +35,10 @@ test('control consoles hide User navigation and provide their own logout control
 test('Admin and Owner login submit to their dedicated authentication endpoints', () => {
   assert.ok(ui.includes("state.portal==='admin'?'/api/admin/login'"));
   assert.ok(ui.includes("state.portal==='owner'?'/api/owner/login'"));
+});
+
+test('query-string aliases route /?admin and /?owner to their control portals', () => {
+  assert.ok(ui.includes("params.has('admin')"));
+  assert.ok(ui.includes("params.has('owner')"));
+  assert.ok(ui.includes('portal:portalFromPath(location.pathname,location.search)'));
 });
