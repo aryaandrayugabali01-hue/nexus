@@ -24,3 +24,11 @@ test('Admin bank-account review is connected to its protected API', () => {
   assert.ok(ui.includes("api('/api/admin/accounts')"));
   assert.ok(ui.includes('Rekening Pengguna'));
 });
+
+
+test('Admin dashboard returns wallet and settlement totals', () => {
+  assert.ok(source.includes('approved_deposit_idr'));
+  assert.ok(source.includes('wallet_usdt_units'));
+  assert.ok(source.includes('settled_trades'));
+  assert.ok(ui.includes("statLabels={users:'Total User'"));
+});
