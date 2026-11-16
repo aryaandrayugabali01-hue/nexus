@@ -193,3 +193,43 @@ IP is taken from Cloudflare's `CF-Connecting-IP`; location is the coarse Cloudfl
 3. Migration 0005 must be applied to D1 `nexustrade-db`, without changing its UUID or historical data.
 4. Worker `nexus` and `https://nexustrade.web.id/api/health` must be checked after deployment. The connector's outbound restriction has previously prevented a direct domain fetch, so that restriction must not be mistaken for an HTTP failure.
 5. Android acceptance of login, Admin, Owner, evidence viewing, pause/resume and logout still requires a real authenticated session. No production test account or transaction was created during this audit.
+
+
+## Final security hardening and production state (16 November 2026)
+
+The follow-up security hardening was merged to `main` in commit `3e87edead5c5cec06bf63be846f71c4e317c19a0` through PR #2.
+
+### Additional controls in the final source
+
+- Control accounts now reject a frozen status or role mismatch during login. Login no longer silently resets a frozen Admin account to ACTIVE.
+- Reading a deposit proof is written to audit logs for both Admin and Owner.
+- User, Admin and Owner logout actions are written to audit logs.
+- Proof routes remain separated by the corresponding authenticated role.
+- User status changes and Owner pause/resume remain audited with request metadata.
+
+### Production configuration verified
+
+- Worker `nexus` custom domain `nexustrade.web.id` is enabled for the production environment.
+- D1 binding `DB` still references database ID `d67caf1c-4768-4dcb-bd3e-f80a0a5b050b`.
+- Migration `0005_system_control.sql` is recorded as applied.
+- `system_control` currently contains one row with `is_paused=0`; the platform is not paused.
+- D1 `PRAGMA foreign_key_check` returned no rows.
+- The current database has one ACTIVE Admin control account, one session and one audit entry. There are currently no deposit, withdrawal, wallet, ledger or trading-position records to exercise against. Existing account/session/audit rows were preserved.
+
+### Verification boundaries
+
+The Worker version created after PR #1 was confirmed at 100% traffic, and its source map matched the corresponding GitHub `main` source files byte-for-byte. PR #2 was merged after that deployment; its new Worker deployment is a separate release gate and must be confirmed by the deployment version and source comparison.
+
+The GitHub connector did not expose a commit status/check entry for the merge commits. Therefore `npm run check` and `npm test` are not marked as independently verified in this report. Cloudflare runtime deployment validates Worker module loading, but it does not replace the Node test suite.
+
+Admin secret names and Owner secret names are configured on the Worker, but Cloudflare does not reveal their values. The Admin login path has one recorded successful `ADMIN_LOGIN` audit entry. A real Owner login has not been recorded or tested. No account credentials were created, reset or guessed during this audit.
+
+A direct application HTTP health request from the connected inspection environment was blocked by its outbound request policy. This is not evidence of an application HTTP failure. Live domain response, real Owner login, role-isolation tests with an authenticated browser session, proof viewing with a real deposit, and Android UI acceptance remain pending.
+
+### Readiness classification
+
+- Infrastructure, domain binding, Worker deployment from PR #1, D1 binding and migrations 0001-0005: **SESUAI**.
+- Source-level role separation, Admin/Owner endpoints, proof access, audit metadata, freeze controls and pause/resume: **SESUAI (SOURCE)**.
+- Security hardening from PR #2 on the deployed Worker: **PENDING DEPLOYMENT VERIFICATION** at the time of this report update.
+- Node test suite and Android acceptance: **BELUM DAPAT DIVERIFIKASI**.
+- Real payments, bank payouts and broker execution: **NOT ENABLED; SANDBOX ONLY**.
