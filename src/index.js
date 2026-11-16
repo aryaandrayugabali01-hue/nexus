@@ -505,18 +505,15 @@ async function routeApi(request, env, ctx) {
     return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(token) });
   }
   if (path === '/api/wallet' && method === 'GET') {
-    const [rowsResult, marketResult] = await Promise.allSettled([walletRows(env, user.id), marketData()]);
-    if (rowsResult.status !== 'fulfilled') throw rowsResult.reason;
-    const market = marketResult.status === 'fulfilled' ? marketResult.value : { source: 'UNAVAILABLE', isLive: false, markets: [] };
-    const priceAvailable = marketResult.status === 'fulfilled' && market.isLive === true;
-    const wallets = (rowsResult.value.results || []).map(row => ({
+    const rows = await walletRows(env, user.id);
+    const wallets = (rows.results || []).map(row => ({
       ...row,
       available: formatAssetUnits(row.asset, row.available_units),
       locked: formatAssetUnits(row.asset, row.locked_units),
-      price_usdt: row.asset === 'USDT' ? 1 : priceAvailable ? marketPrice(market, row.asset) : 0
+      price_usdt: row.asset === 'USDT' ? 1 : 0
     }));
-    const totalUsdt = wallets.reduce((sum, row) => sum + (row.available + row.locked) * row.price_usdt, 0);
-    return json({ ok: true, wallets, totalUsdt, marketSource: market.source, marketAvailable: priceAvailable });
+    const totalUsdt = wallets.filter(row => row.asset === 'USDT').reduce((sum, row) => sum + row.available + row.locked, 0);
+    return json({ ok: true, wallets, totalUsdt, marketSource: 'SEPARATE_MARKET_REQUEST', marketAvailable: false });
   }
   if (path === '/api/transactions' && method === 'GET') {
     const [ledgerRows, deposits, withdrawals, exchanges, positions] = await Promise.all([
