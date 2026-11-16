@@ -137,3 +137,20 @@ test('IDR deposit proof, bank binding, withdrawal hold and admin trade settlemen
   assert.ok(idrSchema.includes('ALTER TABLE deposit_requests ADD COLUMN proof_data_url TEXT'));
   assert.ok(idrSchema.includes('ALTER TABLE positions ADD COLUMN settled_by TEXT'));
 });
+
+
+test('Separate Admin and Owner login portals use Cloudflare credentials and role sessions', () => {
+  assert.ok(worker.includes("path === '/api/admin/login' && method === 'POST'"));
+  assert.ok(worker.includes("path === '/api/owner/login' && method === 'POST'"));
+  assert.ok(worker.includes('ADMIN_USERNAME'));
+  assert.ok(worker.includes('OWNER_USERNAME'));
+  assert.ok(worker.includes("url.pathname === '/admin/login'"));
+  assert.ok(worker.includes("url.pathname === '/owner/login'"));
+  assert.ok(worker.includes('function ensureControlUser'));
+  assert.ok(worker.includes("role: role"));
+  assert.ok(APP_HTML.includes('Admin Login'));
+  assert.ok(APP_HTML.includes('Owner Login'));
+  assert.ok(APP_HTML.includes('name="username"'));
+  assert.ok(APP_HTML.includes("const needsIdem="));
+  assert.ok(APP_HTML.includes("needsIdem?idemFor"));
+});
