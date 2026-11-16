@@ -8,6 +8,7 @@ const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 const schema = await readFile(new URL('../migrations/0001_initial.sql', import.meta.url), 'utf8');
 const idemSchema = await readFile(new URL('../migrations/0002_idempotency.sql', import.meta.url), 'utf8');
 const whatsappAuthSchema = await readFile(new URL('../migrations/0003_whatsapp_auth.sql', import.meta.url), 'utf8');
+const idrSchema = await readFile(new URL('../migrations/0004_idr_deposit_proof_trade_settlement.sql', import.meta.url), 'utf8');
 
 test('Nexus identity and independent Worker/D1 configuration', async () => {
   const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
@@ -116,4 +117,23 @@ test('WhatsApp login and ShariaEarn-style registration use phone identity', () =
   assert.match(whatsappAuthSchema, /ADD COLUMN phone TEXT/);
   assert.match(whatsappAuthSchema, /ADD COLUMN invite_code_used TEXT/);
   assert.match(whatsappAuthSchema, /users_phone_unique/);
+});
+
+
+test('IDR deposit proof, bank binding, withdrawal hold and admin trade settlement', () => {
+  assert.match(worker, /function parseAssetUnits\\(value, asset\\)/);
+  assert.match(worker, /Nominal minimum deposit Rp2\\.000\\.000/);
+  assert.match(worker, /proof_data_url/);
+  assert.match(worker, /BANK_ACCOUNT_NOT_BOUND/);
+  assert.match(worker, /path === '\/api\/admin\/trades'/);
+  assert.match(worker, /ADMIN_SETTLEMENT_REQUIRED/);
+  assert.match(worker, /TRADE_SETTLEMENT/);
+  assert.match(worker, /formatAssetUnits\\(row.asset, row.available_units\\)/);
+  assert.match(APP_HTML, /compressDepositProof/);
+  assert.match(APP_HTML, /minimum Rp 2\\.000\\.000/);
+  assert.match(APP_HTML, /Trade Menunggu Settlement/);
+  assert.match(APP_HTML, /Bukti Transfer/);
+  assert.match(idrSchema, /ALTER TABLE users ADD COLUMN bank TEXT/);
+  assert.match(idrSchema, /ALTER TABLE deposit_requests ADD COLUMN proof_data_url TEXT/);
+  assert.match(idrSchema, /ALTER TABLE positions ADD COLUMN settled_by TEXT/);
 });
