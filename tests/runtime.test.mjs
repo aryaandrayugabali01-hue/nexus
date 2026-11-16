@@ -34,5 +34,5 @@ test('public config route marks all balances and execution as sandbox-only', asy
   assert.equal(body.app, 'NexusTrade');
   assert.equal(body.sandbox, true);
   assert.equal(body.realExecution, false);
-  assert.deepEqual(body.assets, ['USDT', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'DOGE', 'IDR']);
+  assert.deepEqual(body.assets, ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST']);
 });

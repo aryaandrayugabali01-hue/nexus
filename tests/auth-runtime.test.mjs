@@ -174,7 +174,8 @@ test('registration creates an account, wallet, ledger, session, and a reusable l
   assert.equal(response.status, 201);
   assert.match(response.headers.get('Set-Cookie') || '', /nexus_session=.*HttpOnly; Secure/);
   assert.equal(DB.users.length, 1);
-  assert.equal(DB.wallets.length, 8);
+  assert.equal(DB.wallets.length, 6);
+  assert.deepEqual(DB.wallets.map(row => row.asset), ['USDT','IDR','BTC','ETH','HT','TEST']);
   assert.equal(DB.ledger.length, 1);
   assert.equal(DB.sessions.length, 1);
   assert.equal(DB.inviteUses, 1);
