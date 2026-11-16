@@ -18,7 +18,7 @@ This file is the stable index for the recovered ShariaEarn++ reference archive. 
 |---|---|---|
 | User login page | `src/components/views/landing-view.tsx` | Login fields are WhatsApp phone and password |
 | Login API | `src/app/api/auth/login/route.ts` | Accepts `phone` and `password`; normalizes the phone; looks up user by phone; verifies password; blocks frozen users; issues session cookie |
-| Registration page | `src/components/views/register-view.tsx` | Steps: WhatsApp number, confirmation screen, password and mandatory invite-code field, success and automatic login |
+| Registration page | `src/components/views/register-view.tsx` | Enter WhatsApp number, press “Konfirmasi” to move directly to password + mandatory invite-code form, then success and automatic login. There is no separate phone-summary confirmation page. |
 | Registration API | `src/app/api/auth/register/route.ts` | Accepts `phone`, `password`, `inviteCode`; normalized phone must be at least 10 characters; password minimum is 6; phone uniqueness is checked; invite code is stored as `inviteCodeUsed` |
 | Password/session | `src/lib/auth.ts` | PBKDF2-SHA256 password hashes; signed session cookie `se_session`; user session max age 7 days |
 
