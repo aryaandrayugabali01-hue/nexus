@@ -565,57 +565,112 @@ async function routeApi(request, env, ctx) {
     return json(result);
   }
   if (path === '/api/trading/positions' && method === 'GET') {
-    const [rows, market] = await Promise.all([
-      env.DB.prepare(`SELECT * FROM positions WHERE user_id=? ORDER BY opened_at DESC LIMIT 100`).bind(user.id).all(), marketData()
-    ]);
-    const positions = (rows.results || []).map(p => {
-      const asset = p.symbol.replace('USDT', '');
+    const rows = await env.DB.prepare("SELECT * FROM positions WHERE user_id=? ORDER BY opened_at DESC LIMIT 100").bind(user.id).all();
+    const positions = await Promise.all((rows.results || []).map(async p => {
       const closed = p.status === 'CLOSED';
-      const mark = closed ? Number(p.exit_price || p.entry_price) : marketPrice(market, asset);
-      const diff = (mark - p.entry_price) * (p.quantity_units / UNIT) * (p.side === 'LONG' ? 1 : -1);
+      let mark = closed ? Number(p.exit_price || p.entry_price) : Number(p.entry_price);
+      let marketSource = p.market_source || 'ENTRY_PRICE_FALLBACK';
+      let marketUpdatedAt = p.market_updated_at || null;
+      if (!closed) {
+        try {
+          const snapshot = await getLiveTradeMarketData(p.symbol, '1m');
+          if (!snapshot.stale && Number.isFinite(snapshot.price) && snapshot.price > 0) {
+            mark = snapshot.price;
+            marketSource = snapshot.source;
+            marketUpdatedAt = snapshot.updatedAt;
+          }
+        } catch { /* retain entry price for display; no synthetic P/L */ }
+      }
+      const diff = (mark - Number(p.entry_price)) * (Number(p.quantity_units) / UNIT) * (p.side === 'LONG' ? 1 : -1);
       const pnlUnits = closed ? Number(p.pnl_units || 0) : Math.round(diff * UNIT);
-      return { ...p, margin: formatUnits(p.margin_units), quantity: formatUnits(p.quantity_units), pnl: formatUnits(pnlUnits), markPrice: mark, pnlPercent: p.margin_units ? pnlUnits / p.margin_units * 100 : 0 };
-    });
-    return json({ ok: true, positions, marketSource: market.source });
+      return {
+        ...p,
+        margin: formatUnits(p.margin_units),
+        quantity: formatUnits(p.quantity_units),
+        hands: formatUnits(p.hands_units || 0),
+        multiplier: Number(p.multiplier_x || p.leverage || 1),
+        pnl: formatUnits(pnlUnits),
+        markPrice: mark,
+        marketSource,
+        marketUpdatedAt,
+        pnlPercent: p.margin_units ? pnlUnits / p.margin_units * 100 : 0
+      };
+    }));
+    return json({ ok: true, positions });
   }
   if (path === '/api/trading/open' && method === 'POST') {
     const body = await readJson(request);
-    const symbol = String(body.symbol || 'BTCUSDT').toUpperCase();
-    const side = String(body.side || '').toUpperCase();
-    const leverage = Number(body.leverage);
-    if (!SYMBOLS.includes(symbol) || !['LONG', 'SHORT'].includes(side)) return fail('Instrumen atau arah posisi tidak valid.');
-    if (!Number.isInteger(leverage) || leverage < 1 || leverage > 10) return fail('Leverage harus 1x sampai 10x.');
-    const marginUnits = parseUnits(body.margin);
-    if (marginUnits < 1000000) return fail('Margin minimum adalah 0,01 USDT.');
-    const market = await marketData();
-    const asset = symbol.replace('USDT', '');
-    const price = marketPrice(market, asset);
-    const quantityUnits = Math.round((formatUnits(marginUnits) * leverage / price) * UNIT);
-    const feeUnits = 0;
-    const ticket = await beginIdempotency(env, user.id, 'trade-open', request, { symbol, side, leverage, marginUnits });
-    if (ticket.response) return ticket.response;
-    const id = uuid();
-    const now = new Date().toISOString();
-    const batch = await env.DB.batch([
-      env.DB.prepare(`UPDATE wallets SET available_units=available_units-?,locked_units=locked_units+?,updated_at=?
-        WHERE user_id=? AND asset='USDT' AND available_units>=?`).bind(marginUnits + feeUnits, marginUnits, now, user.id, marginUnits + feeUnits),
-      env.DB.prepare(`INSERT INTO positions(id,user_id,symbol,side,margin_units,leverage,quantity_units,entry_price,fee_units)
-        SELECT ?,?,?,?,?,?,?,?,? WHERE changes()=1`).bind(id, user.id, symbol, side, marginUnits, leverage, quantityUnits, price, feeUnits),
-      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note)
-        SELECT ?,?,'USDT','TRADE_MARGIN_LOCK',?,?, 'POSITION',?,?,? WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)`)
-        .bind(uuid(), user.id, -marginUnits, marginUnits, id, `trade-margin-${id}`, `${side} ${symbol} margin locked`, id),
-      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
-        SELECT ?,?,'USDT','TRADE_FEE',?,?,?,?,'Biaya pembukaan posisi simulasi' WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)`)
-        .bind(uuid(), user.id, -feeUnits, 'POSITION', id, `trade-fee-${id}`, id)
-    ]);
-    if (!(batch[1]?.meta?.changes > 0)) {
-      await releaseIdempotency(env, user.id, ticket);
-      return fail('Saldo USDT tidak mencukupi untuk margin dan fee.', 409, 'INSUFFICIENT_FUNDS');
+    const symbol = String(body.symbol || '').trim().toUpperCase();
+    const side = String(body.side || body.direction || '').trim().toUpperCase();
+    const quantityText = String(body.quantity ?? '').trim().replace(',', '.');
+    const multiplier = Number(String(body.multiplier ?? '').trim().replace(',', '.'));
+    const tanganSizes = { PAXG: 0.20, BTC: 0.001, ETH: 0.01, GOLD: 0.01 };
+    const fixedMultipliers = [0.01, 0.04, 0.16, 1.2, 2.4];
+    if (!Object.prototype.hasOwnProperty.call(tanganSizes, symbol) || !['LONG', 'SHORT'].includes(side)) {
+      return fail('Instrumen atau arah posisi tidak valid.', 400, 'INVALID_TRADE_CONTRACT');
     }
-    const result = { ok: true, id, symbol, side, leverage, margin: formatUnits(marginUnits), quantity: formatUnits(quantityUnits), entryPrice: price, fee: formatUnits(feeUnits), status: 'OPEN', mode: 'SANDBOX' };
-    await completeIdempotency(env, user.id, ticket, result);
-    await audit(env, user, 'TRADE_OPENED', 'POSITION', id, { symbol, side, margin: formatUnits(marginUnits), leverage, entryPrice: price, mode: 'SANDBOX' }, request);
-    return json(result, 201);
+    if (!/^(?:0|[1-9]\d{0,6})(?:\.\d{1,8})?$/.test(quantityText)) {
+      return fail('Jumlah tangan tidak valid.', 400, 'INVALID_HANDS');
+    }
+    const handsUnits = parseUnits(quantityText);
+    const hands = formatUnits(handsUnits);
+    if (handsUnits <= 0 || hands > 1000000) return fail('Jumlah tangan harus lebih dari 0 dan maksimal 1.000.000.', 400, 'INVALID_HANDS');
+    const isFixedMultiplier = fixedMultipliers.some(value => Math.abs(value - multiplier) < 1e-10);
+    if (!Number.isFinite(multiplier) || multiplier < 0.01 || multiplier > 1000000 || (!isFixedMultiplier && multiplier < 0.01)) {
+      return fail('Pengganda minimal 0,01X dan maksimal 1.000.000X.', 400, 'INVALID_MULTIPLIER');
+    }
+    const ticket = await beginIdempotency(env, user.id, 'trade-open', request, { symbol, side, handsUnits, multiplier });
+    if (ticket.response) return ticket.response;
+    try {
+      const market = await getLiveTradeMarketData(symbol, '1m');
+      if (market.stale || !Number.isFinite(market.price) || market.price <= 0) {
+        await releaseIdempotency(env, user.id, ticket);
+        return fail('Harga pasar terlalu lama atau tidak tersedia. Trade ditolak.', 503, 'STALE_MARKET_DATA');
+      }
+      const quantity = hands * tanganSizes[symbol];
+      const margin = Math.round((quantity * market.price / multiplier + Number.EPSILON) * 10000) / 10000;
+      if (!Number.isFinite(margin) || margin <= 0 || margin > 999999999999) {
+        await releaseIdempotency(env, user.id, ticket);
+        return fail('Margin hasil perhitungan berada di luar batas wallet.', 400, 'INVALID_MARGIN');
+      }
+      const marginUnits = parseUnits(margin.toFixed(4));
+      const quantityUnits = Math.round(quantity * UNIT);
+      const legacyLeverage = Math.max(1, Math.min(10, Math.round(multiplier)));
+      const feeUnits = 0;
+      const id = uuid();
+      const now = new Date().toISOString();
+      const batch = await env.DB.batch([
+        env.DB.prepare("UPDATE wallets SET available_units=available_units-?,locked_units=locked_units+?,updated_at=? WHERE user_id=? AND asset='USDT' AND available_units>=? AND available_units>=?")
+          .bind(marginUnits + feeUnits, marginUnits, now, user.id, marginUnits + feeUnits, 500000000),
+        env.DB.prepare("INSERT INTO positions(id,user_id,symbol,side,margin_units,leverage,quantity_units,entry_price,fee_units,hands_units,multiplier_x,market_source,market_updated_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? WHERE changes()=1")
+          .bind(id, user.id, symbol, side, marginUnits, legacyLeverage, quantityUnits, market.price, feeUnits, handsUnits, multiplier, market.source, market.updatedAt),
+        env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','TRADE_MARGIN_LOCK',?,?,'POSITION',?,?,? WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)")
+          .bind(uuid(), user.id, -marginUnits, marginUnits, id, 'trade-margin-' + id, side + ' ' + symbol + ' margin locked', id),
+        env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','TRADE_FEE',?,?,?,?,'Biaya pembukaan posisi sandbox' WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)")
+          .bind(uuid(), user.id, -feeUnits, 'POSITION', id, 'trade-fee-' + id, id)
+      ]);
+      if (!(batch[1]?.meta?.changes > 0)) {
+        await releaseIdempotency(env, user.id, ticket);
+        return fail('Saldo USDT tidak mencukupi untuk margin atau saldo minimum 5 USDT.', 409, 'INSUFFICIENT_FUNDS');
+      }
+      const result = {
+        ok: true, id, symbol, side, hands: formatUnits(handsUnits), tanganSize: tanganSizes[symbol],
+        multiplier, margin: formatUnits(marginUnits), quantity: formatUnits(quantityUnits),
+        entryPrice: market.price, marketSource: market.source, marketUpdatedAt: market.updatedAt,
+        fee: formatUnits(feeUnits), status: 'OPEN', mode: 'SANDBOX'
+      };
+      await completeIdempotency(env, user.id, ticket, result);
+      await audit(env, user, 'TRADE_OPENED', 'POSITION', id, {
+        symbol, side, hands: formatUnits(handsUnits), tanganSize: tanganSizes[symbol],
+        multiplier, margin: formatUnits(marginUnits), quantity: formatUnits(quantityUnits),
+        entryPrice: market.price, marketSource: market.source, marketUpdatedAt: market.updatedAt,
+        mode: 'SANDBOX'
+      }, request);
+      return json(result, 201);
+    } catch (error) {
+      await releaseIdempotency(env, user.id, ticket);
+      throw error;
+    }
   }
   const closeMatch = path.match(/^\/api\/trading\/positions\/([0-9a-f-]+)\/close$/i);
   if (closeMatch && method === 'POST') return fail('Trade menunggu penyelesaian admin.', 403, 'ADMIN_SETTLEMENT_REQUIRED');
