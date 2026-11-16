@@ -593,7 +593,7 @@ async function routeApi(request, env, ctx) {
     const fromUnits = parseAssetUnits(body.amount, fromAsset);
     const usesCryptoQuote = !['IDR','USDT'].includes(fromAsset) || !['IDR','USDT'].includes(toAsset);
     const market = usesCryptoQuote ? await marketData() : { source: 'USDT_IDR_LIVE', isLive: true, markets: [] };
-    if (usesCryptoQuote && market.isLive !== true) return fail('Kurs aset live tidak tersedia. Exchange ditahan sampai harga publik aktual tersedia.', 503, 'MARKET_DATA_UNAVAILABLE');
+    if (usesCryptoQuote && (market.isLive !== true || market.stale === true)) return fail('Kurs live belum tersedia atau snapshot terlalu lama. Exchange ditahan sampai harga publik aktual tersedia.', 503, 'MARKET_DATA_UNAVAILABLE');
     const rate = fromAsset === 'IDR' || toAsset === 'IDR' ? await getLiveUsdtIdrRate() : null;
     const priceUsdt = asset => {
       if (asset === 'USDT') return 1;
