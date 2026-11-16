@@ -19,6 +19,15 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Validate
         run: npm run check && npm test
+      - name: Package exact source snapshot
+        run: zip -r NexusTrade-source.zip . -x '.git/*' 'node_modules/*' '.dev.vars' '.env' 'coverage/*' 'dist/*'
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: NexusTrade-source-${{ github.sha }}
+          path: NexusTrade-source.zip
+          if-no-files-found: error
+          retention-days: 30
   deploy:
     if: github.event_name == 'workflow_dispatch'
     needs: validate
