@@ -367,7 +367,7 @@ async function routeApi(request, env, ctx) {
     await rateLimitAuth(env, limiterKey, verified);
     if (!verified || !user || user.status !== 'ACTIVE') return fail('Nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
     const token = await sessionForUser(env, user.id);
-    await audit(env, user, 'USER_LOGIN', 'USER', user.id, request);
+    await audit(env, user, 'USER_LOGIN', 'USER', user.id, {}, request);
     return json({ ok: true, user: { id: user.id, phone: user.phone, email: user.phone, display_name: user.display_name, role: user.role, status: user.status } }, 200, { 'Set-Cookie': sessionCookie(token) });
   }
 
@@ -428,7 +428,7 @@ async function routeApi(request, env, ctx) {
     await env.DB.prepare('UPDATE users SET password_hash=?,updated_at=? WHERE id=?').bind(await hashPassword(newPassword), new Date().toISOString(), user.id).run();
     await env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(user.id).run();
     const token = await sessionForUser(env, user.id);
-    await audit(env, user, 'PASSWORD_CHANGED', 'USER', user.id, request);
+    await audit(env, user, 'PASSWORD_CHANGED', 'USER', user.id, {}, request);
     return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(token) });
   }
   if (path === '/api/wallet' && method === 'GET') {
@@ -600,7 +600,7 @@ async function routeApi(request, env, ctx) {
     const guard = await env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first();
     if (guard?.owner_user_id !== user.id || !(result.meta?.changes > 0)) return fail('Owner utama sudah ditetapkan.', 409, 'OWNER_ALREADY_INITIALIZED');
     await env.DB.prepare(`UPDATE users SET role='owner',updated_at=? WHERE id=?`).bind(new Date().toISOString(), user.id).run();
-    await audit(env, { ...user, role: 'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, request);
+    await audit(env, { ...user, role: 'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request);
     return json({ ok: true, role: 'owner', message: 'Owner NexusTrade berhasil diinisialisasi.' });
   }
 
