@@ -1,8 +1,7 @@
 import { APP_HTML } from './ui.js';
-import { getLiveTradeMarketData } from './market-data.js';
+import { getLiveMarketSnapshot, getLiveTradeMarketData } from './market-data.js';
 
 const ASSETS = ['USDT', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'DOGE', 'IDR'];
-const SYMBOLS = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT', 'DOGEUSDT'];
 const UNIT = 100000000;
 const MAX_UNITS = 1000000000000000;
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -182,43 +181,7 @@ function requireRole(user, roles = ['admin', 'owner']) {
 function auditRequestContext(request){if(!request)return {};const cf=request.cf||{};return {ip:request.headers.get('CF-Connecting-IP')||null,city:cf.city||null,region:cf.region||null,country:cf.country||null,timezone:cf.timezone||null,userAgent:String(request.headers.get('User-Agent')||'').slice(0,240)};}
 async function audit(env,actor,action,entityType,entityId,metadata={},request=null){const details={...metadata,request:auditRequestContext(request)};await env.DB.prepare('INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)').bind(uuid(),actor?.id||null,action,entityType,entityId||null,JSON.stringify(details)).run();}
 async function marketData() {
-  const symbolsParam = encodeURIComponent(JSON.stringify(SYMBOLS));
-  try {
-    const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=${symbolsParam}`, {
-      headers: { 'Accept': 'application/json' },
-      cf: { cacheTtl: 8, cacheEverything: true }
-    });
-    if (!res.ok) throw new Error(`market source ${res.status}`);
-    const rows = await res.json();
-    if (!Array.isArray(rows) || rows.length < 4) throw new Error('market payload incomplete');
-    const map = {};
-    for (const row of rows) {
-      const fallback = DEMO_PRICES[row.symbol];
-      if (!fallback) continue;
-      const price = Number(row.lastPrice);
-      if (!Number.isFinite(price) || price <= 0) continue;
-      map[row.symbol] = {
-        symbol: row.symbol,
-        base: row.symbol.replace('USDT', ''),
-        quote: 'USDT',
-        name: fallback.name,
-        price,
-        change24h: Number(row.priceChangePercent) || 0,
-        high24h: Number(row.highPrice) || price,
-        low24h: Number(row.lowPrice) || price,
-        volume24h: Number(row.quoteVolume) || 0
-      };
-    }
-    if (Object.keys(map).length >= 4) return { source: 'BINANCE_PUBLIC_MARKET_DATA', isLive: true, updatedAt: new Date().toISOString(), markets: Object.values(map) };
-  } catch { /* fall through to visibly labelled sample feed */ }
-  return {
-    source: 'DEMO_FALLBACK', isLive: false, updatedAt: new Date().toISOString(),
-    markets: Object.entries(DEMO_PRICES).map(([symbol, row]) => ({
-      symbol, base: symbol.replace('USDT', ''), quote: 'USDT', name: row.name,
-      price: row.price, change24h: row.change24h, high24h: row.price * 1.018,
-      low24h: row.price * 0.982, volume24h: 0
-    }))
-  };
+  return getLiveMarketSnapshot();
 }
 function marketPrice(market, asset) {
   if (asset === 'USDT') return 1;
@@ -378,9 +341,12 @@ async function routeApi(request, env, ctx) {
         return fail(error instanceof Error ? error.message : 'Data pasar live tidak tersedia.', Number(error?.status) || 503, error?.code || 'MARKET_DATA_UNAVAILABLE');
       }
     }
-    const publicMarket = await marketData();
-    if (publicMarket.isLive !== true) return json({ ok: true, source: 'UNAVAILABLE', isLive: false, updatedAt: null, markets: [], tradingMode: 'SANDBOX', marketAvailable: false });
-    return json({ ok: true, ...publicMarket, tradingMode: 'SANDBOX', marketAvailable: true });
+    try {
+      const publicMarket = await marketData();
+      return json({ ok: true, ...publicMarket, tradingMode: 'SANDBOX', marketAvailable: true });
+    } catch (error) {
+      return json({ ok: true, source: 'UNAVAILABLE', isLive: false, stale: false, updatedAt: null, markets: [], tradingMode: 'SANDBOX', marketAvailable: false, marketMessage: 'Data pasar sedang tidak tersedia. Wallet dan halaman akun tetap dapat digunakan.' });
+    }
   }
   const control=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();const paused=Number(control?.is_paused||0)===1;const pauseExemptPaths=['/api/auth/login','/api/auth/logout','/api/admin/login','/api/admin/logout','/api/owner/login','/api/owner/logout'];const ownerResume=path==='/api/owner/system'&&method==='POST';if(paused&&method!=='GET'&&!pauseExemptPaths.includes(path)&&!ownerResume)return fail('Seluruh aktivitas aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
 
