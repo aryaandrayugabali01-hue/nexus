@@ -49,7 +49,7 @@ Pemeriksaan HTTP langsung ke `/api/health` dari lingkungan audit tidak berhasil 
 - Logout menghapus sesi masing-masing role dan dicatat ke audit log.
 - API Admin/Owner memeriksa cookie yang sesuai dan role sebelum mengakses endpoint.
 - Tes otomatis `tests/role-isolation.test.mjs` memeriksa akses silang antar-cookie dan akses URL langsung tanpa sesi.
-- Login Admin pernah berhasil dan tercatat sebagai `ADMIN_LOGIN`. Sesi yang tercatat sudah kedaluwarsa.
+- Login Admin pernah berhasil dan tercatat sebagai `ADMIN_LOGIN`. Sesi yang tercatat masih aktif pada saat audit terakhir dan dijadwalkan kedaluwarsa pada 2026-11-16 14:19:11 UTC.
 - Belum ada akun Owner yang tercatat dan belum ada event `OWNER_LOGIN`. Nama secret Owner tersedia, tetapi nilai dan keberhasilan login aktual belum dapat diverifikasi.
 
 **Referensi ShariaEarn:** halaman Admin dan Owner memiliki login terpisah. Implementasi NexusTrade sekarang memakai pola pemisahan tersebut dengan mekanisme sesi Cloudflare/D1 yang sesuai arsitektur NexusTrade.
@@ -118,7 +118,7 @@ Pemeriksaan read-only terakhir:
 | Akun User/Admin/Owner di tabel users | 1 |
 | Akun Admin | 1 |
 | Akun Owner | 0 |
-| Session rows | 1 (kedaluwarsa) |
+| Session rows | 1 (aktif; kedaluwarsa 2026-11-16 14:19:11 UTC) |
 | Wallet | 0 |
 | Ledger | 0 |
 | Deposit | 0 |
