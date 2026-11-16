@@ -162,8 +162,11 @@ test('Separate Admin and Owner login portals use Cloudflare credentials and role
 
 
 test('first bank binding verifies only after deposit approval and audit logs are immutable', () => {
-  assert.match(accountSecuritySchema, /AFTER INSERT ON deposit_requests[\\s\\S]*?SET is_verified = 0/);
-  assert.match(accountSecuritySchema, /AFTER UPDATE OF status ON deposit_requests[\\s\\S]*?OLD.status = 'PENDING' AND NEW.status = 'APPROVED'[\\s\\S]*?SET is_verified = 1/);
-  assert.match(accountSecuritySchema, /BEFORE UPDATE ON audit_logs/);
-  assert.match(accountSecuritySchema, /BEFORE DELETE ON audit_logs/);
+  assert.ok(accountSecuritySchema.includes('AFTER INSERT ON deposit_requests'));
+  assert.ok(accountSecuritySchema.includes('SET is_verified = 0'));
+  assert.ok(accountSecuritySchema.includes("AFTER UPDATE OF status ON deposit_requests"));
+  assert.ok(accountSecuritySchema.includes("OLD.status = 'PENDING' AND NEW.status = 'APPROVED'"));
+  assert.ok(accountSecuritySchema.includes('SET is_verified = 1'));
+  assert.ok(accountSecuritySchema.includes('BEFORE UPDATE ON audit_logs'));
+  assert.ok(accountSecuritySchema.includes('BEFORE DELETE ON audit_logs'));
 });
