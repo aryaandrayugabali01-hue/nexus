@@ -82,7 +82,10 @@ test('IDR exchange uses a live quote source and does not execute digital exchang
   assert.ok(worker.includes("const feeUnits = 0;"));
 });
 
-test('non-live sample prices are not returned to User market pages', () => {
-  assert.ok(worker.includes("if (publicMarket.isLive !== true) return json({ ok: true, source: 'UNAVAILABLE', isLive: false, updatedAt: null, markets: []"));
-  assert.ok(ui.includes("state.marketLive?'LIVE TICKER':'MARKET UNAVAILABLE'"));
+test('User market endpoint uses validated providers and returns a graceful offline state', () => {
+  assert.ok(worker.includes('return getLiveMarketSnapshot();'));
+  assert.ok(worker.includes("marketMessage: 'Data pasar sedang tidak tersedia. Wallet dan halaman akun tetap dapat digunakan.'"));
+  assert.ok(ui.includes("state.marketLive?(state.marketStale?'MARKET STALE':'LIVE TICKER'):'MARKET UNAVAILABLE'"));
+  assert.ok(ui.includes('state.marketSource=String(data.source||\'\')'));
+  assert.ok(!worker.includes('DEMO_PRICES'));
 });
