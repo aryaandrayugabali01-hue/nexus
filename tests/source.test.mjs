@@ -10,6 +10,7 @@ const idemSchema = await readFile(new URL('../migrations/0002_idempotency.sql', 
 const whatsappAuthSchema = await readFile(new URL('../migrations/0003_whatsapp_auth.sql', import.meta.url), 'utf8');
 const idrSchema = await readFile(new URL('../migrations/0004_idr_deposit_proof_trade_settlement.sql', import.meta.url), 'utf8');
 const accountSecuritySchema = await readFile(new URL('../migrations/0006_account_review_audit_immutability.sql', import.meta.url), 'utf8');
+const inviteSchema = await readFile(new URL('../migrations/0007_invite_codes.sql', import.meta.url), 'utf8');
 
 test('Nexus identity and independent Worker/D1 configuration', async () => {
   const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
@@ -169,4 +170,28 @@ test('first bank binding verifies only after deposit approval and audit logs are
   assert.ok(accountSecuritySchema.includes('SET is_verified = 1'));
   assert.ok(accountSecuritySchema.includes('BEFORE UPDATE ON audit_logs'));
   assert.ok(accountSecuritySchema.includes('BEFORE DELETE ON audit_logs'));
+});
+
+
+test('invitation codes are validated by SHA-256 hash and never stored in clear text', () => {
+  for (const hash of [
+    'MC9y6tbPkNH2u9DljbNaKrcB92a/lHQvmwLTei2p6DA=',
+    'WFwGEX3CBQ21jJZEhVAhCaw310IZs19D4ajYSRkNrMs=',
+    'VSj0a+to3cupkctBzcU55IpxpruJLf0wvdyZk0YuWU8=',
+    'Q0RKRjqVl2Q6DaUTUu45gtXBXbZt60HUanVAqByD1oQ=',
+    '+TxZSL6pzwcH2EVyueyaDlzw12C0sQ5wwYZC3K8hFFU='
+  ]) assert.ok(inviteSchema.includes(hash));
+  assert.match(inviteSchema, /code_hash TEXT NOT NULL UNIQUE/);
+  assert.ok(worker.includes('const inviteHash = await digest(inviteCode)'));
+  assert.ok(worker.includes('WHERE code_hash=? AND is_active=1 LIMIT 1'));
+  assert.ok(worker.includes('inviteCodeHash: inviteHash'));
+  assert.doesNotMatch(inviteSchema, /NXSK82MHOGE0|NXO5J94L0GTO|NXO2VW4D6TTY|NX215215F32Y|NXVUKGW3RJ13/);
+});
+
+test('deposit evidence validates actual JPEG, PNG and WEBP file signatures', () => {
+  assert.match(worker, /function isValidDepositProof\(value\)/);
+  assert.ok(worker.includes('bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff'));
+  assert.ok(worker.includes('bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47'));
+  assert.ok(worker.includes('bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50'));
+  assert.ok(worker.includes('is_verified=0'));
 });

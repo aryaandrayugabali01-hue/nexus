@@ -51,6 +51,17 @@ function base64(bytes) {
 function fromBase64(value) {
   return Uint8Array.from(atob(value), c => c.charCodeAt(0));
 }
+function isValidDepositProof(value) {
+  const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(value || ''));
+  if (!match) return false;
+  let binary;
+  try { binary = atob(match[2]); } catch { return false; }
+  if (!binary.length || binary.length > 512 * 1024) return false;
+  const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+  if (match[1] === 'jpeg') return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (match[1] === 'png') return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+  return bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+}
 async function digest(value) {
   return base64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)));
 }
@@ -330,6 +341,9 @@ async function routeApi(request, env, ctx) {
     if (!/^0[0-9]{9,15}$/.test(phone)) return fail('Format nomor WhatsApp tidak valid. Gunakan nomor aktif dengan kode negara Indonesia atau awalan 08.');
     if (password.length < 6 || password.length > 128) return fail('Password harus terdiri dari 6 sampai 128 karakter.');
     if (!inviteCode) return fail('Kode undangan wajib diisi.');
+    const inviteHash = await digest(inviteCode);
+    const invitation = await env.DB.prepare('SELECT code_hash FROM invite_codes WHERE code_hash=? AND is_active=1 LIMIT 1').bind(inviteHash).first();
+    if (!invitation) return fail('Kode undangan tidak terdaftar atau sudah tidak aktif.', 403, 'INVALID_INVITE_CODE');
     const existing = await env.DB.prepare('SELECT id FROM users WHERE phone=? LIMIT 1').bind(phone).first();
     if (existing) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
     const passwordHash = await hashPassword(password);
@@ -337,16 +351,19 @@ async function routeApi(request, env, ctx) {
     const displayName = phone;
     const internalEmail = 'wa-' + phone.replace(/[^0-9]/g, '') + '@internal.nexustrade.invalid';
     try {
+      const now = new Date().toISOString();
       const statements = [
-        env.DB.prepare('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES(?,?,?,?,?,?)')
-          .bind(userId, internalEmail, phone, inviteCode, displayName, passwordHash)
+        env.DB.prepare("UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1").bind(now, inviteHash),
+        env.DB.prepare('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) SELECT ?,?,?,?,?,? WHERE changes()=1')
+          .bind(userId, internalEmail, phone, inviteHash, displayName, passwordHash)
       ];
-      for (const asset of ASSETS) statements.push(env.DB.prepare('INSERT INTO wallets(user_id,asset,available_units,locked_units) VALUES(?,?,0,0)').bind(userId, asset));
+      for (const asset of ASSETS) statements.push(env.DB.prepare('INSERT INTO wallets(user_id,asset,available_units,locked_units) SELECT ?,?,0,0 WHERE EXISTS(SELECT 1 FROM users WHERE id=?)').bind(userId, asset, userId));
       const demoSeed = 10000 * UNIT;
       statements.push(env.DB.prepare("UPDATE wallets SET available_units=? WHERE user_id=? AND asset='USDT'").bind(demoSeed, userId));
-      statements.push(env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) VALUES(?,?,'USDT','DEMO_CREDIT',?,0,'SYSTEM','SIGNUP',?,'Saldo simulasi awal, bukan dana nyata')").bind(uuid(), userId, demoSeed, 'signup-demo-' + userId));
-      statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES(?,?,'USER_REGISTERED','USER',?,?)").bind(uuid(), userId, userId, JSON.stringify({ phone, inviteCode, request: auditRequestContext(request) })));
-      await env.DB.batch(statements);
+      statements.push(env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','DEMO_CREDIT',?,0,'SYSTEM','SIGNUP',?,'Saldo simulasi awal, bukan dana nyata' WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, demoSeed, 'signup-demo-' + userId, userId));
+      statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'USER_REGISTERED','USER',?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, userId, JSON.stringify({ phone, inviteCodeHash: inviteHash, request: auditRequestContext(request) }), userId));
+      const registrationBatch = await env.DB.batch(statements);
+      if (!(registrationBatch[1]?.meta?.changes > 0)) return fail('Kode undangan tidak lagi aktif. Silakan periksa kembali.', 403, 'INVALID_INVITE_CODE');
     } catch (error) {
       if (String(error).toLowerCase().includes('unique')) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
       throw error;
@@ -452,7 +469,7 @@ async function routeApi(request, env, ctx) {
     const proofDataUrl = String(body.proofDataUrl || '');
     const note = String(body.referenceNote || '').trim().slice(0, 180);
     if (!method) return fail('Metode pembayaran wajib dipilih.');
-    if (proofDataUrl.length > 700000 || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(proofDataUrl)) return fail('Bukti transfer wajib berupa gambar JPG, PNG, atau WEBP maksimal 500 KB.');
+    if (proofDataUrl.length > 700000 || !isValidDepositProof(proofDataUrl)) return fail('Bukti transfer harus berupa file gambar JPG, PNG, atau WEBP valid maksimal 512 KB.');
     const bank = String(body.bank || '').trim().slice(0, 60);
     const accountNumber = String(body.accountNumber || '').replace(/\s/g, '').slice(0, 40);
     const accountName = String(body.accountName || '').trim().slice(0, 80);
@@ -464,7 +481,7 @@ async function routeApi(request, env, ctx) {
     const id = uuid();
     try {
       const statements = [];
-      if (firstBinding) statements.push(env.DB.prepare("UPDATE users SET bank=?,account_number=?,account_name=?,is_verified=1,updated_at=? WHERE id=? AND (account_number IS NULL OR account_number='')").bind(bank, accountNumber, accountName, new Date().toISOString(), user.id));
+      if (firstBinding) statements.push(env.DB.prepare("UPDATE users SET bank=?,account_number=?,account_name=?,is_verified=0,updated_at=? WHERE id=? AND (account_number IS NULL OR account_number='')").bind(bank, accountNumber, accountName, new Date().toISOString(), user.id));
       statements.push(env.DB.prepare("INSERT INTO deposit_requests(id,user_id,asset,amount_units,reference_note,method,proof_data_url) VALUES(?,?,'IDR',?,?,?,?)").bind(id, user.id, amount, note, method, proofDataUrl));
       await env.DB.batch(statements);
       const result = { ok: true, id: id, status: 'PENDING', message: 'Deposit IDR tercatat. Admin akan memeriksa bukti transfer sebelum saldo ditambahkan.', accountBound: Boolean(firstBinding) };
