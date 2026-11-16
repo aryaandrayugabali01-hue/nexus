@@ -6,15 +6,6 @@ const UNIT = 100000000;
 const MAX_UNITS = 1000000000000000;
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
 const PASSWORD_HASH_ITERATIONS = 100000;
-const DEMO_PRICES = {
-  BTCUSDT: { price: 92000, change24h: 1.35, name: 'Bitcoin' },
-  ETHUSDT: { price: 3150, change24h: 0.82, name: 'Ethereum' },
-  BNBUSDT: { price: 910, change24h: -0.44, name: 'BNB' },
-  SOLUSDT: { price: 142, change24h: 2.18, name: 'Solana' },
-  XRPUSDT: { price: 2.15, change24h: -1.12, name: 'XRP' },
-  DOGEUSDT: { price: 0.16, change24h: 3.05, name: 'Dogecoin' }
-};
-
 let usdtIdrCache = null;
 async function getLiveUsdtIdrRate() {
   const now = Date.now();
