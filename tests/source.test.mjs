@@ -12,6 +12,7 @@ const idrSchema = await readFile(new URL('../migrations/0004_idr_deposit_proof_t
 const accountSecuritySchema = await readFile(new URL('../migrations/0006_account_review_audit_immutability.sql', import.meta.url), 'utf8');
 const inviteSchema = await readFile(new URL('../migrations/0007_invite_codes.sql', import.meta.url), 'utf8');
 const marketModule = await readFile(new URL('../src/market-data.js', import.meta.url), 'utf8');
+const auditTraceSchema = await readFile(new URL('../migrations/0009_audit_entity_lookup.sql', import.meta.url), 'utf8');
 
 test('Nexus identity and independent Worker/D1 configuration', async () => {
   const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
@@ -225,4 +226,9 @@ test('trade opening follows ShariaEarn hands, multiplier and live market contrac
   assert.match(worker, /getLiveTradeMarketData\(tradeSymbol, '1m'\)/);
   assert.match(APP_HTML, /Jumlah Tangan/);
   assert.match(APP_HTML, /Order Book/);
+});
+
+test('Owner transaction IP lookups have a supporting audit entity index', () => {
+  assert.match(auditTraceSchema, /CREATE INDEX IF NOT EXISTS idx_audit_entity_action_created/);
+  assert.match(auditTraceSchema, /audit_logs\(entity_id, action, created_at DESC\)/);
 });
