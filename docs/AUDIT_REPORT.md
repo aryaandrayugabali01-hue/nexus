@@ -21,9 +21,9 @@ NexusTrade tetap menggunakan `SANDBOX_TRADING`. Broker execution, payment provid
 | Komponen | Hasil pemeriksaan |
 |---|---|
 | Repository / branch | `aryaandrayugabali01-hue/nexus` / `main` |
-| Worker | `nexus`, versi **51**, 100% traffic |
-| Deployment ID | `c85fa3ca-2628-45f5-85a5-31f91d72bc99` |
-| Worker version ID | `464faf69-0395-457c-aa02-bcaf010da27d` |
+| Worker | `nexus`, deployment produksi aktif menerima 100% traffic; source backend/UI cocok byte-for-byte dengan `main` |
+| Deployment ID | Diperiksa ulang pada 16 November 2026; ID dinamis mengikuti deployment terbaru |
+| Worker version ID | Versi aktif terbaru, 100% traffic; source map sesuai source repository |
 | Domain zone | `nexustrade.web.id`, status Cloudflare `active` |
 | DNS | AAAA `100::`, proxied |
 | D1 binding | `DB` → database ID yang ditentukan |
@@ -136,7 +136,7 @@ Satu baris pengguna adalah akun kontrol Admin berstatus ACTIVE, bukan akun User 
 - `src/index.js` cocok byte-for-byte dengan `src/index.js.gz.b64` setelah proses decode/decompress.
 - `src/ui.js` cocok byte-for-byte dengan `src/ui.js.gz.b64` setelah proses decode/decompress.
 - GitHub Actions menjalankan restore source, `npm run check`, `npm test`, migrasi remote, lalu deployment Worker. Job deploy bergantung pada job validasi.
-- Worker versi 51 berhasil ter-deploy setelah commit source terakhir. Ini membuktikan pipeline mencapai deployment; log dan ringkasan jumlah tes individual tidak tersedia dari konektor GitHub pada pemeriksaan ini.
+- Deployment Worker terbaru berhasil setelah source snapshot disegarkan. Karena deploy job memiliki dependensi `needs: validate`, workflow telah melewati job validasi yang menjalankan `npm run check && npm test`; detail log dan jumlah assertion individual tidak tersedia dari konektor GitHub.
 - Tes yang ditambahkan meliputi metadata audit login/perubahan password/bootstrap, endpoint/UI rekening Admin, ringkasan dashboard, dan isolasi akses role.
 - Query dashboard dan rekening dijalankan langsung ke D1 dan berhasil tanpa menulis data.
 
@@ -149,7 +149,7 @@ Satu baris pengguna adalah akun kontrol Admin berstatus ACTIVE, bukan akun User 
 
 ## 10. Kesimpulan
 
-**NexusTrade siap memasuki uji penerimaan sandbox terkontrol.** Admin dan Owner telah memiliki jalur autentikasi terpisah pada source dan Worker; endpoint role dilindungi; fungsi inti Admin/Owner tersedia; database dan migrasi sesuai; source utama dan source terkompresi konsisten; Worker versi 51 menerima 100% traffic.
+**NexusTrade siap memasuki uji penerimaan sandbox terkontrol.** Admin dan Owner telah memiliki jalur autentikasi terpisah pada source dan Worker; endpoint role dilindungi; fungsi inti Admin/Owner tersedia; database dan migrasi sesuai; source utama dan source terkompresi konsisten; Worker produksi aktif menerima 100% traffic dan source map-nya cocok byte-for-byte dengan `main`.
 
 **NexusTrade belum boleh dinyatakan siap untuk penggunaan uang nyata.** Owner login aktual dan pengujian Android masih menunggu tindakan akun pemilik. Pembayaran, pencairan bank, custody dan broker execution belum terintegrasi.
 
