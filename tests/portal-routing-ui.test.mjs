@@ -7,29 +7,29 @@ const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
 
 test('direct /admin and /owner paths are served as control portals', () => {
   assert.match(worker, /pagePath=url\.pathname\.replace/);
-  assert.match(worker, /pagePath === '\/admin'/);
-  assert.match(worker, /pagePath === '\/owner'/);
-  assert.match(worker, /pagePath === '\/admin\/login'/);
-  assert.match(worker, /pagePath === '\/owner\/login'/);
+  assert.ok(worker.includes("pagePath === '/admin'"));
+  assert.ok(worker.includes("pagePath === '/owner'"));
+  assert.ok(worker.includes("pagePath === '/admin/login'"));
+  assert.ok(worker.includes("pagePath === '/owner/login'"));
 });
 
 test('portal identity is inferred from the current route without a role chooser', () => {
-  assert.match(ui, /function portalFromPath\(pathname\)/);
-  assert.match(ui, /path==='\/admin'\|\|path==='\/admin\/login'/);
-  assert.match(ui, /path==='\/owner'\|\|path==='\/owner\/login'/);
+  assert.ok(ui.includes('function portalFromPath(pathname)'));
+  assert.ok(ui.includes("path==='/admin'||path==='/admin/login'"));
+  assert.ok(ui.includes("path==='/owner'||path==='/owner/login'"));
   assert.doesNotMatch(ui, /data-portal=/);
   assert.doesNotMatch(ui, /const portals=/);
-  assert.match(ui, /NEXUS ADMIN PORTAL/);
-  assert.match(ui, /NEXUS OWNER PORTAL/);
+  assert.ok(ui.includes('NEXUS ADMIN PORTAL'));
+  assert.ok(ui.includes('NEXUS OWNER PORTAL'));
 });
 
-test('control consoles do not display User navigation and provide their own logout', () => {
-  assert.match(ui, /userArea=Boolean\(state\.user&&state\.user\.role==='user'&&state\.portal==='user'\)/);
-  assert.match(ui, /id=\\"logout\\"/);
-  assert.match(ui, /exitPortal==='admin'\?'\/admin':exitPortal==='owner'\?'\/owner':'\/'/);
+test('control consoles hide User navigation and provide their own logout controls', () => {
+  assert.ok(ui.includes("userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user')"));
+  assert.ok(ui.includes('id="logout"'));
+  assert.ok(ui.includes("exitPortal==='admin'?'/admin':exitPortal==='owner'?'/owner':'/'"));
 });
 
-test('admin and owner authentication remain tied to their separate endpoints', () => {
-  assert.match(ui, /state\.portal==='admin'\?\/'api\/admin\/login'\?:/);
-  assert.match(ui, /state\.portal==='owner'\?\/'api\/owner\/login'/);
+test('Admin and Owner login submit to their dedicated authentication endpoints', () => {
+  assert.ok(ui.includes("state.portal==='admin'?'/api/admin/login'"));
+  assert.ok(ui.includes("state.portal==='owner'?'/api/owner/login'"));
 });
