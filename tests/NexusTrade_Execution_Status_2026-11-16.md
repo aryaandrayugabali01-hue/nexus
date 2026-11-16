@@ -176,3 +176,39 @@ Perubahan trading telah diterapkan pada repository dan Worker produksi:
 **Belum terverifikasi:** pengujian interaksi browser Android dengan akun User berisi saldo minimal 5 USDT; order live end-to-end belum dijalankan. Tidak ada posisi terbuka pada D1 saat pemeriksaan.
 
 **Batas sistem:** terminal tetap SANDBOX. Eksekusi broker nyata, deposit/payout otomatis, dan custody tetap belum dikonfigurasi.
+
+
+---
+
+## Pembaruan Owner dan Admin — 16 November 2026, 22:18 WIB
+
+### Bukti transaksi dan jejak IP
+
+Owner Console sekarang menampilkan data IP dan lokasi secara terpisah untuk:
+
+- **User:** IP/lokasi saat mengajukan deposit atau withdrawal.
+- **Admin:** IP/lokasi saat menyetujui atau menolak transaksi.
+- Lokasi terdiri dari kota, region/provinsi, dan negara berdasarkan metadata Cloudflare.
+- Bukti deposit tetap dapat dibuka dari Owner Console.
+- Data rekening dan nomor telepon tetap disamarkan pada daftar aktivitas.
+- Jika Cloudflare tidak menyediakan data lokasi, UI menampilkan status lokasi belum tersedia.
+
+Data IP dan lokasi diambil dari audit event yang sudah ada, bukan perkiraan lokasi berdasarkan IP. Akses endpoint aktivitas ini tetap Owner-only.
+
+### Optimasi dan tampilan Admin
+
+- Migrasi `0009_audit_entity_lookup.sql` menambahkan indeks pencarian audit berdasarkan entity, action, dan waktu.
+- Admin Trade Pending sekarang menampilkan jumlah tangan dan multiplier sebenarnya, bukan hanya nilai legacy leverage.
+
+### Validasi dan deployment terbaru
+
+- Commit: `9d7837399f1e1c541455618052b6d4faea79ecd2`.
+- GitHub Actions run: `43894611159`, **success**.
+- Tes: **47 PASS, 0 FAIL**.
+- Migrasi D1 `0009_audit_entity_lookup.sql` berhasil diterapkan.
+- Worker `nexus`: versi **71**, version ID `2f20f144-8233-4923-9d42-77a20ced6e54`, deployment ID `ac7db19c-7ccb-4ba9-830e-24b4df0640c3`, traffic 100%.
+- Query CTE aktivitas Owner telah diuji langsung pada D1 dan berjalan tanpa kesalahan.
+
+### Batas pengujian
+
+D1 saat pemeriksaan belum memiliki transaksi deposit/withdrawal yang dapat menjadi sampel. Karena itu, pemetaan IP User dan IP Admin telah diverifikasi secara struktur dan sintaks query, tetapi belum diuji dengan transaksi nyata. Nilai IP/lokasi baru muncul setelah aktivitas dan audit event terkait tercatat.
