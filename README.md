@@ -20,9 +20,10 @@ This release is a **sandbox trading application**. It supports registration, log
 - New accounts receive a clearly labelled 10,000 USDT sandbox balance. It has no cash value and cannot be withdrawn.
 - Market prices use Binance public ticker data when available; a labelled sample feed is used if the public feed is unavailable.
 - Long/Short orders are simulated and are not sent to a broker or exchange.
-- Deposit requests are credited only after administrator approval.
-- Withdrawal approvals settle the internal hold; actual payout remains manual and external.
-- No payment gateway, custodian, blockchain signer, fiat rail, broker execution connection or licensed intermediary is configured.
+- IDR deposit requests require a transfer receipt image (JPG/PNG/WEBP, compressed to 512 KiB), payment method, and first-deposit bank/account-owner details. The first accepted deposit binds the user's withdrawal bank account. The receipt is stored in a protected D1 field and returned only through the authenticated Admin API. A deposit stays PENDING and credits the IDR ledger only after Admin approval.
+- IDR withdrawals are available only after the first-deposit bank account is bound. The request moves the whole-rupiah amount from available to locked IDR balance. Admin approval settles the internal hold; actual bank payout remains manual and external.
+- New sandbox trades stay OPEN in the Admin settlement queue. Only Admin/Owner can set the final USDT profit/loss and settle a trade; the margin plus/minus the settlement result is returned to the user's USDT wallet and recorded in the immutable ledger.
+- No payment gateway, bank statement verifier, external payout integration, custodian, blockchain signer, broker execution connection or licensed intermediary is configured.
 
 This is for functional evaluation, not real-money trading or payments.
 
@@ -34,7 +35,7 @@ This is for functional evaluation, not real-money trading or payments.
 - A unique phone column is the user identity. A synthetic internal email remains only to satisfy the pre-existing database constraint; it is not used for login or shown as a contact address.
 - Passwords: PBKDF2-SHA256 hashes, 210,000 iterations
 - Sessions: random opaque tokens; only SHA-256 hashes stored in D1
-- Ledger: fixed-point integer amounts with 8 decimal places, append-only triggers
+- Ledger: fixed-point integer amounts with 8 decimal places for crypto/stablecoin assets; IDR is stored as whole rupiah, append-only triggers
 - Mutations: mandatory `Idempotency-Key`, payload hash binding, replay protection
 - Trading: server-side sandbox P&L and settlement, leverage capped at 10x
 - UI: responsive mobile-first Home, Transaksi, Trade, Profile navigation
@@ -66,6 +67,12 @@ npm run deploy
 ```
 
 GitHub Actions validates and deploys on every push to `main`; it can also be started with `workflow_dispatch`. Deployment requires the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+
+## ShariaEarn functional reference
+
+The recovered ShariaEarn reference is indexed in `docs/SHARIAEARN_REFERENCE_MAP.md`. NexusTrade now follows its WhatsApp login/registration, IDR bank-deposit proof and locked bank-account withdrawal flow, and user trade pending/admin settlement flow. The recovered reference's WhatsApp confirmation UI does not actually send or verify an OTP; NexusTrade does not claim otherwise. Its invite-code API also stores the supplied code without validating it against an invitation registry.
+
+The bank receipt is stored on NexusTrade D1 and is visible to authenticated Admin/Owner roles. It is not independently checked against a bank statement. Admin approval only credits the internal sandbox IDR ledger. External bank payout remains manual.
 
 ## Validation
 
