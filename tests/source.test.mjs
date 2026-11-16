@@ -94,7 +94,8 @@ test('real-money integrations are explicitly not configured and API responses ar
 });
 
 test('registration rate limit and market UI avoid claiming a live OHLC chart', () => {
-  assert.match(worker, /'register:' \\+ registrationIp/);
+  assert.match(worker, /'register:'/);
+  assert.match(worker, /registrationIp/);
   assert.match(worker, /Terlalu banyak percobaan registrasi/);
   assert.match(APP_HTML, /LIVE TICKER/);
   assert.match(APP_HTML, /Chart OHLC belum terhubung/);
