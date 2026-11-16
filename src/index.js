@@ -42,7 +42,7 @@ async function getLiveUsdtIdrRate() {
   }
 }
 const INTEGRATION_STATUS = Object.freeze({
-  marketData: 'PUBLIC_TICKER_WITH_SAMPLE_FALLBACK',
+  marketData: 'LIVE_TICKER_WITH_STALE_CACHE_NO_SAMPLE_QUOTES',
   brokerExecution: 'NOT_CONFIGURED',
   depositProvider: 'NOT_CONFIGURED',
   payoutProvider: 'NOT_CONFIGURED',
