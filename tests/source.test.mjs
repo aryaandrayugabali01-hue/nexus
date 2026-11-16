@@ -30,9 +30,10 @@ test('auth, wallet, market, exchange, trade and admin APIs exist', () => {
   }
 });
 
-test('sandbox balance and non-real execution boundary are visible', () => {
-  assert.match(APP_HTML, /MODE SIMULASI/);
-  assert.match(APP_HTML, /saldo uji 10.000 USDT/);
+test('User registration does not create an unrequested initial balance', () => {
+  assert.doesNotMatch(APP_HTML, /10\.000 USDT/);
+  assert.doesNotMatch(worker, /sandboxCredit:\s*10000/);
+  assert.doesNotMatch(worker, /const demoSeed = 10000 \* UNIT/);
   assert.match(worker, /realExecution:\s*false/);
 });
 
