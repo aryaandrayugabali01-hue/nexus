@@ -140,3 +140,39 @@ Bagian ini memperbarui status historis pada bagian sebelumnya. Data dan status p
 **Masih belum selesai:** penyelarasan UI User/Admin/Owner dengan screenshot, terminal trading hands/multiplier, candle dan order book live yang sama dengan referensi, penyelarasan detail settlement dan notifikasi, pemulihan idempotency, kebijakan password, serta pengujian browser Android.
 
 **Batas produksi:** integrasi broker, pembayaran, verifikasi transfer bank otomatis, payout, dan custody masih `NOT_CONFIGURED`. Worker aktif bukan berarti sistem telah siap menerima dana atau menjalankan order nyata. Status penerimaan akhir tetap **BELUM SIAP PRODUKSI UANG NYATA**.
+
+
+---
+
+## Pembaruan lanjutan — 16 November 2026, 22:13 WIB
+
+### Terminal trading ShariaEarn
+
+Perubahan trading telah diterapkan pada repository dan Worker produksi:
+
+- UI terminal trading menggunakan instrumen PAXG, BTC, ETH, dan GOLD.
+- Kontrak transaksi menggunakan jumlah tangan dan multiplier, dengan preset 0,01X; 0,04X; 0,16X; 1,2X; 2,4X serta input manual.
+- Ukuran 1 tangan mengikuti referensi ShariaEarn: PAXG 0,20; BTC 0,001; ETH 0,01; GOLD 0,01.
+- Chart candlestick, timeframe, ticker, dan order book diambil dari Binance Spot dengan fallback Kraken. Data stale atau tidak tersedia menonaktifkan pengiriman order.
+- Server menghitung margin dari harga live; saldo tersedia minimum 5 USDT; request memakai Idempotency-Key.
+- Metadata hands, multiplier, sumber harga, dan waktu harga disimpan pada posisi. Posisi terbuka memperoleh mark price live bila feed tersedia.
+- Validasi tambahan menolak quantity yang berada di bawah presisi aset.
+
+### Validasi dan deployment
+
+- Commit implementasi trading: `c049635738045c7d08b4df8b1756c96ced466a2c`.
+- Commit sinkronisasi UI dan validasi input: `44b4cd23ecd9378128e446d55c08b43573bc6743`.
+- Commit koreksi presisi quantity: `71393842e7339df385ae22136980ef445e9df35d`.
+- GitHub Actions run: `43893869594`, status **success**.
+- Tes: **45 PASS, 0 FAIL**.
+- Migrasi remote `0008_trade_contract.sql` berhasil diterapkan pada D1 `nexustrade-db`.
+- Pemeriksaan `PRAGMA table_info(positions)` mengonfirmasi kolom `hands_units`, `multiplier_x`, `market_source`, dan `market_updated_at`.
+- Worker `nexus`: versi **68**, version ID `dfab9e1e-da9c-4533-891d-1a81fa94b60e`, deployment ID `29e3d1a2-c2df-4b5a-9107-478665fed755`, traffic 100%.
+
+### Evaluasi
+
+**Sudah terverifikasi:** CI, source restore dari paket kompresi, migrasi D1, deployment Worker, dan struktur metadata trading.
+
+**Belum terverifikasi:** pengujian interaksi browser Android dengan akun User berisi saldo minimal 5 USDT; order live end-to-end belum dijalankan. Tidak ada posisi terbuka pada D1 saat pemeriksaan.
+
+**Batas sistem:** terminal tetap SANDBOX. Eksekusi broker nyata, deposit/payout otomatis, dan custody tetap belum dikonfigurasi.
