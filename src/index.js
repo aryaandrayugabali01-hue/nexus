@@ -250,11 +250,9 @@ async function ensureControlUser(env, role, username) {
     account = await env.DB.prepare('SELECT id,email,display_name,role,status FROM users WHERE email=? LIMIT 1').bind(email).first();
   }
   if (!account) throw new Error('Control account could not be created.');
-  if (account.role !== role || account.status !== 'ACTIVE' || account.display_name !== username) {
-    await env.DB.prepare("UPDATE users SET role=?,status='ACTIVE',display_name=?,updated_at=? WHERE id=?")
-      .bind(role, username, new Date().toISOString(), account.id).run();
-    account = { ...account, role: role, status: 'ACTIVE', display_name: username };
-  }
+  if(account.role!==role)throw Object.assign(new Error('Role akun kontrol tidak sesuai konfigurasi.'),{status:403,code:'CONTROL_ROLE_MISMATCH'});
+  if(account.status!=='ACTIVE')throw Object.assign(new Error('Akun kontrol dinonaktifkan oleh Owner.'),{status:403,code:'CONTROL_ACCOUNT_DISABLED'});
+  if(account.display_name!==username){await env.DB.prepare('UPDATE users SET display_name=?,updated_at=? WHERE id=?').bind(username,new Date().toISOString(),account.id).run();account={...account,display_name:username};}
   return account;
 }
 async function controlLogin(request, env, role) {
@@ -375,7 +373,9 @@ async function routeApi(request, env, ctx) {
 
   if (path === '/api/auth/logout' && method === 'POST') {
     const token = parseCookie(request, 'nexus_session');
+    const actor = token ? await currentUser(request,env,'nexus_session') : null;
     if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await digest(token)).run();
+    if(actor)await audit(env,actor,'USER_LOGOUT','USER',actor.id,{},request);
     return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0) });
   }
   if (path === '/api/auth/me' && method === 'GET') {
@@ -389,7 +389,9 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/admin/login' && method === 'POST') return await controlLogin(request, env, 'admin');
   if (path === '/api/admin/logout' && method === 'POST') {
     const token = parseCookie(request, 'nexus_admin_session');
+    const actor = token ? await currentUser(request,env,'nexus_admin_session') : null;
     if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await digest(token)).run();
+    if(actor)await audit(env,actor,'ADMIN_LOGOUT','CONTROL_ACCOUNT',actor.id,{},request);
     return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0, 'nexus_admin_session', 'Lax') });
   }
   if (path === '/api/owner/login' && method === 'GET') {
@@ -399,7 +401,9 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/owner/login' && method === 'POST') return await controlLogin(request, env, 'owner');
   if (path === '/api/owner/logout' && method === 'POST') {
     const token = parseCookie(request, 'nexus_owner_session');
+    const actor = token ? await currentUser(request,env,'nexus_owner_session') : null;
     if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await digest(token)).run();
+    if(actor)await audit(env,actor,'OWNER_LOGOUT','CONTROL_ACCOUNT',actor.id,{},request);
     return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0, 'nexus_owner_session', 'Strict') });
   }
 
@@ -733,6 +737,7 @@ async function routeApi(request, env, ctx) {
     if (depositProofMatch && method === 'GET') {
       const proof = await env.DB.prepare('SELECT proof_data_url FROM deposit_requests WHERE id=? LIMIT 1').bind(depositProofMatch[1]).first();
       if (!proof?.proof_data_url) return fail('Bukti transfer tidak ditemukan.', 404, 'PROOF_NOT_FOUND');
+      await audit(env,user,'DEPOSIT_PROOF_VIEWED','DEPOSIT',depositProofMatch[1],{scope:'admin',status:'stored'},request);
       return json({ ok: true, proofDataUrl: proof.proof_data_url });
     }
     if (path === '/api/admin/withdrawals' && method === 'GET') {
@@ -832,7 +837,7 @@ async function routeApi(request, env, ctx) {
       await audit(env, user, 'WALLET_ADJUSTED', 'USER', targetId, { asset, delta: formatAssetUnits(asset, delta), note }, request);
       return json(result);
     }
-    if(path.startsWith('/api/owner/deposits/')&&path.endsWith('/proof')&&method==='GET'){requireRole(user,['owner']);const id=path.split('/')[4];if(!/^[0-9a-f-]{36}$/i.test(id))return fail('ID deposit tidak valid.',400);const p=await env.DB.prepare('SELECT proof_data_url,status FROM deposit_requests WHERE id=? LIMIT 1').bind(id).first();if(!p?.proof_data_url)return fail('Bukti transfer tidak ditemukan.',404,'PROOF_NOT_FOUND');return json({ok:true,status:p.status,proofDataUrl:p.proof_data_url});}
+    if(path.startsWith('/api/owner/deposits/')&&path.endsWith('/proof')&&method==='GET'){requireRole(user,['owner']);const id=path.split('/')[4];if(!/^[0-9a-f-]{36}$/i.test(id))return fail('ID deposit tidak valid.',400);const p=await env.DB.prepare('SELECT proof_data_url,status FROM deposit_requests WHERE id=? LIMIT 1').bind(id).first();if(!p?.proof_data_url)return fail('Bukti transfer tidak ditemukan.',404,'PROOF_NOT_FOUND');await audit(env,user,'DEPOSIT_PROOF_VIEWED','DEPOSIT',id,{scope:'owner',status:p.status},request);return json({ok:true,status:p.status,proofDataUrl:p.proof_data_url});}
     if(path.startsWith('/api/admin/users/')&&path.endsWith('/status')&&method==='POST'){requireRole(user,['admin']);const id=path.split('/')[4];const body=await readJson(request);const status=String(body.status||'').toUpperCase();if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');const target=await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(id).first();if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');if(target.id===user.id||target.role!=='user')return fail('Admin hanya dapat mengubah status akun User.',403,'ROLE_CHANGE_FORBIDDEN');if(target.status!==status){await env.DB.prepare("UPDATE users SET status=?,updated_at=? WHERE id=? AND role='user'").bind(status,new Date().toISOString(),id).run();await audit(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request);}return json({ok:true,status,changed:target.status!==status});}
     if(path.startsWith('/api/owner/users/')&&path.endsWith('/status')&&method==='POST'){requireRole(user,['owner']);const id=path.split('/')[4];const body=await readJson(request);const status=String(body.status||'').toUpperCase();if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');const target=await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(id).first();if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');if(target.id===user.id||target.role==='owner')return fail('Akun Owner tidak dapat dibekukan.',403,'ROLE_CHANGE_FORBIDDEN');if(target.status!==status){await env.DB.prepare('UPDATE users SET status=?,updated_at=? WHERE id=?').bind(status,new Date().toISOString(),id).run();await audit(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request);}return json({ok:true,status,changed:target.status!==status});}
     if(path==='/api/owner/system'&&method==='GET'){requireRole(user,['owner']);const x=await env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM system_control WHERE singleton_id=1').first();return json({ok:true,system:{paused:Number(x?.is_paused||0)===1,reason:x?.reason||'',updatedBy:x?.updated_by||null,updatedAt:x?.updated_at||null}});}
