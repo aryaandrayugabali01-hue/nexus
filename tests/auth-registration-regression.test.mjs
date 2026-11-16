@@ -43,3 +43,9 @@ test('User login and registration render the authenticated home before market re
   assert.ok(ui.includes("state.user=res.user;state.page='home';render();toast('Selamat datang kembali.'"));
   assert.ok(ui.includes("state.registerStep='phone';state.registerPhone='';state.page='home';render();toast('Pendaftaran berhasil. Akun dan sesi berhasil dibuat.'"));
 });
+
+test('User registration creates only a zero-balance ShariaEarn wallet asset set', () => {
+  assert.ok(worker.includes("const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST']"));
+  assert.doesNotMatch(worker, /const demoSeed = 10000 \* UNIT/);
+  assert.doesNotMatch(worker, /sandboxCredit:\s*10000/);
+});
