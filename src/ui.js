@@ -64,7 +64,7 @@ function tradeView(){
  '<div class="row between" style="margin-top:14px"><b>Jumlah Tangan</b><span class="tiny">1 tangan = '+String(size).replace('.',',')+' '+esc(state.symbol)+'</span></div><div class="amountbox"><button type="button" class="secondary" data-trade-qty-step="-">−</button><input id="trade-quantity" inputmode="decimal" value="'+esc(state.tradeQuantity)+'" placeholder="0,5"><button type="button" class="secondary" data-trade-qty-step="+">＋</button></div>'+
  '<div class="listrow"><div class="row between"><span class="muted">Estimasi margin</span><b>'+money(required,4)+' USDT</b></div><div class="row between"><span class="muted">Harga masuk live</span><b>'+money(price,4)+'</b></div><div class="row between"><span class="muted">Estimasi quantity</span><b>'+money(quantity*size,8)+' '+esc(state.symbol)+'</b></div><div class="row between"><span class="muted">Saldo minimum</span><b>5 USDT</b></div></div>'+
  '<button id="open-trade" style="width:100%;margin-top:12px" '+(sufficient?'':'disabled')+'>'+(state.side==='LONG'?'Buka Posisi Panjang (Long)':'Buka Posisi Pendek (Short)')+'</button><div class="tiny" style="margin-top:8px">Margin dihitung ulang oleh server berdasarkan harga pasar live. Order berhenti saat sumber harga tidak tersedia.</div></section>'+
- '<section class="card span12"><div class="row between"><b>Posisi Saya</b><button class="ghost" data-refresh>Refresh</button></div>'+(positionRows||'<div class="empty">Belum ada posisi trading.</div>')+'</section></div>';
+ '<section class="card span12"><div class="row between"><b>Posisi Saya</b><button class="ghost" data-refresh>Refresh</button></div>'+(state.positionsError?'<div class="notice">Posisi gagal dimuat: '+esc(state.positionsError)+'</div>':'')+(positionRows||'<div class="empty">Belum ada posisi trading.</div>')+'</section></div>';
 }
 function assetPrice(base){const row=state.market.find(x=>x.base===base);const price=Number(row&&row.price);return Number.isFinite(price)&&price>0?price:0}
 function applyWalletMarketPrices(){
@@ -76,6 +76,7 @@ function applyWalletMarketPrices(){
   });
 }
 async function refresh(){
+  state.market=[];state.marketLive=false;
   const marketTask=api('/api/market').then(function(data){state.market=Array.isArray(data.markets)?data.markets:[];state.marketLive=data.isLive===true;}).catch(function(){state.market=[];state.marketLive=false;});
   if(state.user&&state.portal==='user'){
     const results=await Promise.allSettled([api('/api/wallet'),api('/api/transactions'),api('/api/trading/positions')]);
@@ -130,7 +131,7 @@ function homeView(){
     return '<div class="market"><div><b>'+esc(w.asset)+'</b><div class="tiny">Tersedia '+money(w.available,digits)+' · Terkunci '+money(w.locked,digits)+'</div></div><div style="text-align:right"><b>'+money(total,digits)+'</b><div class="tiny">'+detail+'</div></div></div>';
   }).join('');
   const marketStatus=state.marketLive?'LIVE TICKER':'MARKET DATA TIDAK LIVE';
-  return nav()+'<div class="grid">'+
+  return nav()+'<div class="grid">'+(state.walletError?'<section class="card span12 notice">Saldo wallet gagal dimuat: '+esc(state.walletError)+'</section>':'')+
     '<section class="card span12"><div class="row between"><div><div class="kicker">PORTOFOLIO USER</div><h2 style="margin:5px 0">Total Saldo Akun</h2></div><span class="pill">DATA DARI WALLET</span></div><div class="grid"><div class="span6"><div class="tiny">Saldo IDR</div><div class="balance">Rp '+money(Number(idr.available||0)+Number(idr.locked||0),0)+'</div><div class="tiny">Tersedia '+money(idr.available,0)+' · Terkunci '+money(idr.locked,0)+'</div></div><div class="span6"><div class="tiny">Saldo USDT</div><div class="balance">'+money(Number(usdt.available||0)+Number(usdt.locked||0),4)+' USDT</div><div class="tiny">Tersedia '+money(usdt.available,4)+' · Terkunci '+money(usdt.locked,4)+'</div></div></div><div class="tiny">'+(state.marketLive?'Estimasi aset digital: '+money(digitalTotal,2)+' USDT berdasarkan ticker live.':'Estimasi harga aset digital belum tersedia; saldo wallet tetap ditampilkan.')+'</div></section>'+
     '<section class="card span12"><div class="row between"><b>Akses Cepat</b><span class="pill">Layanan Akun</span></div><div class="grid"><div class="span6"><button class="secondary" style="width:100%" data-page="transactions" data-tx-tab="deposit">＋ Deposit IDR</button></div><div class="span6"><button class="secondary" style="width:100%" data-page="transactions" data-tx-tab="exchange">⇄ Exchange / Transfer</button></div><div class="span6"><button class="secondary" style="width:100%" data-page="transactions" data-tx-tab="withdraw">↑ Withdrawal</button></div><div class="span6"><button class="secondary" style="width:100%" data-page="transactions" data-tx-tab="history">▤ Riwayat</button></div></div></section>'+
     '<section class="card span7"><div class="row between"><b>Market Overview</b><span class="pill">'+marketStatus+'</span></div>'+state.market.map(marketCard).join('')+(state.market.length?'':'<div class="empty">Data market belum tersedia. Informasi saldo wallet tetap dapat digunakan.</div>')+'</section>'+
@@ -141,7 +142,7 @@ function homeView(){
 function transactionsView(){
   const active=state.txTab||'deposit';
   const tabs=[['deposit','Deposit'],['withdraw','Withdrawal'],['exchange','Exchange / Transfer'],['history','Riwayat']];
-  return '<div class="row between"><div><div class="kicker">WALLET CENTER</div><h1 class="title">Transaksi</h1></div><span class="pill">Aktivitas Akun</span></div><div class="tabs">'+tabs.map(function(x){return '<button type="button" data-tx="'+x[0]+'" class="'+(active===x[0]?'active':'secondary')+'">'+x[1]+'</button>';}).join('')+'</div><div id="txpanel" class="card">'+txPanel()+'</div>';
+  return '<div class="row between"><div><div class="kicker">WALLET CENTER</div><h1 class="title">Transaksi</h1></div><span class="pill">Aktivitas Akun</span></div>'+(state.transactionsError?'<div class="notice">Riwayat gagal dimuat: '+esc(state.transactionsError)+'</div>':'')+'<div class="tabs">'+tabs.map(function(x){return '<button type="button" data-tx="'+x[0]+'" class="'+(active===x[0]?'active':'secondary')+'">'+x[1]+'</button>';}).join('')+'</div><div id="txpanel" class="card">'+txPanel()+'</div>';
 }
 function readProofDataUrl(blob){
   return new Promise((resolve,reject)=>{
