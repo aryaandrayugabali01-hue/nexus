@@ -43,10 +43,11 @@ test('wallet schema uses fixed-point integer units and immutable ledger', () => 
   assert.match(schema, /CREATE TABLE IF NOT EXISTS ledger/);
 });
 
-test('decimal parsing, 0.01 minimum margin and leverage cap', () => {
+test('decimal parsing, hands quantity and multiplier validation', () => {
   assert.ok(worker.includes("replace(',', '.')"));
-  assert.match(worker, /marginUnits < 1000000/);
-  assert.match(worker, /leverage < 1 \|\| leverage > 10/);
+  assert.match(worker, /handsUnits <= 0/);
+  assert.match(worker, /multiplier > 1000000/);
+  assert.match(worker, /getLiveTradeMarketData\(symbol, '1m'\)/);
 });
 
 test('mobile layout includes integrated trade and amount controls', () => {
