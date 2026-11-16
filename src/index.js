@@ -625,16 +625,25 @@ async function routeApi(request, env, ctx) {
     const fromAsset = String(body.fromAsset || '').toUpperCase();
     const toAsset = String(body.toAsset || '').toUpperCase();
     if (!ASSETS.includes(fromAsset) || !ASSETS.includes(toAsset) || fromAsset === toAsset) return fail('Pasangan aset tidak valid.');
-    const fromUnits = parseUnits(body.amount);
-    const market = await marketData();
-    const fromPrice = marketPrice(market, fromAsset);
-    const toPrice = marketPrice(market, toAsset);
-    if (fromPrice <= 0 || toPrice <= 0) return fail('Kurs aset belum tersedia untuk konversi.');
-    const feeUnits = Math.max(1, Math.round(fromUnits * 0.001));
-    const netFromUnits = fromUnits - feeUnits;
-    if (netFromUnits <= 0) return fail('Nominal terlalu kecil untuk biaya exchange.');
-    const toUnits = Math.round((formatUnits(netFromUnits) * fromPrice / toPrice) * UNIT);
-    if (!Number.isSafeInteger(toUnits) || toUnits <= 0) return fail('Hasil konversi tidak valid.');
+    const fromUnits = parseAssetUnits(body.amount, fromAsset);
+    const usesCryptoQuote = !['IDR','USDT'].includes(fromAsset) || !['IDR','USDT'].includes(toAsset);
+    const market = usesCryptoQuote ? await marketData() : { source: 'USDT_IDR_LIVE', isLive: true, markets: [] };
+    if (usesCryptoQuote && market.isLive !== true) return fail('Kurs aset live tidak tersedia. Exchange ditahan sampai harga publik aktual tersedia.', 503, 'MARKET_DATA_UNAVAILABLE');
+    const rate = fromAsset === 'IDR' || toAsset === 'IDR' ? await getLiveUsdtIdrRate() : null;
+    const priceUsdt = asset => {
+      if (asset === 'USDT') return 1;
+      if (asset === 'IDR') return rate ? 1 / rate.rate : 0;
+      return marketPrice(market, asset);
+    };
+    const fromPrice = priceUsdt(fromAsset);
+    const toPrice = priceUsdt(toAsset);
+    if (!(fromPrice > 0) || !(toPrice > 0)) return fail('Kurs aset live belum tersedia untuk pasangan ini.', 503, 'MARKET_DATA_UNAVAILABLE');
+    const sourceAmount = formatAssetUnits(fromAsset, fromUnits);
+    const receivedAmount = sourceAmount * fromPrice / toPrice;
+    const targetScale = toAsset === 'IDR' ? 1 : UNIT;
+    const toUnits = Math.round(receivedAmount * targetScale);
+    const feeUnits = 0;
+    if (!Number.isSafeInteger(toUnits) || toUnits <= 0) return fail('Hasil konversi tidak valid.', 400, 'INVALID_EXCHANGE_RESULT');
     const ticket = await beginIdempotency(env, user.id, 'exchange', request, { fromAsset, toAsset, fromUnits });
     if (ticket.response) return ticket.response;
     const id = uuid();
@@ -642,22 +651,26 @@ async function routeApi(request, env, ctx) {
     const batch = await env.DB.batch([
       env.DB.prepare(`UPDATE wallets SET available_units=available_units-?,updated_at=? WHERE user_id=? AND asset=? AND available_units>=?`).bind(fromUnits, now, user.id, fromAsset, fromUnits),
       env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND changes()=1`).bind(toUnits, now, user.id, toAsset),
-      env.DB.prepare(`INSERT INTO exchange_trades(id,user_id,from_asset,to_asset,from_units,to_units,from_price_usdt,to_price_usdt,fee_units)
-        SELECT ?,?,?,?,?,?,?,?,? WHERE changes()=1`).bind(id, user.id, fromAsset, toAsset, fromUnits, toUnits, fromPrice, toPrice, feeUnits),
-      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
-        SELECT ?,?,?,'EXCHANGE_OUT',?,?,?,?,'Exchange debit dan fee termasuk pada nominal sumber'
-        WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, fromAsset, -fromUnits, 'EXCHANGE', id, `exchange-out-${id}`, id),
-      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
-        SELECT ?,?,?,'EXCHANGE_IN',?,?,?,?,'Hasil konversi berdasarkan harga pasar saat permintaan'
-        WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, toAsset, toUnits, 'EXCHANGE', id, `exchange-in-${id}`, id)
+      env.DB.prepare(`INSERT INTO exchange_trades(id,user_id,from_asset,to_asset,from_units,to_units,from_price_usdt,to_price_usdt,fee_units) SELECT ?,?,?,?,?,?,?,?,? WHERE changes()=1`).bind(id, user.id, fromAsset, toAsset, fromUnits, toUnits, fromPrice, toPrice, feeUnits),
+      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,?,'EXCHANGE_OUT',?,?,?,?,'Exchange debit tanpa biaya tersembunyi' WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, fromAsset, -fromUnits, 'EXCHANGE', id, `exchange-out-${id}`, id),
+      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,?,'EXCHANGE_IN',?,?,?,?,'Hasil konversi berdasarkan harga live saat permintaan' WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, toAsset, toUnits, 'EXCHANGE', id, `exchange-in-${id}`, id)
     ]);
     if (!(batch[2]?.meta?.changes > 0)) {
       await releaseIdempotency(env, user.id, ticket);
       return fail('Saldo sumber tidak mencukupi atau transaksi gagal.', 409, 'INSUFFICIENT_FUNDS');
     }
-    const result = { ok: true, id, fromAsset, toAsset, from: formatUnits(fromUnits), to: formatUnits(toUnits), fee: formatUnits(feeUnits), fromPrice, toPrice, marketSource: market.source };
+    const result = {
+      ok: true, id, fromAsset, toAsset,
+      from: formatAssetUnits(fromAsset, fromUnits), to: formatAssetUnits(toAsset, toUnits),
+      fee: formatAssetUnits(fromAsset, feeUnits), fromPrice, toPrice,
+      exchangeRate: rate?.rate || null, exchangeRateSource: rate?.source || null,
+      marketSource: market.source, marketUpdatedAt: rate?.updatedAt || market.updatedAt || null
+    };
     await completeIdempotency(env, user.id, ticket, result);
-    await audit(env, user, 'EXCHANGE_EXECUTED', 'EXCHANGE', id, { fromAsset, toAsset, from: formatUnits(fromUnits), to: formatUnits(toUnits), fee: formatUnits(feeUnits), marketSource: market.source }, request);
+    await audit(env, user, 'EXCHANGE_EXECUTED', 'EXCHANGE', id, {
+      fromAsset, toAsset, from: result.from, to: result.to, fee: result.fee,
+      exchangeRate: rate?.rate || null, exchangeRateSource: rate?.source || null, marketSource: market.source
+    }, request);
     return json(result);
   }
   if (path === '/api/trading/positions' && method === 'GET') {
