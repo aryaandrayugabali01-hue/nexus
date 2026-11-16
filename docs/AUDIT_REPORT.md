@@ -218,9 +218,9 @@ The follow-up security hardening was merged to `main` in commit `3e87edead5c5cec
 
 ### Verification boundaries
 
-The Worker version created after PR #1 was confirmed at 100% traffic, and its source map matched the corresponding GitHub `main` source files byte-for-byte. PR #2 was merged after that deployment; its new Worker deployment is a separate release gate and must be confirmed by the deployment version and source comparison.
+The final Worker deployment after PR #2 is confirmed at 100% traffic: deployment `4b386730-a6a3-45e2-9a85-39db227d6406`, version `3adb764b-1c9e-43e8-97ea-4be73e5c8fd1`, created `2026-11-16T12:26:47.938834Z`. Its deployed source map matches GitHub `main` `src/index.js` and `src/ui.js` byte-for-byte, including the frozen-control-account login guard and proof/logout audit events.
 
-The GitHub connector did not expose a commit status/check entry for the merge commits. Therefore `npm run check` and `npm test` are not marked as independently verified in this report. Cloudflare runtime deployment validates Worker module loading, but it does not replace the Node test suite.
+The GitHub connector did not expose a commit status/check entry or workflow-run log for the final push. The repository workflow is configured to run `npm run check && npm test` before the deployment job, but the Node test results could not be independently retrieved in this audit. Cloudflare successfully loaded and deployed the Worker module; this does not replace a separately verified Node test report.
 
 Admin secret names and Owner secret names are configured on the Worker, but Cloudflare does not reveal their values. The Admin login path has one recorded successful `ADMIN_LOGIN` audit entry. A real Owner login has not been recorded or tested. No account credentials were created, reset or guessed during this audit.
 
@@ -230,6 +230,6 @@ A direct application HTTP health request from the connected inspection environme
 
 - Infrastructure, domain binding, Worker deployment from PR #1, D1 binding and migrations 0001-0005: **SESUAI**.
 - Source-level role separation, Admin/Owner endpoints, proof access, audit metadata, freeze controls and pause/resume: **SESUAI (SOURCE)**.
-- Security hardening from PR #2 on the deployed Worker: **PENDING DEPLOYMENT VERIFICATION** at the time of this report update.
+- Security hardening from PR #2 on the deployed Worker: **SESUAI (SOURCE MATCHED PRODUCTION)**.
 - Node test suite and Android acceptance: **BELUM DAPAT DIVERIFIKASI**.
 - Real payments, bank payouts and broker execution: **NOT ENABLED; SANDBOX ONLY**.
