@@ -354,7 +354,7 @@ async function routeApi(request, env, ctx) {
     if (password.length < 6 || password.length > 128) return fail('Password harus terdiri dari 6 sampai 128 karakter.');
     if (!inviteCode) return fail('Kode undangan wajib diisi.');
     const inviteHash = await digest(inviteCode);
-    const invitation = await env.DB.prepare('SELECT code_hash FROM invite_codes WHERE code_hash=? AND is_active=1 LIMIT 1').bind(inviteHash).first();
+    const invitation = await env.DB.prepare('SELECT code_hash FROM invite_codes WHERE code_hash=? AND is_active=1 AND use_count=0 LIMIT 1').bind(inviteHash).first();
     if (!invitation) return fail('Kode undangan tidak terdaftar atau sudah tidak aktif.', 403, 'INVALID_INVITE_CODE');
     const existing = await env.DB.prepare('SELECT id FROM users WHERE phone=? LIMIT 1').bind(phone).first();
     if (existing) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
@@ -365,7 +365,7 @@ async function routeApi(request, env, ctx) {
     try {
       const now = new Date().toISOString();
       const statements = [
-        env.DB.prepare("UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1").bind(now, inviteHash),
+        env.DB.prepare("UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1 AND use_count=0").bind(now, inviteHash),
         env.DB.prepare('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) SELECT ?,?,?,?,?,? WHERE changes()=1')
           .bind(userId, internalEmail, phone, inviteHash, displayName, passwordHash)
       ];
@@ -375,11 +375,12 @@ async function routeApi(request, env, ctx) {
       statements.push(env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','DEMO_CREDIT',?,0,'SYSTEM','SIGNUP',?,'Saldo simulasi awal, bukan dana nyata' WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, demoSeed, 'signup-demo-' + userId, userId));
       statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'USER_REGISTERED','USER',?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, userId, JSON.stringify({ phone, inviteCodeHash: inviteHash, request: auditRequestContext(request) }), userId));
       const registrationBatch = await env.DB.batch(statements);
-      if (!(registrationBatch[1]?.meta?.changes > 0)) return fail('Kode undangan tidak lagi aktif. Silakan periksa kembali.', 403, 'INVALID_INVITE_CODE');
+      if (!(registrationBatch[1]?.meta?.changes > 0)) return fail('Kode undangan sudah digunakan atau tidak lagi aktif.', 403, 'INVALID_INVITE_CODE');
     } catch (error) {
       if (String(error).toLowerCase().includes('unique')) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
       throw error;
     }
+    await rateLimitAuth(env, registrationKey, true);
     const token = await sessionForUser(env, userId);
     return json({ ok: true, user: { id: userId, phone, email: phone, display_name: displayName, role: 'user', status: 'ACTIVE' }, sandboxCredit: 10000 }, 201, { 'Set-Cookie': sessionCookie(token) });
   }
@@ -718,7 +719,7 @@ async function routeApi(request, env, ctx) {
         AND (?='' OR substr(COALESCE(reviewed_at,created_at),1,10)>=?)
         AND (?='' OR substr(COALESCE(reviewed_at,created_at),1,10)<=?)
         AND (?='' OR instr(lower(id),lower(?))>0 OR instr(lower(COALESCE(user_phone,'')),lower(?))>0 OR instr(lower(COALESCE(bank,'')),lower(?))>0 OR instr(lower(COALESCE(account_number,'')),lower(?))>0)`;
-      const binds = [type,type,dateFrom,dateFrom,dateTo,dateTo,search,search,search,search];
+      const binds = [type,type,dateFrom,dateFrom,dateTo,dateTo,search,search,search,search,search];
       const [countRow,pageRows,depositSummary,withdrawSummary] = await Promise.all([
         env.DB.prepare(cte + ' SELECT COUNT(*) AS total FROM completed' + where).bind(...binds).first(),
         env.DB.prepare(cte + ` SELECT completed.*,COALESCE(reviewer.display_name,completed.reviewed_by,'Admin') AS reviewer_name
