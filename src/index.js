@@ -1,1 +1,897 @@
-export default { async fetch(request, env) { const path = new URL(request.url).pathname; if (path === '/api/health') return new Response(JSON.stringify({ok:true,service:'NexusTrade',database:!!env.DB,mode:'sandbox'}), {headers:{'content-type':'application/json'}}); return new Response('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEXUS NexusTrade</title></head><body style="background:#08131f;color:#eef;font:18px system-ui;padding:30px"><h2>NEXUS</h2><h1>Trade with clarity.</h1><p>NexusTrade sandbox is online.</p><a href="/api/health" style="color:#27d6a0">Health API</a></body></html>', {headers:{'content-type':'text/html;charset=utf-8'}}); } };
+import { APP_HTML } from './ui.js';
+
+const ASSETS = ['USDT', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'DOGE', 'IDR'];
+const SYMBOLS = ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT', 'DOGEUSDT'];
+const UNIT = 100000000;
+const MAX_UNITS = 1000000000000000;
+const SESSION_SECONDS = 60 * 60 * 24 * 7;
+const DEMO_PRICES = {
+  BTCUSDT: { price: 92000, change24h: 1.35, name: 'Bitcoin' },
+  ETHUSDT: { price: 3150, change24h: 0.82, name: 'Ethereum' },
+  BNBUSDT: { price: 910, change24h: -0.44, name: 'BNB' },
+  SOLUSDT: { price: 142, change24h: 2.18, name: 'Solana' },
+  XRPUSDT: { price: 2.15, change24h: -1.12, name: 'XRP' },
+  DOGEUSDT: { price: 0.16, change24h: 3.05, name: 'Dogecoin' }
+};
+
+const INTEGRATION_STATUS = Object.freeze({
+  marketData: 'PUBLIC_TICKER_WITH_SAMPLE_FALLBACK',
+  brokerExecution: 'NOT_CONFIGURED',
+  depositProvider: 'NOT_CONFIGURED',
+  payoutProvider: 'NOT_CONFIGURED',
+  custody: 'NOT_CONFIGURED'
+});
+
+const CORS_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-Frame-Options': 'DENY',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+};
+
+function response(body, status = 200, headers = {}) {
+  return new Response(body, { status, headers: { ...CORS_HEADERS, ...headers } });
+}
+function json(data, status = 200, headers = {}) {
+  return response(JSON.stringify(data), status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
+}
+function fail(message, status = 400, code = 'BAD_REQUEST') {
+  return json({ ok: false, error: { code, message } }, status);
+}
+async function readJson(request) {
+  try { return await request.json(); }
+  catch { throw Object.assign(new Error('Format data tidak valid.'), { status: 400 }); }
+}
+function uuid() { return crypto.randomUUID(); }
+function base64(bytes) {
+  let binary = '';
+  for (const byte of new Uint8Array(bytes)) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+function fromBase64(value) {
+  return Uint8Array.from(atob(value), c => c.charCodeAt(0));
+}
+async function digest(value) {
+  return base64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)));
+}
+async function hashPassword(password) {
+  const iterations = 210000;
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, key, 256);
+  return `pbkdf2$${iterations}$${base64(salt)}$${base64(bits)}`;
+}
+async function verifyPassword(password, stored) {
+  const [kind, count, saltText, expectedText] = String(stored || '').split('$');
+  if (kind !== 'pbkdf2' || !count || !saltText || !expectedText) return false;
+  const iterations = Number(count);
+  if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 500000) return false;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: fromBase64(saltText), iterations, hash: 'SHA-256' }, key, 256);
+  const actual = new Uint8Array(bits);
+  const expected = fromBase64(expectedText);
+  if (actual.length !== expected.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < actual.length; i++) mismatch |= actual[i] ^ expected[i];
+  return mismatch === 0;
+}
+function normalizePhone(value) {
+  const raw = String(value || '').trim();
+  const digits = raw.replace(/[^0-9]/g, '');
+  if (raw.startsWith('+62') || digits.startsWith('62')) return '0' + digits.slice(2);
+  return digits;
+}
+function parseUnits(value) {
+  const text = String(value ?? '').trim().replace(',', '.');
+  if (!/^(?:0|[1-9]\d{0,11})(?:\.\d{1,8})?$/.test(text)) throw Object.assign(new Error('Nominal tidak valid. Maksimal 8 angka desimal.'), { status: 400 });
+  const [whole, fraction = ''] = text.split('.');
+  const units = Number(whole) * UNIT + Number((fraction + '00000000').slice(0, 8));
+  if (!Number.isSafeInteger(units) || units <= 0 || units > MAX_UNITS) throw Object.assign(new Error('Nominal berada di luar batas yang diizinkan.'), { status: 400 });
+  return units;
+}
+function formatUnits(units) {
+  const value = Number(units || 0) / UNIT;
+  return Number.isFinite(value) ? value : 0;
+}
+function parseAssetUnits(value, asset) {
+  if (asset === 'IDR') {
+    const text = String(value ?? '').trim();
+    if (!/^[1-9]\d{0,11}$/.test(text)) throw Object.assign(new Error('Nominal IDR harus rupiah bulat tanpa desimal.'), { status: 400 });
+    const units = Number(text);
+    if (!Number.isSafeInteger(units) || units > 999999999999) throw Object.assign(new Error('Nominal IDR berada di luar batas.'), { status: 400 });
+    return units;
+  }
+  return parseUnits(value);
+}
+function formatAssetUnits(asset, units) {
+  return asset === 'IDR' ? Number(units || 0) : formatUnits(units);
+}
+function parseCookie(request, name) {
+  const header = request.headers.get('Cookie') || '';
+  const part = header.split(';').map(s => s.trim()).find(s => s.startsWith(`${name}=`));
+  return part ? decodeURIComponent(part.slice(name.length + 1)) : '';
+}
+function sessionCookie(token, maxAge = SESSION_SECONDS, name = 'nexus_session', sameSite = 'Lax') {
+  return `${name}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=${sameSite}; Max-Age=${maxAge}`;
+}
+async function currentUser(request, env, cookieName = 'nexus_session') {
+  const token = parseCookie(request, cookieName);
+  if (!token) return null;
+  const tokenHash = await digest(token);
+  return await env.DB.prepare(`SELECT u.id, COALESCE(u.phone,u.display_name) AS email, u.phone, u.display_name, u.role, u.status, u.created_at, u.bank, u.account_number, u.account_name, u.is_verified
+    FROM sessions s JOIN users u ON u.id=s.user_id
+    WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE' LIMIT 1`)
+    .bind(tokenHash, new Date().toISOString()).first();
+}
+async function requireUser(request, env, cookieName = 'nexus_session') {
+  const user = await currentUser(request, env, cookieName);
+  if (!user) throw Object.assign(new Error('Sesi berakhir. Silakan login kembali.'), { status: 401, code: 'UNAUTHENTICATED' });
+  return user;
+}
+function requireRole(user, roles = ['admin', 'owner']) {
+  if (!roles.includes(user.role)) throw Object.assign(new Error('Akses tidak diizinkan.'), { status: 403, code: 'FORBIDDEN' });
+}
+function auditRequestContext(request) {
+  if (!request) return {};
+  const cf = request.cf || {};
+  return { ip: request.headers.get('CF-Connecting-IP') || null, city: cf.city || null, region: cf.region || null, country: cf.country || null, timezone: cf.timezone || null, userAgent: String(request.headers.get('User-Agent') || '').slice(0,240) };
+}
+async function audit(env, actor, action, entityType, entityId, metadata = {}, request = null) {
+  const details = { ...metadata, request: auditRequestContext(request) };
+  await env.DB.prepare('INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)')
+    .bind(uuid(), actor?.id || null, action, entityType, entityId || null, JSON.stringify(details)).run();
+}
+async function marketData() {
+  const symbolsParam = encodeURIComponent(JSON.stringify(SYMBOLS));
+  try {
+    const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=${symbolsParam}`, {
+      headers: { 'Accept': 'application/json' },
+      cf: { cacheTtl: 8, cacheEverything: true }
+    });
+    if (!res.ok) throw new Error(`market source ${res.status}`);
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length < 4) throw new Error('market payload incomplete');
+    const map = {};
+    for (const row of rows) {
+      const fallback = DEMO_PRICES[row.symbol];
+      if (!fallback) continue;
+      const price = Number(row.lastPrice);
+      if (!Number.isFinite(price) || price <= 0) continue;
+      map[row.symbol] = {
+        symbol: row.symbol,
+        base: row.symbol.replace('USDT', ''),
+        quote: 'USDT',
+        name: fallback.name,
+        price,
+        change24h: Number(row.priceChangePercent) || 0,
+        high24h: Number(row.highPrice) || price,
+        low24h: Number(row.lowPrice) || price,
+        volume24h: Number(row.quoteVolume) || 0
+      };
+    }
+    if (Object.keys(map).length >= 4) return { source: 'BINANCE_PUBLIC_MARKET_DATA', isLive: true, updatedAt: new Date().toISOString(), markets: Object.values(map) };
+  } catch { /* fall through to visibly labelled sample feed */ }
+  return {
+    source: 'DEMO_FALLBACK', isLive: false, updatedAt: new Date().toISOString(),
+    markets: Object.entries(DEMO_PRICES).map(([symbol, row]) => ({
+      symbol, base: symbol.replace('USDT', ''), quote: 'USDT', name: row.name,
+      price: row.price, change24h: row.change24h, high24h: row.price * 1.018,
+      low24h: row.price * 0.982, volume24h: 0
+    }))
+  };
+}
+function marketPrice(market, asset) {
+  if (asset === 'USDT') return 1;
+  if (asset === 'IDR') return 0;
+  const row = market.markets.find(item => item.base === asset);
+  if (!row) throw Object.assign(new Error(`Harga ${asset} belum tersedia.`), { status: 400 });
+  return row.price;
+}
+async function beginIdempotency(env, userId, operation, request, payload) {
+  const key = String(request.headers.get('Idempotency-Key') || '').trim();
+  if (!key) {
+    throw Object.assign(new Error('Idempotency-Key wajib disertakan untuk transaksi yang mengubah saldo.'), { status: 400, code: 'MISSING_IDEMPOTENCY_KEY' });
+  }
+  if (!/^[A-Za-z0-9._:-]{16,128}$/.test(key)) {
+    throw Object.assign(new Error('Idempotency-Key harus 16 sampai 128 karakter yang valid.'), { status: 400, code: 'INVALID_IDEMPOTENCY_KEY' });
+  }
+  const requestHash = await digest(JSON.stringify(payload));
+  try {
+    await env.DB.prepare(`INSERT INTO idempotency_requests(user_id,operation,idempotency_key,request_hash,status)
+      VALUES(?,?,?,?,'PROCESSING')`).bind(userId, operation, key, requestHash).run();
+  } catch (error) {
+    const existing = await env.DB.prepare(`SELECT request_hash,status,response_json FROM idempotency_requests
+      WHERE user_id=? AND operation=? AND idempotency_key=? LIMIT 1`).bind(userId, operation, key).first();
+    if (!existing) throw error;
+    if (existing.request_hash !== requestHash) {
+      throw Object.assign(new Error('Idempotency-Key sudah digunakan untuk data transaksi yang berbeda.'), { status: 409, code: 'IDEMPOTENCY_KEY_REUSED' });
+    }
+    if (existing.status === 'COMPLETED' && existing.response_json) {
+      return { response: json({ ...JSON.parse(existing.response_json), replayed: true }) };
+    }
+    throw Object.assign(new Error('Permintaan dengan kunci yang sama sedang diproses atau perlu pemeriksaan.'), { status: 409, code: 'IDEMPOTENCY_IN_PROGRESS' });
+  }
+  return { key, operation };
+}
+async function completeIdempotency(env, userId, ticket, payload) {
+  if (!ticket?.key) return;
+  await env.DB.prepare(`UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=?
+    WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING'`)
+    .bind(JSON.stringify(payload), new Date().toISOString(), userId, ticket.operation, ticket.key).run();
+}
+async function releaseIdempotency(env, userId, ticket) {
+  if (!ticket?.key) return;
+  await env.DB.prepare(`DELETE FROM idempotency_requests WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING'`)
+    .bind(userId, ticket.operation, ticket.key).run();
+}
+
+async function walletRows(env, userId) {
+  return await env.DB.prepare(`SELECT asset, available_units, locked_units, updated_at
+    FROM wallets WHERE user_id=? ORDER BY CASE asset WHEN 'USDT' THEN 0 WHEN 'BTC' THEN 1 WHEN 'ETH' THEN 2 ELSE 3 END, asset`)
+    .bind(userId).all();
+}
+async function sessionForUser(env, userId, maxAgeSeconds = SESSION_SECONDS) {
+  const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
+  const token = Array.from(tokenBytes, b => b.toString(16).padStart(2, '0')).join('');
+  const tokenHash = await digest(token);
+  const expiresAt = new Date(Date.now() + maxAgeSeconds * 1000).toISOString();
+  await env.DB.prepare('INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,?)').bind(tokenHash, userId, expiresAt).run();
+  return token;
+}
+function constantTimeEqual(left, right) {
+  const a = new TextEncoder().encode(String(left ?? ''));
+  const b = new TextEncoder().encode(String(right ?? ''));
+  let mismatch = a.length ^ b.length;
+  const size = Math.max(a.length, b.length);
+  for (let i = 0; i < size; i++) mismatch |= (a[i] || 0) ^ (b[i] || 0);
+  return mismatch === 0;
+}
+async function ensureControlUser(env, role, username) {
+  const fingerprint = await digest(role + ':' + username.toLowerCase());
+  const suffix = fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24);
+  const email = role + '-' + suffix + '@internal.nexustrade.invalid';
+  let account = await env.DB.prepare('SELECT id,email,display_name,role,status FROM users WHERE email=? LIMIT 1').bind(email).first();
+  if (!account) {
+    const id = uuid();
+    await env.DB.prepare("INSERT OR IGNORE INTO users(id,email,display_name,password_hash,role,status) VALUES(?,?,?,'control-secret-only',?,'ACTIVE')")
+      .bind(id, email, username, role).run();
+    account = await env.DB.prepare('SELECT id,email,display_name,role,status FROM users WHERE email=? LIMIT 1').bind(email).first();
+  }
+  if (!account) throw new Error('Control account could not be created.');
+  if (account.role !== role || account.status !== 'ACTIVE' || account.display_name !== username) {
+    await env.DB.prepare("UPDATE users SET role=?,status='ACTIVE',display_name=?,updated_at=? WHERE id=?")
+      .bind(role, username, new Date().toISOString(), account.id).run();
+    account = { ...account, role: role, status: 'ACTIVE', display_name: username };
+  }
+  return account;
+}
+async function controlLogin(request, env, role) {
+  const configured = role === 'owner'
+    ? [{ username: env.OWNER_USERNAME, password: env.OWNER_PASSWORD }]
+    : [
+        { username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD },
+        { username: env.ADMIN_USERNAME2, password: env.ADMIN_PASSWORD2 }
+      ];
+  const credentials = configured.filter(item => item.username && item.password);
+  if (!credentials.length) return fail(role === 'owner' ? 'Akun Owner belum dikonfigurasi di Cloudflare Secrets.' : 'Akun Admin belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const limiterKey = ('control-login:' + role + ':' + ip).slice(0, 220);
+  if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+  const body = await readJson(request);
+  const username = String(body.username || '');
+  const password = String(body.password || '');
+  const matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
+  await rateLimitAuth(env, limiterKey, matched);
+  if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
+  const account = await ensureControlUser(env, role, username);
+  const maxAge = role === 'owner' ? 4 * 60 * 60 : 2 * 60 * 60;
+  const cookieName = role === 'owner' ? 'nexus_owner_session' : 'nexus_admin_session';
+  const token = await sessionForUser(env, account.id, maxAge);
+  await audit(env, account, role.toUpperCase() + '_LOGIN', 'CONTROL_ACCOUNT', account.id, { username: username }, request);
+  const user = {
+    id: account.id, phone: null, email: username, display_name: username,
+    role: role, status: 'ACTIVE'
+  };
+  return json({ ok: true, authenticated: true, user: user }, 200, { 'Set-Cookie': sessionCookie(token, maxAge, cookieName, role === 'owner' ? 'Strict' : 'Lax') });
+}
+
+async function rateLimitAuth(env, key, success) {
+  const now = Math.floor(Date.now() / 1000);
+  if (success) {
+    await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key).run();
+    return;
+  }
+  await env.DB.prepare(`INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until)
+    VALUES(?,1,?,0)
+    ON CONFLICT(key) DO UPDATE SET
+      attempts=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1 ELSE auth_attempts.attempts+1 END,
+      window_started_at=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN excluded.window_started_at ELSE auth_attempts.window_started_at END,
+      blocked_until=CASE WHEN (CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1 ELSE auth_attempts.attempts+1 END) >= 8 THEN excluded.window_started_at+900 ELSE auth_attempts.blocked_until END`)
+    .bind(key, now).run();
+}
+async function authBlocked(env, key) {
+  const row = await env.DB.prepare('SELECT blocked_until FROM auth_attempts WHERE key=?').bind(key).first();
+  return Number(row?.blocked_until || 0) > Math.floor(Date.now() / 1000);
+}
+async function routeApi(request, env, ctx) {
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const method = request.method.toUpperCase();
+
+  if (path === '/api/health' && method === 'GET') {
+    const row = await env.DB.prepare('SELECT 1 AS ok').first();
+    return json({ ok: true, service: 'NexusTrade', database: row?.ok === 1, mode: 'SANDBOX_TRADING', realExecution: false, integrations: INTEGRATION_STATUS });
+  }
+  if (path === '/api/config' && method === 'GET') {
+    return json({ ok: true, brand: 'NEXUS', app: 'NexusTrade', assets: ASSETS, maxLeverage: 10, sandbox: true, realExecution: false, integrations: INTEGRATION_STATUS });
+  }
+  if (path === '/api/market' && method === 'GET') return json({ ok: true, ...(await marketData()), tradingMode: 'SANDBOX' });
+
+  const systemControlState = await env.DB.prepare('SELECT is_paused,reason FROM system_control WHERE singleton_id=1').first();
+  const systemPaused = Number(systemControlState?.is_paused || 0) === 1;
+  const controlPath = path.startsWith('/api/admin/') || path.startsWith('/api/owner/');
+  const authPath = path === '/api/auth/login' || path === '/api/auth/logout';
+  if (systemPaused && method !== 'GET' && !controlPath && !authPath) return fail('Aktivitas transaksi pengguna sedang dijeda oleh Owner. Silakan coba kembali nanti.', 503, 'SYSTEM_PAUSED');
+
+  if (path === '/api/auth/register' && method === 'POST') {
+    const registrationIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const registrationKey = ('register:' + registrationIp).slice(0, 220);
+    if (await authBlocked(env, registrationKey)) return fail('Terlalu banyak percobaan registrasi. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    await rateLimitAuth(env, registrationKey, false);
+    const body = await readJson(request);
+    const phone = normalizePhone(body.phone);
+    const password = String(body.password || '');
+    const inviteCode = String(body.inviteCode || '').trim().toUpperCase().slice(0, 80);
+    if (!/^0[0-9]{9,15}$/.test(phone)) return fail('Format nomor WhatsApp tidak valid. Gunakan nomor aktif dengan kode negara Indonesia atau awalan 08.');
+    if (password.length < 6 || password.length > 128) return fail('Password harus terdiri dari 6 sampai 128 karakter.');
+    if (!inviteCode) return fail('Kode undangan wajib diisi.');
+    const existing = await env.DB.prepare('SELECT id FROM users WHERE phone=? LIMIT 1').bind(phone).first();
+    if (existing) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
+    const passwordHash = await hashPassword(password);
+    const userId = uuid();
+    const displayName = phone;
+    const internalEmail = 'wa-' + phone.replace(/[^0-9]/g, '') + '@internal.nexustrade.invalid';
+    try {
+      const statements = [
+        env.DB.prepare('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES(?,?,?,?,?,?)')
+          .bind(userId, internalEmail, phone, inviteCode, displayName, passwordHash)
+      ];
+      for (const asset of ASSETS) statements.push(env.DB.prepare('INSERT INTO wallets(user_id,asset,available_units,locked_units) VALUES(?,?,0,0)').bind(userId, asset));
+      const demoSeed = 10000 * UNIT;
+      statements.push(env.DB.prepare("UPDATE wallets SET available_units=? WHERE user_id=? AND asset='USDT'").bind(demoSeed, userId));
+      statements.push(env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) VALUES(?,?,'USDT','DEMO_CREDIT',?,0,'SYSTEM','SIGNUP',?,'Saldo simulasi awal, bukan dana nyata')").bind(uuid(), userId, demoSeed, 'signup-demo-' + userId));
+      statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES(?,?,'USER_REGISTERED','USER',?,?)").bind(uuid(), userId, userId, JSON.stringify({ phone, inviteCode, request: auditRequestContext(request) })));
+      await env.DB.batch(statements);
+    } catch (error) {
+      if (String(error).toLowerCase().includes('unique')) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
+      throw error;
+    }
+    const token = await sessionForUser(env, userId);
+    return json({ ok: true, user: { id: userId, phone, email: phone, display_name: displayName, role: 'user', status: 'ACTIVE' }, sandboxCredit: 10000 }, 201, { 'Set-Cookie': sessionCookie(token) });
+  }
+
+  if (path === '/api/auth/login' && method === 'POST') {
+    const body = await readJson(request);
+    const phone = normalizePhone(body.phone);
+    const password = String(body.password || '');
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const limiterKey = (ip + ':' + phone).slice(0, 220);
+    if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    const user = phone ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=? LIMIT 1').bind(phone).first() : null;
+    const verified = Boolean(user && await verifyPassword(password, user.password_hash));
+    await rateLimitAuth(env, limiterKey, verified);
+    if (!verified || !user || user.status !== 'ACTIVE') return fail('Nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
+    const token = await sessionForUser(env, user.id);
+    await audit(env, user, 'USER_LOGIN', 'USER', user.id, request);
+    return json({ ok: true, user: { id: user.id, phone: user.phone, email: user.phone, display_name: user.display_name, role: user.role, status: user.status } }, 200, { 'Set-Cookie': sessionCookie(token) });
+  }
+
+  if (path === '/api/auth/logout' && method === 'POST') {
+    const token = parseCookie(request, 'nexus_session');
+    if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await digest(token)).run();
+    return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0) });
+  }
+  if (path === '/api/auth/me' && method === 'GET') {
+    const user = await currentUser(request, env);
+    return user ? json({ ok: true, user }) : fail('Belum login.', 401, 'UNAUTHENTICATED');
+  }
+  if (path === '/api/admin/login' && method === 'GET') {
+    const user = await currentUser(request, env, 'nexus_admin_session');
+    return user && ['admin','owner'].includes(user.role) ? json({ ok: true, authenticated: true, user }) : fail('Sesi Admin tidak aktif.', 401, 'UNAUTHENTICATED');
+  }
+  if (path === '/api/admin/login' && method === 'POST') return await controlLogin(request, env, 'admin');
+  if (path === '/api/admin/logout' && method === 'POST') {
+    const token = parseCookie(request, 'nexus_admin_session');
+    if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await digest(token)).run();
+    return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0, 'nexus_admin_session', 'Lax') });
+  }
+  if (path === '/api/owner/login' && method === 'GET') {
+    const user = await currentUser(request, env, 'nexus_owner_session');
+    return user && user.role === 'owner' ? json({ ok: true, authenticated: true, user }) : fail('Sesi Owner tidak aktif.', 401, 'UNAUTHENTICATED');
+  }
+  if (path === '/api/owner/login' && method === 'POST') return await controlLogin(request, env, 'owner');
+  if (path === '/api/owner/logout' && method === 'POST') {
+    const token = parseCookie(request, 'nexus_owner_session');
+    if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await digest(token)).run();
+    return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0, 'nexus_owner_session', 'Strict') });
+  }
+
+  const sessionName = path.startsWith('/api/admin/') ? 'nexus_admin_session' : path.startsWith('/api/owner/') ? 'nexus_owner_session' : 'nexus_session';
+  const user = await requireUser(request, env, sessionName);
+
+  if (path === '/api/profile' && method === 'PATCH') {
+    const body = await readJson(request);
+    const name = String(body.name || '').trim().slice(0, 70);
+    if (name.length < 2) return fail('Nama minimal 2 karakter.');
+    await env.DB.prepare(`UPDATE users SET display_name=?,updated_at=? WHERE id=?`).bind(name, new Date().toISOString(), user.id).run();
+    await audit(env, user, 'PROFILE_UPDATED', 'USER', user.id, { displayName: name }, request);
+    return json({ ok: true, display_name: name });
+  }
+  if (path === '/api/profile/password' && method === 'POST') {
+    const body = await readJson(request);
+    const oldPassword = String(body.currentPassword || '');
+    const newPassword = String(body.newPassword || '');
+    const row = await env.DB.prepare('SELECT password_hash FROM users WHERE id=?').bind(user.id).first();
+    if (!await verifyPassword(oldPassword, row?.password_hash)) return fail('Password saat ini tidak sesuai.', 401);
+    if (newPassword.length < 10 || newPassword.length > 128) return fail('Password baru harus 10 sampai 128 karakter.');
+    await env.DB.prepare('UPDATE users SET password_hash=?,updated_at=? WHERE id=?').bind(await hashPassword(newPassword), new Date().toISOString(), user.id).run();
+    await env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(user.id).run();
+    const token = await sessionForUser(env, user.id);
+    await audit(env, user, 'PASSWORD_CHANGED', 'USER', user.id, request);
+    return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(token) });
+  }
+  if (path === '/api/wallet' && method === 'GET') {
+    const [rows, market] = await Promise.all([walletRows(env, user.id), marketData()]);
+    const wallets = (rows.results || []).map(row => ({ ...row, available: formatAssetUnits(row.asset, row.available_units), locked: formatAssetUnits(row.asset, row.locked_units), price_usdt: marketPrice(market, row.asset) }));
+    const totalUsdt = wallets.reduce((sum, row) => sum + (row.available + row.locked) * row.price_usdt, 0);
+    return json({ ok: true, wallets, totalUsdt, marketSource: market.source });
+  }
+  if (path === '/api/transactions' && method === 'GET') {
+    const rows = await env.DB.prepare(`SELECT id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,note,created_at
+      FROM ledger WHERE user_id=? ORDER BY created_at DESC LIMIT 100`).bind(user.id).all();
+    return json({ ok: true, transactions: (rows.results || []).map(row => ({ ...row, available: formatAssetUnits(row.asset, row.available_delta), locked: formatAssetUnits(row.asset, row.locked_delta) })) });
+  }
+  if (path === '/api/deposits' && method === 'POST') {
+    const body = await readJson(request);
+    const asset = String(body.asset || 'IDR').toUpperCase();
+    if (asset !== 'IDR') return fail('Deposit saat ini hanya menerima IDR.');
+    const amount = parseAssetUnits(body.amount, asset);
+    if (amount < 2000000) return fail('Nominal minimum deposit Rp2.000.000.');
+    const method = String(body.method || '').trim().slice(0, 40);
+    const proofDataUrl = String(body.proofDataUrl || '');
+    const note = String(body.referenceNote || '').trim().slice(0, 180);
+    if (!method) return fail('Metode pembayaran wajib dipilih.');
+    if (proofDataUrl.length > 700000 || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(proofDataUrl)) return fail('Bukti transfer wajib berupa gambar JPG, PNG, atau WEBP maksimal 500 KB.');
+    const bank = String(body.bank || '').trim().slice(0, 60);
+    const accountNumber = String(body.accountNumber || '').replace(/\s/g, '').slice(0, 40);
+    const accountName = String(body.accountName || '').trim().slice(0, 80);
+    const bankRow = await env.DB.prepare('SELECT bank,account_number,account_name FROM users WHERE id=?').bind(user.id).first();
+    const firstBinding = !bankRow?.account_number;
+    if (firstBinding && (!bank || accountNumber.length < 5 || accountName.length < 2)) return fail('Bank, nomor rekening, dan nama pemilik wajib diisi pada deposit pertama.');
+    const ticket = await beginIdempotency(env, user.id, 'deposit', request, { asset: asset, amount: amount, method: method, note: note, proofHash: await digest(proofDataUrl) });
+    if (ticket.response) return ticket.response;
+    const id = uuid();
+    try {
+      const statements = [];
+      if (firstBinding) statements.push(env.DB.prepare("UPDATE users SET bank=?,account_number=?,account_name=?,is_verified=1,updated_at=? WHERE id=? AND (account_number IS NULL OR account_number='')").bind(bank, accountNumber, accountName, new Date().toISOString(), user.id));
+      statements.push(env.DB.prepare("INSERT INTO deposit_requests(id,user_id,asset,amount_units,reference_note,method,proof_data_url) VALUES(?,?,'IDR',?,?,?,?)").bind(id, user.id, amount, note, method, proofDataUrl));
+      await env.DB.batch(statements);
+      const result = { ok: true, id: id, status: 'PENDING', message: 'Deposit IDR tercatat. Admin akan memeriksa bukti transfer sebelum saldo ditambahkan.', accountBound: Boolean(firstBinding) };
+      await completeIdempotency(env, user.id, ticket, result);
+      await audit(env, user, 'DEPOSIT_REQUESTED', 'DEPOSIT', id, { asset: asset, amount: formatAssetUnits(asset, amount), method: method, proofSubmitted: true, firstBankBinding: Boolean(firstBinding) }, request);
+      return json(result, 201);
+    } catch (error) { await releaseIdempotency(env, user.id, ticket); throw error; }
+  }
+  if (path === '/api/withdrawals' && method === 'POST') {
+    const body = await readJson(request);
+    const asset = String(body.asset || 'IDR').toUpperCase();
+    if (asset !== 'IDR') return fail('Saat ini hanya penarikan IDR yang tersedia.');
+    if (Number(user.is_verified) !== 1 || !user.bank || !user.account_number || !user.account_name) return fail('Rekening bank belum terikat. Ajukan deposit pertama dengan data rekening dan bukti transfer.', 403, 'BANK_ACCOUNT_NOT_BOUND');
+    const amount = parseAssetUnits(body.amount, asset);
+    const destination = [user.bank, user.account_number, user.account_name].join(' | ').slice(0, 220);
+    const ticket = await beginIdempotency(env, user.id, 'withdrawal', request, { asset: asset, amount: amount, destination: destination });
+    if (ticket.response) return ticket.response;
+    const id = uuid();
+    const now = new Date().toISOString();
+    const batch = await env.DB.batch([
+      env.DB.prepare("UPDATE wallets SET available_units=available_units-?,locked_units=locked_units+?,updated_at=? WHERE user_id=? AND asset='IDR' AND available_units>=?").bind(amount, amount, now, user.id, amount),
+      env.DB.prepare("INSERT INTO withdrawal_requests(id,user_id,asset,amount_units,destination) SELECT ?,?,'IDR',?,? WHERE changes()=1").bind(id, user.id, amount, destination),
+      env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'IDR','WITHDRAWAL_HOLD',?,?, 'WITHDRAWAL',?,?, 'Dana IDR ditahan menunggu persetujuan admin' WHERE changes()=1").bind(uuid(), user.id, -amount, amount, id, 'withdraw-hold-' + id)
+    ]);
+    if (!(batch[1]?.meta?.changes > 0)) { await releaseIdempotency(env, user.id, ticket); return fail('Saldo IDR tersedia tidak mencukupi.', 409, 'INSUFFICIENT_FUNDS'); }
+    const result = { ok: true, id: id, status: 'PENDING', message: 'Penarikan IDR tercatat. Dana ditahan sampai keputusan admin.' };
+    await completeIdempotency(env, user.id, ticket, result);
+    await audit(env, user, 'WITHDRAWAL_REQUESTED', 'WITHDRAWAL', id, { asset: asset, amount: formatAssetUnits(asset, amount), destination: destination }, request);
+    return json(result, 201);
+  }
+  if (path === '/api/exchange' && method === 'POST') {
+    const body = await readJson(request);
+    const fromAsset = String(body.fromAsset || '').toUpperCase();
+    const toAsset = String(body.toAsset || '').toUpperCase();
+    if (!ASSETS.includes(fromAsset) || !ASSETS.includes(toAsset) || fromAsset === toAsset) return fail('Pasangan aset tidak valid.');
+    const fromUnits = parseUnits(body.amount);
+    const market = await marketData();
+    const fromPrice = marketPrice(market, fromAsset);
+    const toPrice = marketPrice(market, toAsset);
+    if (fromPrice <= 0 || toPrice <= 0) return fail('Kurs aset belum tersedia untuk konversi.');
+    const feeUnits = Math.max(1, Math.round(fromUnits * 0.001));
+    const netFromUnits = fromUnits - feeUnits;
+    if (netFromUnits <= 0) return fail('Nominal terlalu kecil untuk biaya exchange.');
+    const toUnits = Math.round((formatUnits(netFromUnits) * fromPrice / toPrice) * UNIT);
+    if (!Number.isSafeInteger(toUnits) || toUnits <= 0) return fail('Hasil konversi tidak valid.');
+    const ticket = await beginIdempotency(env, user.id, 'exchange', request, { fromAsset, toAsset, fromUnits });
+    if (ticket.response) return ticket.response;
+    const id = uuid();
+    const now = new Date().toISOString();
+    const batch = await env.DB.batch([
+      env.DB.prepare(`UPDATE wallets SET available_units=available_units-?,updated_at=? WHERE user_id=? AND asset=? AND available_units>=?`).bind(fromUnits, now, user.id, fromAsset, fromUnits),
+      env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND changes()=1`).bind(toUnits, now, user.id, toAsset),
+      env.DB.prepare(`INSERT INTO exchange_trades(id,user_id,from_asset,to_asset,from_units,to_units,from_price_usdt,to_price_usdt,fee_units)
+        SELECT ?,?,?,?,?,?,?,?,? WHERE changes()=1`).bind(id, user.id, fromAsset, toAsset, fromUnits, toUnits, fromPrice, toPrice, feeUnits),
+      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
+        SELECT ?,?,?,'EXCHANGE_OUT',?,?,?,?,'Exchange debit dan fee termasuk pada nominal sumber'
+        WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, fromAsset, -fromUnits, 'EXCHANGE', id, `exchange-out-${id}`, id),
+      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
+        SELECT ?,?,?,'EXCHANGE_IN',?,?,?,?,'Hasil konversi berdasarkan harga pasar saat permintaan'
+        WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, toAsset, toUnits, 'EXCHANGE', id, `exchange-in-${id}`, id)
+    ]);
+    if (!(batch[2]?.meta?.changes > 0)) {
+      await releaseIdempotency(env, user.id, ticket);
+      return fail('Saldo sumber tidak mencukupi atau transaksi gagal.', 409, 'INSUFFICIENT_FUNDS');
+    }
+    const result = { ok: true, id, fromAsset, toAsset, from: formatUnits(fromUnits), to: formatUnits(toUnits), fee: formatUnits(feeUnits), fromPrice, toPrice, marketSource: market.source };
+    await completeIdempotency(env, user.id, ticket, result);
+    await audit(env, user, 'EXCHANGE_EXECUTED', 'EXCHANGE', id, { fromAsset, toAsset, from: formatUnits(fromUnits), to: formatUnits(toUnits), fee: formatUnits(feeUnits), marketSource: market.source }, request);
+    return json(result);
+  }
+  if (path === '/api/trading/positions' && method === 'GET') {
+    const [rows, market] = await Promise.all([
+      env.DB.prepare(`SELECT * FROM positions WHERE user_id=? ORDER BY opened_at DESC LIMIT 100`).bind(user.id).all(), marketData()
+    ]);
+    const positions = (rows.results || []).map(p => {
+      const asset = p.symbol.replace('USDT', '');
+      const closed = p.status === 'CLOSED';
+      const mark = closed ? Number(p.exit_price || p.entry_price) : marketPrice(market, asset);
+      const diff = (mark - p.entry_price) * (p.quantity_units / UNIT) * (p.side === 'LONG' ? 1 : -1);
+      const pnlUnits = closed ? Number(p.pnl_units || 0) : Math.round(diff * UNIT);
+      return { ...p, margin: formatUnits(p.margin_units), quantity: formatUnits(p.quantity_units), pnl: formatUnits(pnlUnits), markPrice: mark, pnlPercent: p.margin_units ? pnlUnits / p.margin_units * 100 : 0 };
+    });
+    return json({ ok: true, positions, marketSource: market.source });
+  }
+  if (path === '/api/trading/open' && method === 'POST') {
+    const body = await readJson(request);
+    const symbol = String(body.symbol || 'BTCUSDT').toUpperCase();
+    const side = String(body.side || '').toUpperCase();
+    const leverage = Number(body.leverage);
+    if (!SYMBOLS.includes(symbol) || !['LONG', 'SHORT'].includes(side)) return fail('Instrumen atau arah posisi tidak valid.');
+    if (!Number.isInteger(leverage) || leverage < 1 || leverage > 10) return fail('Leverage harus 1x sampai 10x.');
+    const marginUnits = parseUnits(body.margin);
+    if (marginUnits < 1000000) return fail('Margin minimum adalah 0,01 USDT.');
+    const market = await marketData();
+    const asset = symbol.replace('USDT', '');
+    const price = marketPrice(market, asset);
+    const quantityUnits = Math.round((formatUnits(marginUnits) * leverage / price) * UNIT);
+    const feeUnits = 0;
+    const ticket = await beginIdempotency(env, user.id, 'trade-open', request, { symbol, side, leverage, marginUnits });
+    if (ticket.response) return ticket.response;
+    const id = uuid();
+    const now = new Date().toISOString();
+    const batch = await env.DB.batch([
+      env.DB.prepare(`UPDATE wallets SET available_units=available_units-?,locked_units=locked_units+?,updated_at=?
+        WHERE user_id=? AND asset='USDT' AND available_units>=?`).bind(marginUnits + feeUnits, marginUnits, now, user.id, marginUnits + feeUnits),
+      env.DB.prepare(`INSERT INTO positions(id,user_id,symbol,side,margin_units,leverage,quantity_units,entry_price,fee_units)
+        SELECT ?,?,?,?,?,?,?,?,? WHERE changes()=1`).bind(id, user.id, symbol, side, marginUnits, leverage, quantityUnits, price, feeUnits),
+      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note)
+        SELECT ?,?,'USDT','TRADE_MARGIN_LOCK',?,?, 'POSITION',?,?,? WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)`)
+        .bind(uuid(), user.id, -marginUnits, marginUnits, id, `trade-margin-${id}`, `${side} ${symbol} margin locked`, id),
+      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
+        SELECT ?,?,'USDT','TRADE_FEE',?,?,?,?,'Biaya pembukaan posisi simulasi' WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)`)
+        .bind(uuid(), user.id, -feeUnits, 'POSITION', id, `trade-fee-${id}`, id)
+    ]);
+    if (!(batch[1]?.meta?.changes > 0)) {
+      await releaseIdempotency(env, user.id, ticket);
+      return fail('Saldo USDT tidak mencukupi untuk margin dan fee.', 409, 'INSUFFICIENT_FUNDS');
+    }
+    const result = { ok: true, id, symbol, side, leverage, margin: formatUnits(marginUnits), quantity: formatUnits(quantityUnits), entryPrice: price, fee: formatUnits(feeUnits), status: 'OPEN', mode: 'SANDBOX' };
+    await completeIdempotency(env, user.id, ticket, result);
+    await audit(env, user, 'TRADE_OPENED', 'POSITION', id, { symbol, side, margin: formatUnits(marginUnits), leverage, entryPrice: price, mode: 'SANDBOX' }, request);
+    return json(result, 201);
+  }
+  const closeMatch = path.match(/^\/api\/trading\/positions\/([0-9a-f-]+)\/close$/i);
+  if (closeMatch && method === 'POST') return fail('Trade menunggu penyelesaian admin.', 403, 'ADMIN_SETTLEMENT_REQUIRED');
+  if (path === '/api/owner/bootstrap' && method === 'POST') {
+    if (env.OWNER_USERNAME && env.OWNER_PASSWORD) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
+    if (user.role === 'owner') return fail('Akun ini sudah menjadi owner.', 409);
+    const body = await readJson(request);
+    const supplied = String(body.bootstrapKey || '');
+    if (!env.NEXUS_BOOTSTRAP_KEY || supplied.length < 32 || supplied !== env.NEXUS_BOOTSTRAP_KEY) return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
+    const result = await env.DB.prepare(`INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,?) ON CONFLICT(singleton_id) DO NOTHING`).bind(user.id).run();
+    const guard = await env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first();
+    if (guard?.owner_user_id !== user.id || !(result.meta?.changes > 0)) return fail('Owner utama sudah ditetapkan.', 409, 'OWNER_ALREADY_INITIALIZED');
+    await env.DB.prepare(`UPDATE users SET role='owner',updated_at=? WHERE id=?`).bind(new Date().toISOString(), user.id).run();
+    await audit(env, { ...user, role: 'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, request);
+    return json({ ok: true, role: 'owner', message: 'Owner NexusTrade berhasil diinisialisasi.' });
+  }
+
+  if (path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) {
+    requireRole(user);
+    if (path === '/api/owner/users' && method === 'GET') {
+      requireRole(user, ['owner']);
+      const rows = await env.DB.prepare(`SELECT u.id,u.phone,u.display_name,u.role,u.status,u.created_at,
+        COALESCE((SELECT SUM(w.available_units+w.locked_units) FROM wallets w WHERE w.user_id=u.id AND w.asset='USDT'),0) AS total_units_usdt
+        FROM users u WHERE u.id<>? ORDER BY u.created_at DESC LIMIT 300`).bind(user.id).all();
+      return json({ ok: true, users: rows.results || [] });
+    }
+    if (path === '/api/owner/activity' && method === 'GET') {
+      requireRole(user, ['owner']);
+      const url = new URL(request.url);
+      const requestedType = String(url.searchParams.get('type') || 'all');
+      const type = ['all','deposit','withdraw'].includes(requestedType) ? requestedType : 'all';
+      const rawLimit = Number(url.searchParams.get('limit') || 50);
+      const rawOffset = Number(url.searchParams.get('offset') || 0);
+      if (!Number.isSafeInteger(rawLimit) || rawLimit < 1 || rawLimit > 100) return fail('limit harus 1 sampai 100.', 400);
+      if (!Number.isSafeInteger(rawOffset) || rawOffset < 0 || rawOffset > 100000) return fail('offset harus 0 sampai 100000.', 400);
+      const dateFrom = String(url.searchParams.get('from') || '').trim();
+      const dateTo = String(url.searchParams.get('to') || '').trim();
+      const search = String(url.searchParams.get('search') || '').trim();
+      const validDate = value => {
+        if (!value) return true;
+        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+        const parsed = new Date(value + 'T00:00:00.000Z');
+        return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0,10) === value;
+      };
+      if (!validDate(dateFrom) || !validDate(dateTo) || (dateFrom && dateTo && dateFrom > dateTo)) return fail('Rentang tanggal tidak valid.', 400);
+      if (search.length > 100) return fail('Kata pencarian maksimal 100 karakter.', 400);
+      const cte = `WITH completed AS (
+        SELECT d.id,'deposit' AS type,d.asset,d.amount_units,d.status,d.created_at,d.reviewed_at,d.reviewed_by,
+          u.bank,u.account_number,u.phone AS user_phone
+        FROM deposit_requests d JOIN users u ON u.id=d.user_id WHERE d.status='APPROVED'
+        UNION ALL
+        SELECT w.id,'withdraw' AS type,w.asset,w.amount_units,w.status,w.created_at,w.reviewed_at,w.reviewed_by,
+          u.bank,u.account_number,u.phone AS user_phone
+        FROM withdrawal_requests w JOIN users u ON u.id=w.user_id WHERE w.status='APPROVED'
+      )`;
+      const where = ` WHERE (?='all' OR type=?)
+        AND (?='' OR substr(COALESCE(reviewed_at,created_at),1,10)>=?)
+        AND (?='' OR substr(COALESCE(reviewed_at,created_at),1,10)<=?)
+        AND (?='' OR instr(lower(id),lower(?))>0 OR instr(lower(COALESCE(user_phone,'')),lower(?))>0 OR instr(lower(COALESCE(bank,'')),lower(?))>0 OR instr(lower(COALESCE(account_number,'')),lower(?))>0)`;
+      const binds = [type,type,dateFrom,dateFrom,dateTo,dateTo,search,search,search,search];
+      const [countRow,pageRows,depositSummary,withdrawSummary] = await Promise.all([
+        env.DB.prepare(cte + ' SELECT COUNT(*) AS total FROM completed' + where).bind(...binds).first(),
+        env.DB.prepare(cte + ` SELECT completed.*,COALESCE(reviewer.display_name,completed.reviewed_by,'Admin') AS reviewer_name
+          FROM completed LEFT JOIN users reviewer ON reviewer.id=completed.reviewed_by` + where + ' ORDER BY COALESCE(reviewed_at,created_at) DESC,created_at DESC LIMIT ? OFFSET ?')
+          .bind(...binds,rawLimit,rawOffset).all(),
+        env.DB.prepare("SELECT COUNT(*) AS count,COALESCE(SUM(amount_units),0) AS amount FROM deposit_requests WHERE status='APPROVED'").first(),
+        env.DB.prepare("SELECT asset,COUNT(*) AS count,COALESCE(SUM(amount_units),0) AS amount FROM withdrawal_requests WHERE status='APPROVED' GROUP BY asset ORDER BY asset").all()
+      ]);
+      const items = (pageRows.results || []).map(row => {
+        const phone = String(row.user_phone || '');
+        const account = String(row.account_number || '');
+        return {
+          id: row.id, type: row.type, amount: formatAssetUnits(row.asset,row.amount_units),
+          status: row.status, asset: row.asset, bank: row.bank || null,
+          accountNumber: account ? (account.length <= 4 ? '••••' : '••••••' + account.slice(-4)) : null,
+          reviewedBy: row.reviewer_name || null, reviewedAt: row.reviewed_at || null, createdAt: row.created_at,
+          userPhone: phone ? (phone.length <= 4 ? '••••' : '••••••' + phone.slice(-4)) : null
+        };
+      });
+      return json({
+        ok: true,
+        data: {
+          items, total: Number(countRow?.total || 0), limit: rawLimit, offset: rawOffset,
+          summary: {
+            deposits: { count: Number(depositSummary?.count || 0), amount: Number(depositSummary?.amount || 0) },
+            withdrawals: { count: (withdrawSummary.results || []).reduce((sum,row)=>sum+Number(row.count||0),0),
+              byAsset: (withdrawSummary.results || []).map(row=>({ asset:row.asset,amount:formatAssetUnits(row.asset,row.amount),count:Number(row.count||0) })) }
+          }
+        }
+      });
+    }
+    
+    if (path === '/api/admin/trades' && method === 'GET') {
+      requireRole(user, ['admin', 'owner']);
+      const rows = await env.DB.prepare("SELECT p.*,u.phone,u.display_name FROM positions p JOIN users u ON u.id=p.user_id WHERE p.status='OPEN' ORDER BY p.opened_at ASC LIMIT 300").all();
+      return json({ ok: true, trades: (rows.results || []).map(function(p) { return { ...p, margin: formatUnits(p.margin_units), quantity: formatUnits(p.quantity_units) }; }) });
+    }
+    const tradeSettlement = path.match(/^\/api\/admin\/trades\/([0-9a-f-]+)\/settle$/i);
+    if (tradeSettlement && method === 'POST') {
+      requireRole(user, ['admin', 'owner']);
+      const id = tradeSettlement[1];
+      const body = await readJson(request);
+      const pnlText = String(body.profitLoss === undefined ? '' : body.profitLoss).trim().replace(',', '.');
+      if (!/^-?(?:0|[1-9]\d{0,11})(?:\.\d{1,8})?$/.test(pnlText)) return fail('Nilai profit/loss tidak valid.');
+      const negative = pnlText.startsWith('-');
+      const magnitudeText = negative ? pnlText.slice(1) : pnlText;
+      const pnlMagnitude = Number(magnitudeText) === 0 ? 0 : parseUnits(magnitudeText);
+      const pnlUnits = negative ? -pnlMagnitude : pnlMagnitude;
+      const note = String(body.note || '').trim().slice(0, 180);
+      const position = await env.DB.prepare("SELECT * FROM positions WHERE id=? AND status='OPEN' LIMIT 1").bind(id).first();
+      if (!position) return fail('Trade tidak ditemukan atau sudah diselesaikan.', 404, 'TRADE_NOT_PENDING');
+      if (pnlUnits < -Number(position.margin_units)) return fail('Kerugian tidak boleh melebihi margin trade.', 400, 'LOSS_EXCEEDS_MARGIN');
+      const ticket = await beginIdempotency(env, user.id, 'trade-settlement', request, { id: id, pnlUnits: pnlUnits, note: note });
+      if (ticket.response) return ticket.response;
+      const returnedUnits = Number(position.margin_units) + pnlUnits;
+      const market = await marketData();
+      const exitPrice = marketPrice(market, String(position.symbol).replace('USDT', ''));
+      const now = new Date().toISOString();
+      const batch = await env.DB.batch([
+        env.DB.prepare("UPDATE positions SET status='CLOSED',exit_price=?,pnl_units=?,closed_at=?,settlement_note=?,settled_by=?,settled_at=? WHERE id=? AND status='OPEN' AND EXISTS(SELECT 1 FROM wallets WHERE user_id=positions.user_id AND asset='USDT' AND locked_units>=positions.margin_units)").bind(exitPrice, pnlUnits, now, note, user.id, now, id),
+        env.DB.prepare("UPDATE wallets SET locked_units=locked_units-?,available_units=available_units+?,updated_at=? WHERE user_id=? AND asset='USDT' AND changes()=1").bind(position.margin_units, returnedUnits, now, position.user_id),
+        env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','TRADE_SETTLEMENT',?,?,'POSITION',?,?,? WHERE changes()=1").bind(uuid(), position.user_id, returnedUnits, -position.margin_units, id, 'trade-settle-' + id, note || 'Trade diselesaikan oleh admin')
+      ]);
+      if (!(batch[1]?.meta?.changes > 0)) { await releaseIdempotency(env, user.id, ticket); return fail('Trade sudah diproses atau saldo margin terkunci tidak konsisten.', 409); }
+      const result = { ok: true, id: id, status: 'CLOSED', margin: formatUnits(position.margin_units), profitLoss: formatUnits(pnlUnits), returnedBalance: formatUnits(returnedUnits) };
+      await completeIdempotency(env, user.id, ticket, result);
+      await audit(env, user, 'TRADE_SETTLED', 'POSITION', id, { userId: position.user_id, pnl: formatUnits(pnlUnits), returned: formatUnits(returnedUnits), note: note }, request);
+      return json(result);
+    }
+    if (path === '/api/admin/overview' && method === 'GET') {
+      const results = await Promise.all([
+        env.DB.prepare(`SELECT COUNT(*) AS users FROM users`).first(),
+        env.DB.prepare(`SELECT COUNT(*) AS open_positions FROM positions WHERE status='OPEN'`).first(),
+        env.DB.prepare(`SELECT COUNT(*) AS pending_deposits FROM deposit_requests WHERE status='PENDING'`).first(),
+        env.DB.prepare(`SELECT COUNT(*) AS pending_withdrawals FROM withdrawal_requests WHERE status='PENDING'`).first(),
+        env.DB.prepare(`SELECT COUNT(*) AS ledger_entries FROM ledger`).first()
+      ]);
+      return json({ ok: true, stats: { users: results[0].users, openPositions: results[1].open_positions, pendingDeposits: results[2].pending_deposits, pendingWithdrawals: results[3].pending_withdrawals, ledgerEntries: results[4].ledger_entries } });
+    }
+    if (path === '/api/admin/users' && method === 'GET') {
+      const rows = await env.DB.prepare(`SELECT u.id,u.phone AS email,u.phone,u.display_name,u.role,u.status,u.created_at,
+        COALESCE(SUM(w.available_units+w.locked_units),0) AS total_units_usdt
+        FROM users u LEFT JOIN wallets w ON w.user_id=u.id AND w.asset='USDT'
+        GROUP BY u.id ORDER BY u.created_at DESC LIMIT 200`).all();
+      return json({ ok: true, users: rows.results || [] });
+    }
+    if (path === '/api/admin/deposits' && method === 'GET') {
+      const rows = await env.DB.prepare(`SELECT d.id,d.user_id,d.asset,d.amount_units,d.reference_note,d.status,d.reviewed_by,d.reviewed_at,d.review_note,d.created_at,d.method,CASE WHEN d.proof_data_url IS NOT NULL AND length(d.proof_data_url)>0 THEN 1 ELSE 0 END AS proofAvailable,u.phone AS email,u.phone,u.display_name,u.bank,u.account_number,u.account_name,u.is_verified FROM deposit_requests d JOIN users u ON u.id=d.user_id ORDER BY CASE d.status WHEN 'PENDING' THEN 0 ELSE 1 END,d.created_at DESC LIMIT 200`).all();
+      return json({ ok: true, deposits: (rows.results || []).map(r => ({ ...r, amount: formatAssetUnits(r.asset, r.amount_units), proofAvailable: Number(r.proofAvailable) === 1 })) });
+    }
+    const depositProofMatch = path.match(/^\/api\/admin\/deposits\/([0-9a-f-]+)\/proof$/i);
+    if (depositProofMatch && method === 'GET') {
+      const proof = await env.DB.prepare('SELECT proof_data_url FROM deposit_requests WHERE id=? LIMIT 1').bind(depositProofMatch[1]).first();
+      if (!proof?.proof_data_url) return fail('Bukti transfer tidak ditemukan.', 404, 'PROOF_NOT_FOUND');
+      return json({ ok: true, proofDataUrl: proof.proof_data_url });
+    }
+    if (path === '/api/admin/withdrawals' && method === 'GET') {
+      const rows = await env.DB.prepare(`SELECT w.*,u.phone AS email,u.phone,u.display_name FROM withdrawal_requests w JOIN users u ON u.id=w.user_id ORDER BY CASE w.status WHEN 'PENDING' THEN 0 ELSE 1 END,w.created_at DESC LIMIT 200`).all();
+      return json({ ok: true, withdrawals: (rows.results || []).map(r => ({ ...r, amount: formatAssetUnits(r.asset, r.amount_units) })) });
+    }
+    const depositAction = path.match(/^\/api\/admin\/deposits\/([0-9a-f-]+)\/(approve|reject)$/i);
+    if (depositAction && method === 'POST') {
+      const [, id, action] = depositAction;
+      const body = await readJson(request);
+      const note = String(body.note || '').trim().slice(0, 180);
+      const row = await env.DB.prepare(`SELECT user_id,asset,amount_units FROM deposit_requests WHERE id=? AND status='PENDING'`).bind(id).first();
+      if (!row) return fail('Deposit tidak ditemukan atau sudah diproses.', 404);
+      const status = action.toUpperCase() === 'APPROVE' ? 'APPROVED' : 'REJECTED';
+      const now = new Date().toISOString();
+      if (status === 'APPROVED') {
+        const batch = await env.DB.batch([
+          env.DB.prepare(`UPDATE deposit_requests SET status='APPROVED',reviewed_by=?,reviewed_at=?,review_note=? WHERE id=? AND status='PENDING'`).bind(user.id, now, note, id),
+          env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND changes()=1`).bind(row.amount_units, now, row.user_id, row.asset),
+          env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
+            SELECT ?,?,?,'DEPOSIT_CREDIT',?,'DEPOSIT',?,?,? WHERE changes()=1`)
+            .bind(uuid(), row.user_id, row.asset, row.amount_units, id, `deposit-credit-${id}`, note || 'Deposit disetujui admin')
+        ]);
+        if (!(batch[0]?.meta?.changes > 0)) return fail('Deposit sudah diproses.', 409);
+      } else {
+        const changed = await env.DB.prepare(`UPDATE deposit_requests SET status='REJECTED',reviewed_by=?,reviewed_at=?,review_note=? WHERE id=? AND status='PENDING'`).bind(user.id, now, note, id).run();
+        if (!(changed.meta?.changes > 0)) return fail('Deposit sudah diproses.', 409);
+      }
+      await audit(env, user, `DEPOSIT_${status}`, 'DEPOSIT', id, { userId: row.user_id, asset: row.asset, amount: formatAssetUnits(row.asset, row.amount_units), note }, request);
+      return json({ ok: true, status });
+    }
+    const withdrawalAction = path.match(/^\/api\/admin\/withdrawals\/([0-9a-f-]+)\/(approve|reject)$/i);
+    if (withdrawalAction && method === 'POST') {
+      const [, id, action] = withdrawalAction;
+      const body = await readJson(request);
+      const note = String(body.note || '').trim().slice(0, 180);
+      const row = await env.DB.prepare(`SELECT user_id,asset,amount_units FROM withdrawal_requests WHERE id=? AND status='PENDING'`).bind(id).first();
+      if (!row) return fail('Withdrawal tidak ditemukan atau sudah diproses.', 404);
+      const now = new Date().toISOString();
+      if (action.toUpperCase() === 'APPROVE') {
+        const batch = await env.DB.batch([
+          env.DB.prepare(`UPDATE withdrawal_requests SET status='APPROVED',reviewed_by=?,reviewed_at=?,review_note=?
+            WHERE id=? AND status='PENDING' AND EXISTS(SELECT 1 FROM wallets WHERE user_id=? AND asset=? AND locked_units>=?)`)
+            .bind(user.id, now, note, id, row.user_id, row.asset, row.amount_units),
+          env.DB.prepare(`UPDATE wallets SET locked_units=locked_units-?,updated_at=? WHERE user_id=? AND asset=? AND changes()=1`)
+            .bind(row.amount_units, now, row.user_id, row.asset),
+          env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note)
+            SELECT ?,?,?,'WITHDRAWAL_SETTLED',0,?,'WITHDRAWAL',?,?,? WHERE changes()=1`)
+            .bind(uuid(), row.user_id, row.asset, -row.amount_units, id, `withdraw-settle-${id}`, note || 'Penarikan disetujui untuk diproses manual')
+        ]);
+        if (!(batch[0]?.meta?.changes > 0)) return fail('Withdrawal sudah diproses atau saldo terkunci tidak konsisten.', 409);
+      } else {
+        const batch = await env.DB.batch([
+          env.DB.prepare(`UPDATE withdrawal_requests SET status='REJECTED',reviewed_by=?,reviewed_at=?,review_note=?
+            WHERE id=? AND status='PENDING' AND EXISTS(SELECT 1 FROM wallets WHERE user_id=? AND asset=? AND locked_units>=?)`)
+            .bind(user.id, now, note, id, row.user_id, row.asset, row.amount_units),
+          env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,locked_units=locked_units-?,updated_at=?
+            WHERE user_id=? AND asset=? AND changes()=1`)
+            .bind(row.amount_units, row.amount_units, now, row.user_id, row.asset),
+          env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note)
+            SELECT ?,?,?,'WITHDRAWAL_RELEASE',?,?,'WITHDRAWAL',?,?,? WHERE changes()=1`)
+            .bind(uuid(), row.user_id, row.asset, row.amount_units, -row.amount_units, id, `withdraw-release-${id}`, note || 'Penarikan ditolak, dana dikembalikan')
+        ]);
+        if (!(batch[0]?.meta?.changes > 0)) return fail('Withdrawal sudah diproses atau saldo terkunci tidak konsisten.', 409);
+      }
+      await audit(env, user, `WITHDRAWAL_${action.toUpperCase() === 'APPROVE' ? 'APPROVED' : 'REJECTED'}`, 'WITHDRAWAL', id, { userId: row.user_id, asset: row.asset, amount: formatAssetUnits(row.asset, row.amount_units), note }, request);
+      return json({ ok: true, status: action.toUpperCase() === 'APPROVE' ? 'APPROVED' : 'REJECTED', note: 'Persetujuan hanya memperbarui ledger internal. Pengiriman dana eksternal tetap manual.' });
+    }
+    if (path === '/api/admin/positions' && method === 'GET') {
+      const rows = await env.DB.prepare(`SELECT p.*,u.phone AS email,u.phone,u.display_name FROM positions p JOIN users u ON u.id=p.user_id ORDER BY p.opened_at DESC LIMIT 200`).all();
+      return json({ ok: true, positions: rows.results || [] });
+    }
+    if (path === '/api/admin/wallet/adjust' && method === 'POST') {
+      const body = await readJson(request);
+      const targetId = String(body.userId || '');
+      const asset = String(body.asset || 'USDT').toUpperCase();
+      const magnitude = parseAssetUnits(body.amount, asset);
+      const delta = String(body.direction || 'ADD').toUpperCase() === 'SUBTRACT' ? -magnitude : magnitude;
+      const note = String(body.note || '').trim().slice(0, 180);
+      if (!targetId || !ASSETS.includes(asset) || note.length < 5) return fail('User, aset, dan alasan wajib diisi.');
+      const ticket = await beginIdempotency(env, user.id, 'admin-wallet-adjust', request, { targetId, asset, delta, note });
+      if (ticket.response) return ticket.response;
+      const now = new Date().toISOString();
+      const batch = await env.DB.batch([
+        env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND available_units+?>=0`)
+          .bind(delta, now, targetId, asset, delta),
+        env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
+          SELECT ?,?,?,'ADMIN_ADJUSTMENT',?,'ADMIN',?,?,? WHERE changes()=1`)
+          .bind(uuid(), targetId, asset, delta, user.id, `admin-adjust-${uuid()}`, note)
+      ]);
+      if (!(batch[0]?.meta?.changes > 0)) {
+        await releaseIdempotency(env, user.id, ticket);
+        return fail('Penyesuaian gagal. User/aset tidak ditemukan atau saldo tidak mencukupi.', 409);
+      }
+      const result = { ok: true };
+      await completeIdempotency(env, user.id, ticket, result);
+      await audit(env, user, 'WALLET_ADJUSTED', 'USER', targetId, { asset, delta: formatAssetUnits(asset, delta), note }, request);
+      return json(result);
+    }
+    if (path === '/api/owner/audit' && method === 'GET') {
+      requireRole(user, ['owner']);
+      const rows = await env.DB.prepare(`SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id ORDER BY a.created_at DESC LIMIT 300`).all();
+      return json({ ok: true, logs: rows.results || [] });
+    }
+    if (path === '/api/owner/roles' && method === 'POST') {
+      requireRole(user, ['owner']);
+      const body = await readJson(request);
+      const targetId = String(body.userId || '');
+      const role = String(body.role || '').toLowerCase();
+      if (!targetId || !['user', 'admin'].includes(role) || targetId === user.id) return fail('Perubahan role tidak valid.');
+      await env.DB.prepare('UPDATE users SET role=?,updated_at=? WHERE id=?').bind(role, new Date().toISOString(), targetId).run();
+      await audit(env, user, 'USER_ROLE_CHANGED', 'USER', targetId, { role }, request);
+      return json({ ok: true, role });
+    }
+    return fail('Endpoint admin tidak ditemukan.', 404, 'NOT_FOUND');
+  }
+
+  return fail('Endpoint tidak ditemukan.', 404, 'NOT_FOUND');
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    try {
+      const url = new URL(request.url);
+      if (url.pathname.startsWith('/api/')) return await routeApi(request, env, ctx);
+      if (url.pathname === '/favicon.svg') return response(FAVICON, 200, { 'Content-Type': 'image/svg+xml' });
+      if (url.pathname === '/manifest.webmanifest') return response(MANIFEST, 200, { 'Content-Type': 'application/manifest+json' });
+      if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/admin/login' || url.pathname === '/owner/login') {
+        return response(APP_HTML, 200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'Content-Security-Policy': "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        });
+      }
+      return fail('Halaman tidak ditemukan.', 404, 'NOT_FOUND');
+    } catch (error) {
+      const status = Number(error?.status) || 500;
+      if (status >= 500) console.error('NexusTrade request failure', error?.stack || error);
+      return fail(status >= 500 ? 'Terjadi kesalahan server.' : error.message || 'Permintaan gagal.', status, error?.code || 'REQUEST_FAILED');
+    }
+  }
+};
+
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#0e1729"/><path d="M17 45V19h7l16 17V19h7v26h-7L24 28v17z" fill="#f5a524"/><circle cx="49" cy="46" r="5" fill="#50d6ac"/></svg>`;
+const MANIFEST = JSON.stringify({ name: 'NexusTrade', short_name: 'NEXUS', start_url: '/', display: 'standalone', background_color: '#0a1020', theme_color: '#0a1020', icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }] });
