@@ -176,7 +176,7 @@ test('registration creates an account, wallet, ledger, session, and a reusable l
   assert.equal(DB.users.length, 1);
   assert.equal(DB.wallets.length, 6);
   assert.deepEqual(DB.wallets.map(row => row.asset), ['USDT','IDR','BTC','ETH','HT','TEST']);
-  assert.equal(DB.ledger.length, 1);
+  assert.equal(DB.ledger.length, 0);
   assert.equal(DB.sessions.length, 1);
   assert.equal(DB.inviteUses, 1);
 

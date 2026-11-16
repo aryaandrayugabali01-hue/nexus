@@ -66,13 +66,18 @@ test('User history includes pending requests, exchange records and trade settlem
 });
 
 test('User profile follows ShariaEarn account identity, linked bank and menu structure', () => {
-  assert.ok(ui.includes('function maskPhone(value)'));
-  assert.ok(ui.includes('data-reveal-bank'));
-  assert.ok(ui.includes('data-copy-value'));
-  assert.ok(ui.includes('Rekening Terikat'));
-  assert.ok(ui.includes('Menu Akun'));
-  assert.ok(ui.includes('id="logout"'));
-  assert.doesNotMatch(ui, /id="password-form"/);
+  const profileStart=ui.indexOf('function profileView(){');
+  const profileEnd=ui.indexOf('function applyAdminTab()',profileStart);
+  const profile=ui.slice(profileStart,profileEnd);
+  assert.ok(profileStart>=0&&profileEnd>profileStart);
+  assert.ok(profile.includes('maskPhone(phone)'));
+  assert.ok(profile.includes('data-reveal-bank'));
+  assert.ok(profile.includes('data-copy-value'));
+  assert.ok(profile.includes('Rekening Terikat'));
+  assert.ok(profile.includes('Menu Akun'));
+  assert.ok(profile.includes('Keamanan Akun'));
+  assert.ok(profile.includes('id="logout"'));
+  assert.doesNotMatch(profile, /id="password-form"/);
 });
 
 test('IDR exchange uses a live quote source and does not execute digital exchanges at sample prices', () => {

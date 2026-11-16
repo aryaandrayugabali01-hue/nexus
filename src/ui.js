@@ -64,6 +64,63 @@ export const APP_HTML = `<!doctype html>
 .nx-market-price small{font-size:10px}
 .nx-market-arrow{color:#899b8f;font-size:20px}
 @media(max-width:390px){.nx-home-actions{gap:5px}.nx-home-actions small{font-size:7px}.nx-market-row{gap:7px}.nx-token{width:38px;height:38px;flex-basis:38px}.nx-market-price{width:82px;flex-basis:82px}.nx-market-spark{width:39px;flex-basis:39px}}
+
+.nx-profile{gap:14px}
+.nx-profile-hero{padding:19px;border:1px solid rgba(67,154,104,.38);border-radius:22px;background:linear-gradient(138deg,#10422b,#092419)}
+.nx-profile-account{display:flex;align-items:center;gap:13px}
+.nx-profile-account>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:6px}
+.nx-profile-account small{color:#9dbba8;font-size:9px;letter-spacing:.16em}
+.nx-profile-logo{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(215,179,91,.32);border-radius:50%;background:#153d29;color:#e5c76f;font-weight:900;font-size:20px}
+.nx-account-id{display:flex;align-items:center;gap:9px}
+.nx-account-id b{font-size:17px}
+.nx-account-id button{width:30px;height:30px;padding:0;border:1px solid rgba(132,181,149,.2);border-radius:9px;background:rgba(210,230,216,.08);color:#dbe9df}
+.nx-verified{width:max-content;border-radius:18px;background:rgba(32,183,127,.16);padding:5px 9px;color:#74dcae;font-size:8px;font-weight:900}
+.nx-profile-total{position:relative;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+.nx-profile-total small{display:block;color:#a3bba9;font-size:11px}
+.nx-profile-total>b{display:block;margin-top:5px;font-size:clamp(25px,7vw,33px)}
+.nx-profile-total>span{display:block;margin-top:5px;color:#9bb4a4;font-size:10px}
+.nx-profile-panel,.nx-menu-panel{overflow:hidden;border:1px solid rgba(123,157,133,.18);border-radius:18px;background:#0c1e13}
+.nx-profile-panel{padding:14px}
+.nx-panel-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.nx-panel-heading>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px}
+.nx-panel-heading b{font-size:13px}
+.nx-panel-heading small{color:#819487;font-size:9px}
+.nx-panel-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:12px;background:rgba(34,191,143,.1);color:#26d59d;font-size:17px}
+.nx-status{width:max-content;padding:5px 9px;border-radius:20px;font-size:8px;font-weight:900}
+.nx-status.settled{background:rgba(26,189,136,.14);color:#22d09a}
+.nx-status.pending{background:rgba(212,166,64,.15);color:#e6bb5e}
+.nx-profile-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid rgba(128,160,137,.13);font-size:11px}
+.nx-profile-row>span{color:#879b8d}
+.nx-profile-row>b{font-size:11px}
+.nx-account-value{display:flex;align-items:center;gap:8px}
+.nx-account-value b{font-size:11px}
+.nx-account-value button{padding:0;border:0;background:transparent;color:#97ac9d;font-size:16px}
+.nx-account-note{margin-top:8px;padding:11px;border:1px solid rgba(191,146,49,.23);border-radius:13px;background:rgba(156,114,24,.08);color:#a9b8ac;font-size:9px;line-height:1.5}
+.nx-empty-account{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 8px;text-align:center}
+.nx-empty-account b{font-size:11px}
+.nx-empty-account small{max-width:250px;color:#87998d;font-size:9px;line-height:1.5}
+.nx-empty-account button{padding:8px 14px;border:1px solid rgba(31,193,143,.25);border-radius:11px;background:rgba(31,193,143,.08);color:#29d4a0;font-size:10px}
+.nx-profile-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nx-profile-actions button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border:1px solid rgba(127,162,139,.18);border-radius:14px;background:#10241a;color:#eff5ef;font-size:10px}
+.nx-profile-actions i{font-size:21px;color:#20d1a0;font-style:normal}
+.nx-profile-actions button:nth-child(2) i{color:#e6be4f}
+.nx-profile-actions button:nth-child(3) i{color:#5bc6d2}
+.nx-menu-panel{padding:0}
+.nx-menu-heading{display:flex;flex-direction:column;gap:3px;padding:13px 15px;border-bottom:1px solid rgba(128,160,137,.13)}
+.nx-menu-heading b{font-size:13px}
+.nx-menu-heading small{font-size:9px;color:#84988b}
+.nx-menu-panel>button{display:flex;align-items:center;gap:11px;width:100%;padding:11px 15px;border:0;border-bottom:1px solid rgba(128,160,137,.11);background:transparent;color:#e7f1e9;text-align:left}
+.nx-menu-panel>button>span:first-child{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#0d1b12;color:#aabaae;font-size:17px}
+.nx-menu-panel>button>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px}
+.nx-menu-panel>button b{font-size:10px}
+.nx-menu-panel>button small{color:#819487;font-size:8px}
+.nx-menu-panel>button>i{color:#829588;font-size:18px;font-style:normal}
+.nx-security{display:flex;align-items:flex-start;gap:11px;padding:13px;border:1px solid rgba(31,177,119,.22);border-radius:16px;background:rgba(20,107,69,.08)}
+.nx-security>span{width:33px;height:33px;display:grid;place-items:center;border-radius:10px;background:rgba(30,191,140,.11);color:#26d39d;font-size:19px}
+.nx-security>div{display:flex;flex:1;flex-direction:column;gap:4px}
+.nx-security b{font-size:11px}
+.nx-security small{color:#899f8e;font-size:9px;line-height:1.5}
+.nx-logout{width:100%;padding:12px;border:1px solid rgba(226,70,80,.22);border-radius:14px;background:rgba(132,32,41,.09);color:#e76671;font-size:11px}
 </style></head>
 <body><header class="top"><div class="wrap topin"><div class="brand"><div class="brandmark">N</div><div>NEXUS<small>NEXUSTRADE</small></div></div><div class="row"><span id="live-status" class="status">SANDBOX</span><span id="whoami" class="pill">Guest</span></div></div></header><main id="app" class="wrap main"><div class="empty">Memuat NexusTrade…</div></main><nav id="bottom" class="bottom"><div class="bottomin"><button class="navbtn active" data-nav="home"><b>⌂</b>Home</button><button class="navbtn" data-nav="transactions"><b>⇄</b>Transaksi</button><button class="navbtn" data-nav="trade"><b>⌁</b>Trade</button><button class="navbtn" data-nav="profile"><b>◉</b>Profile</button></div></nav><div id="toast" class="toast hidden"></div>
 <script>
@@ -381,7 +438,7 @@ function maskPrivateValue(value,show){
   if(text.length<=4)return '••••';
   return text.slice(0,2)+'••••••'+text.slice(-4);
 }
-function profileView(){
+function legacyProfileView(){
   const phone=String(state.user.phone||state.user.email||'');
   const account=String(state.user.account_number||'');
   const bankInfo=account
@@ -392,7 +449,33 @@ function profileView(){
   const adminLinks=['admin','owner'].includes(state.user.role)?'<section class="card span12"><div class="row between"><div><h3>Administration</h3><div class="muted">Monitoring aktivitas dan persetujuan</div></div><button data-page="admin">Buka Admin</button></div>'+(state.user.role==='owner'?'<div class="actions"><button data-page="owner">Buka Owner Console</button></div>':'')+'</section>':'';
   return '<div class="kicker">ACCOUNT</div><h1 class="title">Profil & Keamanan</h1><div class="grid"><section class="card span6"><div class="brandmark">'+esc((state.user.display_name||'N')[0].toUpperCase())+'</div><h2>'+esc(state.user.display_name)+'</h2><div class="muted">Nomor WhatsApp: '+esc(maskPrivateValue(phone,state.showPhone))+'</div><div class="actions"><button type="button" class="ghost" data-reveal-phone>Lihat / Sembunyikan</button><button type="button" class="ghost" data-copy-value="'+esc(phone)+'">Salin Nomor</button></div><div class="actions"><span class="pill">'+esc(state.user.role.toUpperCase())+'</span><span class="pill">'+esc(state.user.status)+'</span><span class="pill">'+(Number(state.user.is_verified)===1?'TERVERIFIKASI':'BELUM TERVERIFIKASI')+'</span></div><form id="profile-form"><label>Nama tampilan</label><input name="name" value="'+esc(state.user.display_name)+'" required minlength="2"><button style="width:100%;margin-top:10px">Simpan Profil</button></form><button class="secondary" id="logout" style="width:100%;margin-top:12px">Keluar</button></section>'+
   '<section class="card span6"><h3>Ringkasan Wallet</h3><div class="tiny">Saldo IDR tersedia</div><div class="balance" style="font-size:28px">Rp '+money(idr.available,0)+'</div><div class="tiny">Saldo USDT tersedia</div><div class="balance" style="font-size:28px">'+money(usdt.available,4)+' USDT</div><div class="actions"><button data-page="deposit">Deposit</button><button class="secondary" data-page="withdraw">Withdraw</button></div><div class="actions"><button class="secondary" data-page="exchange">Transfer / Exchange</button><button class="secondary" data-page="transactions" data-tx-tab="history">Riwayat</button></div></section>'+bankInfo+
-  '<section class="card span12"><h3>Keamanan Akun</h3><form id="password-form"><label>Password saat ini</label><input name="currentPassword" type="password" autocomplete="current-password" required><label>Password baru (10–128 karakter)</label><input name="newPassword" type="password" autocomplete="new-password" minlength="10" maxlength="128" required><button style="width:100%;margin-top:12px">Ubah Password</button></form><p class="tiny">Setelah perubahan password, sesi akun ini akan diperbarui oleh server.</p></section>'+adminLinks+'</div>';
+  '<section class="card span12"><h3>Keamanan Akun</h3><form id="password-form"><label>Password saat ini</label><input name="currentPassword" type="password" autocomplete="current-password" required><label>Password baru (10–128 karakter)</label><input name="newPassword" type="password" autocomplete="new-password" minlength="10" maxlength="128" required><button style="width:100%;margin-top:12px">Ubah Password</button></form><p class="tiny">Setelah perubahan password, sesi akun ini akan diperbarui oleh server.</p></section>'+adminLinks+'</di
+function profileView(){
+ if(state.user&&state.user.role!=='user')return legacyProfileView();
+ const user=state.user||{}, phone=String(user.phone||user.email||''), account=String(user.account_number||'');
+ const isVerified=Number(user.is_verified)===1||user.is_verified===true;
+ const total=state.walletTotalIdr;
+ const usdt=state.wallet.find(function(w){return w.asset==='USDT';})||{available:0,locked:0};
+ const bank=account?
+  '<section class="nx-profile-panel"><div class="nx-panel-heading"><span class="nx-panel-icon">▤</span><span><b>Rekening Terikat</b><small>Informasi rekening yang terdaftar</small></span><strong class="nx-status settled">TERKAIT</strong></div>'+
+  '<div class="nx-profile-row"><span>Bank / E-Wallet</span><b>'+esc(user.bank||'—')+'</b></div>'+
+  '<div class="nx-profile-row"><span>Nomor rekening</span><div class="nx-account-value"><b>'+esc(maskPrivateValue(account,state.showBankAccount))+'</b><button type="button" data-reveal-bank aria-label="Tampilkan / sembunyikan">◉</button><button type="button" data-copy-value="'+esc(account)+'" aria-label="Salin nomor rekening">▢</button></div></div>'+
+  '<div class="nx-profile-row"><span>Atas nama</span><b>'+esc(user.account_name||'—')+'</b></div>'+
+  '<div class="nx-account-note">Rekening ini mengikuti pengaturan rekening terikat aplikasi dan digunakan pada proses penarikan.</div></section>'
+  :'<section class="nx-profile-panel"><div class="nx-panel-heading"><span class="nx-panel-icon">▤</span><span><b>Rekening Terikat</b><small>Informasi rekening yang terdaftar</small></span><strong class="nx-status pending">BELUM ADA</strong></div><div class="nx-empty-account"><b>Rekening belum terhubung</b><small>Informasi rekening akan muncul setelah mengikuti proses deposit pertama.</small><button type="button" data-page="deposit">Buka Deposit</button></div></section>';
+ return '<div class="nx-page nx-profile"><header class="nx-page-title"><span><small>NEXUSTRADE ++</small><b>Profil &amp; Dompet</b></span><strong>Akun Saya</strong></header>'+
+ '<section class="nx-profile-hero"><div class="nx-profile-account"><span class="nx-profile-logo">N</span><div><small>NOMOR AKUN</small><div class="nx-account-id"><b>'+esc(maskPhone(phone))+'</b><button type="button" data-copy-value="'+esc(phone)+'" aria-label="Salin nomor akun">▢</button></div><span class="nx-verified">'+(isVerified?'◈ TERVERIFIKASI':'◈ BELUM TERVERIFIKASI')+'</span></div></div>'+
+ '<div class="nx-profile-total"><small>Total estimasi aset</small><b>'+(total===null||!Number.isFinite(Number(total))?'—':'Rp '+money(total,0))+'</b><span>Perkiraan setara '+money(Number(usdt.available||0)+Number(usdt.locked||0),4)+' USDT</span><i>▣</i></div></section>'+
+ bank+
+ '<section class="nx-profile-actions"><button type="button" data-page="deposit"><i>↓</i><b>Deposit</b></button><button type="button" data-page="withdraw"><i>↑</i><b>Withdraw</b></button><button type="button" data-page="exchange"><i>⇄</i><b>Transfer</b></button></section>'+
+ '<section class="nx-menu-panel"><div class="nx-menu-heading"><b>Menu Akun</b><small>Akses cepat ke layanan akun</small></div>'+
+ '<button type="button" data-page="transactions" data-tx-tab="history"><span>▤</span><span><b>Riwayat Transaksi</b><small>Lihat seluruh aktivitas saldo</small></span><i>›</i></button>'+
+ '<button type="button" data-page="deposit"><span>↓</span><span><b>Deposit IDR</b><small>Kirim bukti pembayaran</small></span><i>›</i></button>'+
+ '<button type="button" data-page="exchange"><span>⇄</span><span><b>Penukaran Mata Uang</b><small>Konversi antar aset</small></span><i>›</i></button>'+
+ '<button type="button" data-page="withdraw"><span>↑</span><span><b>Withdraw</b><small>Ajukan penarikan saldo</small></span><i>›</i></button></section>'+
+ '<section class="nx-security"><span>♢</span><div><b>Keamanan Akun</b><small>Jaga kerahasiaan kata sandi dan kode verifikasi. Nomor rekening ditampilkan tersamarkan sampai Anda memilih untuk melihatnya.</small></div></section>'+
+ '<button type="button" id="logout" class="nx-logout">⇥ Keluar dari Akun</button></div>';
+}v>';
 }
 function applyAdminTab(){const active=state.adminTab||'dashboard';$$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});}
 function render(){const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');document.body.classList.toggle('auth-screen',!state.user);$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';$('#live-status').textContent=state.user?(state.marketLive?(state.marketStale?'MARKET STALE':'LIVE TICKER'):'MARKET UNAVAILABLE'):state.portal==='admin'?'ADMIN PORTAL':state.portal==='owner'?'OWNER PORTAL':'SANDBOX';document.title=state.user?'NexusTrade | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | NexusTrade':state.portal==='owner'?'Owner Login | NexusTrade':'NexusTrade | NEXUS';if(!state.user){$('#bottom').style.display='none';app.innerHTML=authView();return}$('#bottom').style.display=userArea?'block':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket();if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
