@@ -203,7 +203,7 @@ test('deposit evidence validates actual JPEG, PNG and WEBP file signatures', () 
 
 
 test('read-only trade market endpoint supports Binance candles, depth, ticker and Kraken fallback', () => {
-  assert.ok(worker.includes("import { getLiveTradeMarketData } from './market-data.js'"));
+  assert.ok(worker.includes("import { getLiveMarketSnapshot, getLiveTradeMarketData } from './market-data.js'"));
   assert.ok(worker.includes("url.searchParams.get('symbol')"));
   assert.ok(worker.includes("url.searchParams.get('interval')"));
   assert.ok(worker.includes("await getLiveTradeMarketData(requestedSymbol, interval)"));
