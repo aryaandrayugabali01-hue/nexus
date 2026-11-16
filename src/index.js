@@ -339,7 +339,7 @@ async function routeApi(request, env, ctx) {
     }
     return json({ ok: true, ...(await marketData()), tradingMode: 'SANDBOX' });
   }
-  const control=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();const paused=Number(control?.is_paused||0)===1;if(paused&&method!=='GET'&&!path.startsWith('/api/admin/')&&!path.startsWith('/api/owner/')&&path!=='/api/auth/login'&&path!=='/api/auth/logout')return fail('Aktivitas transaksi pengguna sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
+  const control=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();const paused=Number(control?.is_paused||0)===1;const pauseExemptPaths=['/api/auth/login','/api/auth/logout','/api/admin/login','/api/admin/logout','/api/owner/login','/api/owner/logout'];const ownerResume=path==='/api/owner/system'&&method==='POST';if(paused&&method!=='GET'&&!pauseExemptPaths.includes(path)&&!ownerResume)return fail('Seluruh aktivitas aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
 
   if (path === '/api/auth/register' && method === 'POST') {
     const registrationIp = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -413,7 +413,7 @@ async function routeApi(request, env, ctx) {
   }
   if (path === '/api/admin/login' && method === 'GET') {
     const user = await currentUser(request, env, 'nexus_admin_session');
-    return user && ['admin','owner'].includes(user.role) ? json({ ok: true, authenticated: true, user }) : fail('Sesi Admin tidak aktif.', 401, 'UNAUTHENTICATED');
+    return user && user.role === 'admin' ? json({ ok: true, authenticated: true, user }) : fail('Sesi Admin tidak aktif.', 401, 'UNAUTHENTICATED');
   }
   if (path === '/api/admin/login' && method === 'POST') return await controlLogin(request, env, 'admin');
   if (path === '/api/admin/logout' && method === 'POST') {
@@ -667,14 +667,7 @@ async function routeApi(request, env, ctx) {
   }
 
   if (path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) {
-    requireRole(user);
-    if (path === '/api/owner/users' && method === 'GET') {
-      requireRole(user, ['owner']);
-      const rows = await env.DB.prepare(`SELECT u.id,u.phone,u.display_name,u.role,u.status,u.created_at,
-        COALESCE((SELECT SUM(w.available_units+w.locked_units) FROM wallets w WHERE w.user_id=u.id AND w.asset='USDT'),0) AS total_units_usdt
-        FROM users u WHERE u.id<>? ORDER BY u.created_at DESC LIMIT 300`).bind(user.id).all();
-      return json({ ok: true, users: rows.results || [] });
-    }
+    requireRole(user, path.startsWith('/api/admin/') ? ['admin'] : ['owner']);
     if (path === '/api/owner/activity' && method === 'GET') {
       requireRole(user, ['owner']);
       const url = new URL(request.url);
@@ -948,7 +941,6 @@ async function routeApi(request, env, ctx) {
     }
     if(path.startsWith('/api/owner/deposits/')&&path.endsWith('/proof')&&method==='GET'){requireRole(user,['owner']);const id=path.split('/')[4];if(!/^[0-9a-f-]{36}$/i.test(id))return fail('ID deposit tidak valid.',400);const p=await env.DB.prepare('SELECT proof_data_url,status FROM deposit_requests WHERE id=? LIMIT 1').bind(id).first();if(!p?.proof_data_url)return fail('Bukti transfer tidak ditemukan.',404,'PROOF_NOT_FOUND');await audit(env,user,'DEPOSIT_PROOF_VIEWED','DEPOSIT',id,{scope:'owner',status:p.status},request);return json({ok:true,status:p.status,proofDataUrl:p.proof_data_url});}
     if(path.startsWith('/api/admin/users/')&&path.endsWith('/status')&&method==='POST'){requireRole(user,['admin']);const id=path.split('/')[4];const body=await readJson(request);const status=String(body.status||'').toUpperCase();if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');const target=await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(id).first();if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');if(target.id===user.id||target.role!=='user')return fail('Admin hanya dapat mengubah status akun User.',403,'ROLE_CHANGE_FORBIDDEN');if(target.status!==status){await env.DB.prepare("UPDATE users SET status=?,updated_at=? WHERE id=? AND role='user'").bind(status,new Date().toISOString(),id).run();await audit(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request);}return json({ok:true,status,changed:target.status!==status});}
-    if(path.startsWith('/api/owner/users/')&&path.endsWith('/status')&&method==='POST'){requireRole(user,['owner']);const id=path.split('/')[4];const body=await readJson(request);const status=String(body.status||'').toUpperCase();if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');const target=await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(id).first();if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');if(target.id===user.id||target.role==='owner')return fail('Akun Owner tidak dapat dibekukan.',403,'ROLE_CHANGE_FORBIDDEN');if(target.status!==status){await env.DB.prepare('UPDATE users SET status=?,updated_at=? WHERE id=?').bind(status,new Date().toISOString(),id).run();await audit(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request);}return json({ok:true,status,changed:target.status!==status});}
     if(path==='/api/owner/system'&&method==='GET'){requireRole(user,['owner']);const x=await env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM system_control WHERE singleton_id=1').first();return json({ok:true,system:{paused:Number(x?.is_paused||0)===1,reason:x?.reason||'',updatedBy:x?.updated_by||null,updatedAt:x?.updated_at||null}});}
     if(path==='/api/owner/system'&&method==='POST'){requireRole(user,['owner']);const body=await readJson(request);const paused=body.paused===true||String(body.paused||'').toLowerCase()==='true';const reason=String(body.reason||'').trim().slice(0,180);if(paused&&reason.length<5)return fail('Alasan pause minimal 5 karakter.',400,'PAUSE_REASON_REQUIRED');const now=new Date().toISOString();const old=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();await env.DB.prepare('UPDATE system_control SET is_paused=?,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1').bind(paused?1:0,paused?reason:'',user.id,now).run();await audit(env,user,paused?'SYSTEM_PAUSED':'SYSTEM_RESUMED','SYSTEM','1',{previousPaused:Number(old?.is_paused||0)===1,paused,reason:paused?reason:''},request);return json({ok:true,system:{paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now}});}
     if(path==='/api/admin/audit'&&method==='GET'){requireRole(user,['admin']);const logs=await env.DB.prepare("SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id WHERE a.actor_user_id=? OR a.actor_user_id IN (SELECT id FROM users WHERE role='admin') ORDER BY a.created_at DESC LIMIT 200").bind(user.id).all();return json({ok:true,logs:logs.results||[]});}
@@ -956,17 +948,6 @@ async function routeApi(request, env, ctx) {
       requireRole(user, ['owner']);
       const rows = await env.DB.prepare(`SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id ORDER BY a.created_at DESC LIMIT 300`).all();
       return json({ ok: true, logs: rows.results || [] });
-    }
-    if (path === '/api/owner/roles' && method === 'POST') {
-      requireRole(user, ['owner']);
-      const body = await readJson(request);
-      const targetId = String(body.userId || '');
-      const role = String(body.role || '').toLowerCase();
-      if (!targetId || !['user', 'admin'].includes(role) || targetId === user.id) return fail('Perubahan role tidak valid.');
-      const target=await env.DB.prepare('SELECT id,role FROM users WHERE id=? LIMIT 1').bind(targetId).first();if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');if(target.role==='owner')return fail('Role Owner dilindungi.',403,'OWNER_ROLE_PROTECTED');
-      await env.DB.prepare('UPDATE users SET role=?,updated_at=? WHERE id=?').bind(role, new Date().toISOString(), targetId).run();
-      await audit(env, user, 'USER_ROLE_CHANGED', 'USER', targetId, { role }, request);
-      return json({ ok: true, role });
     }
     return fail('Endpoint admin tidak ditemukan.', 404, 'NOT_FOUND');
   }

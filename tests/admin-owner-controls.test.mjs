@@ -43,8 +43,10 @@ test('Owner pause/resume is backed by an additive singleton migration', () => {
   assert.match(migration, /INSERT OR IGNORE INTO system_control/);
   assert.match(worker, /api\/owner\/system/);
   assert.match(worker, /SYSTEM_PAUSED/);
+  assert.match(worker, /pauseExemptPaths=.*api\/admin\/login.*api\/owner\/login/);
+  assert.match(worker, /ownerResume=path===['\"]\/api\/owner\/system['\"]&&method===['\"]POST['\"]/);
   assert.match(ui, /owner-system-form/);
-  assert.match(ui, /Pause Aktivitas Transaksi User/);
+  assert.match(ui, /Pause Seluruh Aplikasi/);
   assert.match(ui, /Resume Aplikasi/);
 });
 
