@@ -1,0 +1,3 @@
+# Required for local owner bootstrap. Keep the actual .dev.vars private.
+NEXUS_BOOTSTRAP_KEY=replace-with-a-long-random-one-time-key
+NEXUS_SANDBOX=true
