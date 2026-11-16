@@ -67,9 +67,16 @@ function tradeView(){
  '<section class="card span12"><div class="row between"><b>Posisi Saya</b><button class="ghost" data-refresh>Refresh</button></div>'+(positionRows||'<div class="empty">Belum ada posisi trading.</div>')+'</section></div>';
 }
 function assetPrice(base){return state.market.find(x=>x.base===base)?.price||1}
+function applyWalletMarketPrices(){
+  state.wallet=state.wallet.map(function(row){
+    if(row.asset==='USDT')return {...row,price_usdt:1};
+    const quote=state.market.find(function(item){return item.base===row.asset;});
+    const price=Number(quote&&quote.price);
+    return {...row,price_usdt:state.marketLive&&Number.isFinite(price)&&price>0?price:0};
+  });
+}
 async function refresh(){
-  const tasks=[];
-  tasks.push(api('/api/market').then(function(data){state.market=Array.isArray(data.markets)?data.markets:[];state.marketLive=data.isLive===true;}).catch(function(){state.market=[];state.marketLive=false;}));
+  const marketTask=api('/api/market').then(function(data){state.market=Array.isArray(data.markets)?data.markets:[];state.marketLive=data.isLive===true;}).catch(function(){state.market=[];state.marketLive=false;});
   if(state.user&&state.portal==='user'){
     const results=await Promise.allSettled([api('/api/wallet'),api('/api/transactions'),api('/api/trading/positions')]);
     if(results[0].status==='fulfilled'){state.wallet=Array.isArray(results[0].value.wallets)?results[0].value.wallets:[];state.walletError='';}
@@ -79,7 +86,10 @@ async function refresh(){
     if(results[2].status==='fulfilled'){state.positions=Array.isArray(results[2].value.positions)?results[2].value.positions:[];state.positionsError='';}
     else state.positionsError=results[2].reason&&results[2].reason.message||'Posisi belum dapat dimuat.';
   }else{state.wallet=[];state.transactions=[];state.positions=[];}
-  await Promise.all(tasks);
+  applyWalletMarketPrices();
+  render();
+  await marketTask;
+  applyWalletMarketPrices();
   render();
 }
 function nav(){return \`<div class="kicker">NEXUS MARKETS</div><div class="title">Pasar bergerak. <span style="color:var(--gold)">Tetap terukur.</span></div><p class="muted">Terminal aset digital dengan dompet multi-aset dan simulasi trading dalam satu ruang kerja.</p>\`}
