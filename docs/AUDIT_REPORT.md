@@ -206,3 +206,44 @@ Satu baris pengguna adalah akun kontrol Admin berstatus ACTIVE, bukan akun User 
 
 ### Remaining release gate
 The code validation and Worker deployment have succeeded, but **NexusTrade is not certified for live financial use**. The final acceptance step requires the account holder to test the Owner and Admin portals with the secrets already configured in Cloudflare, and to carry out Android-based role/access checks. Do not send secret values in chat. Any real deposit/payout/broker integration must remain disabled until an actual provider is configured and tested.
+
+
+## UI portal routing and Android layout audit (16 November 2026)
+
+### Final portal behavior
+
+The previous shared login page exposed three role buttons. Those selectors have been removed. Role identity is now read directly from the requested URL:
+
+| URL | Portal shown | Authentication request |
+|---|---|---|
+| `/` | User login and registration | `/api/auth/login`, `/api/auth/register` |
+| `/admin`, `/admin/`, `/admin/login` | Admin login / Admin Console | `/api/admin/login` |
+| `/owner`, `/owner/`, `/owner/login` | Owner login / Owner Console | `/api/owner/login` |
+
+The older `/admin/login` and `/owner/login` URLs remain supported as aliases. User, Admin and Owner sessions remain separate.
+
+### UI changes
+
+- Removed the User/Admin/Owner selector from the login page and its client click handler.
+- Changed the portal kicker, page title, header status and login copy to reflect the requested portal.
+- Hides User bottom navigation whenever an Admin or Owner control session is active.
+- Added a direct **Keluar** action to both Admin and Owner consoles; logout returns to the same portal's login route.
+- Added actual horizontal overflow handling for the Owner transaction table on narrow screens.
+- Kept the eight Admin tabs horizontally scrollable on small screens.
+- Adjusted the login card width and vertical spacing for mobile viewports.
+
+### Validation performed
+
+- Rendered Admin, Owner and User login forms separately; the portal title and expected form fields were correct, with no role selector in any form.
+- Executed the browser JavaScript parser against the final rendered HTML script; syntax passed after correcting the escaped route regex.
+- Exercised the URL resolver for `/admin`, `/admin/`, `/admin/login`, `/owner`, `/owner/`, `/owner/login`, and `/`; all resolved to the expected role.
+- Source files in Worker content were compared with GitHub `main`; backend and UI matched exactly.
+- Deployment after the correction: Worker `nexus`, deployment `83cd3bea-7d8c-41c6-ae6e-1c7ad7fb5316`, version `58b5d117-43f6-44db-8829-a3e0ca8f5b87`, 100% traffic.
+- The update used the Cloudflare content-only upload endpoint. D1 binding, secret bindings, observability settings, domain association and D1 contents were rechecked after deployment and remained present.
+- Migration history remains 0001–0005. No D1 migration or transaction data was changed during this UI correction.
+
+### Verification boundaries
+
+The connected inspection runtime blocks direct HTTP requests to `nexustrade.web.id`, so response codes for the public `/admin` and `/owner` pages could not be measured from this session. Cloudflare confirms the custom domain is enabled for Worker `nexus`, and the deployed source contains the new route handling.
+
+The repository test suite includes the new `tests/portal-routing-ui.test.mjs` assertions. The GitHub connector did not expose the latest workflow step logs or an independently retrievable `npm test` summary for this push. The browser script parser and portal-render/resolver checks were therefore executed directly during this audit; a physical Android-device acceptance test remains **BELUM DAPAT DIVERIFIKASI**.
