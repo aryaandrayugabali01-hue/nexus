@@ -18,7 +18,8 @@ ShariaEarn++ runs separately on Neon PostgreSQL under a different owner, provide
 This release is a **sandbox trading application**. It supports registration, login/session, profile, multi-asset wallet, immutable ledger, deposit/withdrawal approval queue, asset exchange, Long/Short trade simulation, server-calculated P&L/settlement, admin controls, owner tools and audit logs.
 
 - New accounts receive a clearly labelled 10,000 USDT sandbox balance. It has no cash value and cannot be withdrawn.
-- Market prices use Binance public ticker data when available; a labelled sample feed is used if the public feed is unavailable.
+- Market ticker prices use live Kraken, Binance Spot (including `data-api.binance.vision`), then CoinGecko in that order. The Worker caches validated snapshots for 5 seconds and can display the last validated snapshot for up to 60 seconds when providers are unavailable. No sample/demo price is returned as a live market quote.
+- Wallet balances are read directly from Cloudflare D1 and are independent from market-data providers. The User Home and other account pages render even when all public market providers are offline; only market valuation/trading actions that require a current quote are restricted.
 - Long/Short orders are simulated and are not sent to a broker or exchange.
 - IDR deposit requests require a transfer receipt image (JPG/PNG/WEBP, compressed to 512 KiB), payment method, and first-deposit bank/account-owner details. The first accepted deposit binds the user's withdrawal bank account. The receipt is stored in a protected D1 field and returned only through the authenticated Admin API. A deposit stays PENDING and credits the IDR ledger only after Admin approval.
 - IDR withdrawals are available only after the first-deposit bank account is bound. The request moves the whole-rupiah amount from available to locked IDR balance. Admin approval settles the internal hold; actual bank payout remains manual and external.
@@ -34,7 +35,7 @@ This is for functional evaluation, not real-money trading or payments.
 - User login: WhatsApp phone number + password. Phone numbers are normalized to the local Indonesian format before lookup. Registration follows the reference flow: phone confirmation step, password, and required invite code.
 - Admin and Owner use separate login pages (`/admin/login` and `/owner/login`) with `ADMIN_USERNAME`/`ADMIN_PASSWORD` and `OWNER_USERNAME`/`OWNER_PASSWORD` Cloudflare Secrets. They receive distinct role sessions, mapped to internal control-account records for audit, approval and settlement.
 - A unique phone column is the user identity. A synthetic internal email remains only to satisfy the pre-existing database constraint; it is not used for login or shown as a contact address.
-- Passwords: PBKDF2-SHA256 hashes, 210,000 iterations
+- Passwords: PBKDF2-SHA256 hashes, 100,000 iterations, matching the Cloudflare Workers Web Crypto runtime limit
 - Sessions: random opaque tokens; only SHA-256 hashes stored in D1
 - Ledger: fixed-point integer amounts with 8 decimal places for crypto/stablecoin assets; IDR is stored as whole rupiah, append-only triggers
 - Mutations: mandatory `Idempotency-Key`, payload hash binding, replay protection
