@@ -617,6 +617,10 @@ async function routeApi(request, env, ctx) {
         return fail('Margin hasil perhitungan berada di luar batas wallet.', 400, 'INVALID_MARGIN');
       }
       const marginUnits = parseUnits(margin.toFixed(4)), quantityUnits = Math.round(quantity * UNIT);
+      if (quantityUnits <= 0) {
+        await releaseIdempotency(env, user.id, ticket);
+        return fail('Jumlah tangan terlalu kecil untuk presisi aset yang didukung.', 400, 'QUANTITY_BELOW_PRECISION');
+      }
       const legacyLeverage = Math.max(1, Math.min(10, Math.round(multiplier))), feeUnits = 0;
       const id = uuid(), now = new Date().toISOString();
       const batch = await env.DB.batch([
