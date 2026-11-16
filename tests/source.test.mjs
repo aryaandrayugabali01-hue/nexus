@@ -9,6 +9,7 @@ const schema = await readFile(new URL('../migrations/0001_initial.sql', import.m
 const idemSchema = await readFile(new URL('../migrations/0002_idempotency.sql', import.meta.url), 'utf8');
 const whatsappAuthSchema = await readFile(new URL('../migrations/0003_whatsapp_auth.sql', import.meta.url), 'utf8');
 const idrSchema = await readFile(new URL('../migrations/0004_idr_deposit_proof_trade_settlement.sql', import.meta.url), 'utf8');
+const accountSecuritySchema = await readFile(new URL('../migrations/0006_account_review_audit_immutability.sql', import.meta.url), 'utf8');
 
 test('Nexus identity and independent Worker/D1 configuration', async () => {
   const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
@@ -144,8 +145,12 @@ test('Separate Admin and Owner login portals use Cloudflare credentials and role
   assert.ok(worker.includes("path === '/api/owner/login' && method === 'POST'"));
   assert.ok(worker.includes('ADMIN_USERNAME'));
   assert.ok(worker.includes('OWNER_USERNAME'));
-  assert.ok(worker.includes("url.pathname === '/admin/login'"));
-  assert.ok(worker.includes("url.pathname === '/owner/login'"));
+  // Portal paths are normalized before matching; aliases and trailing slashes are supported.
+  assert.ok(worker.includes("const pagePath=url.pathname.replace(/\\/+$/,'')||'/';"));
+  assert.ok(worker.includes("pagePath === '/admin'"));
+  assert.ok(worker.includes("pagePath === '/owner'"));
+  assert.ok(worker.includes("pagePath === '/admin/login'"));
+  assert.ok(worker.includes("pagePath === '/owner/login'"));
   assert.ok(worker.includes('function ensureControlUser'));
   assert.ok(worker.includes("role: role"));
   assert.ok(APP_HTML.includes('Admin Login'));
@@ -153,4 +158,12 @@ test('Separate Admin and Owner login portals use Cloudflare credentials and role
   assert.ok(APP_HTML.includes('name="username"'));
   assert.ok(APP_HTML.includes("const needsIdem="));
   assert.ok(APP_HTML.includes("needsIdem?idemFor"));
+});
+
+
+test('first bank binding verifies only after deposit approval and audit logs are immutable', () => {
+  assert.match(accountSecuritySchema, /AFTER INSERT ON deposit_requests[\\s\\S]*?SET is_verified = 0/);
+  assert.match(accountSecuritySchema, /AFTER UPDATE OF status ON deposit_requests[\\s\\S]*?OLD.status = 'PENDING' AND NEW.status = 'APPROVED'[\\s\\S]*?SET is_verified = 1/);
+  assert.match(accountSecuritySchema, /BEFORE UPDATE ON audit_logs/);
+  assert.match(accountSecuritySchema, /BEFORE DELETE ON audit_logs/);
 });
