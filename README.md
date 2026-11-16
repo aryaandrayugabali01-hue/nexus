@@ -42,7 +42,7 @@ This is for functional evaluation, not real-money trading or payments.
 - Trading: server-side sandbox P&L and settlement, leverage capped at 10x
 - UI: responsive mobile-first Home, Transaksi, Trade, Profile navigation
 
-The Git repository stores compressed source snapshots in `src/*.js.gz.b64`. The restore script recreates readable JavaScript source before tests, local development or deployment. The ZIP distribution includes both readable source modules and the restore bundles.
+The readable modules `src/index.js` and `src/ui.js` are the canonical source. `npm run source:pack` regenerates the compressed distribution snapshots in `src/*.js.gz.b64` before tests, local development, CI packaging and deployment, so an older bundle can never overwrite a newer source fix. The ZIP distribution includes both readable source modules and the restore bundles.
 
 ## Local setup
 
