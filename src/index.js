@@ -378,7 +378,9 @@ async function routeApi(request, env, ctx) {
         return fail(error instanceof Error ? error.message : 'Data pasar live tidak tersedia.', Number(error?.status) || 503, error?.code || 'MARKET_DATA_UNAVAILABLE');
       }
     }
-    return json({ ok: true, ...(await marketData()), tradingMode: 'SANDBOX' });
+    const publicMarket = await marketData();
+    if (publicMarket.isLive !== true) return json({ ok: true, source: 'UNAVAILABLE', isLive: false, updatedAt: null, markets: [], tradingMode: 'SANDBOX', marketAvailable: false });
+    return json({ ok: true, ...publicMarket, tradingMode: 'SANDBOX', marketAvailable: true });
   }
   const control=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();const paused=Number(control?.is_paused||0)===1;const pauseExemptPaths=['/api/auth/login','/api/auth/logout','/api/admin/login','/api/admin/logout','/api/owner/login','/api/owner/logout'];const ownerResume=path==='/api/owner/system'&&method==='POST';if(paused&&method!=='GET'&&!pauseExemptPaths.includes(path)&&!ownerResume)return fail('Seluruh aktivitas aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
 
