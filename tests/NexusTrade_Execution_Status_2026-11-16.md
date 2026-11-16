@@ -101,3 +101,42 @@ Migrasi diuji menggunakan SQLite lokal: skenario deposit pertama PENDING, approv
 - **BELUM SELESAI:** redesign UI, trading PAXG dan market-data penuh, registry undangan, perbaikan password/proof/idempotency/pause, sinkronisasi migration ke repository, CI ulang.
 - **TERHAMBAT:** GitHub push karena izin token hanya `pull`; deployment workflow otomatis saat ini berhenti pada validation. Integrasi uang nyata tidak tersedia.
 - **STATUS PRODUKSI:** Worker aktif 100%, tetapi aplikasi belum lulus penerimaan akhir dan hanya layak untuk sandbox terbatas. Jangan mempresentasikan saldo simulasi atau trading sebagai dana/eksekusi riil.
+
+
+---
+
+## Pembaruan eksekusi terkini — 16 November 2026, 21:45 WIB
+
+Bagian ini memperbarui status historis pada bagian sebelumnya. Data dan status pada bagian lama tetap dipertahankan sebagai catatan pemeriksaan sebelumnya.
+
+### Repository dan empat file referensi
+
+- Empat file yang ditempatkan pemilik di folder `tests/` telah ditemukan pada `main`: paket ZIP, laporan status, paket referensi audit/prompt, dan `shar.md`.
+- Paket ZIP berisi migrasi `0006_account_review_audit_immutability.sql`, patch koreksi assertion CI, dan laporan status.
+- Koneksi GitHub pemilik repository telah diverifikasi dengan akun `aryaandrayugabali01-hue`; izin repository menunjukkan `admin=true` dan `push=true`.
+- Commit aplikasi terkini pada saat pembaruan ini: `fa93fd2cffe98c18129b1ccaad0efd823a4e8997`.
+
+### CI dan deployment yang telah diverifikasi
+
+- Workflow GitHub Actions: `43887739858`.
+- Commit yang diuji: `fa93fd2cffe98c18129b1ccaad0efd823a4e8997`.
+- Validasi: `npm run check` dan `npm test` berhasil.
+- Hasil tes: **43 PASS, 0 FAIL**.
+- Job `deploy` berhasil, termasuk langkah `Apply D1 migrations` dan `Deploy Worker`.
+- Cloudflare Worker `nexus`: versi **63**, version ID `3e4d9c59-25f5-47f7-997f-5c6134f5a82b`, deployment ID `9bf3b344-b698-4d5e-9b47-3bc2a754319e`, traffic 100%.
+- Binding `DB` dan secret bindings Admin, Owner, serta Bootstrap tetap terpasang.
+
+### Kondisi D1 setelah deployment
+
+- Migrasi `0001` sampai `0007` telah tercatat pada database produksi.
+- Registry undangan: **5 kode hash tersimpan, 5 aktif, 0 pemakaian**. Pemeriksaan SHA-256 lokal cocok dengan kelima kode yang ditetapkan pemilik. Kode asli tidak disimpan dalam tabel.
+- Trigger database yang terverifikasi: dua trigger penundaan/approval verifikasi rekening dan dua trigger append-only audit log.
+- Data saat pemeriksaan: 2 akun kontrol (Admin dan Owner), 0 wallet, 0 ledger, 0 deposit, dan 5 audit log. Belum ada transaksi User yang dapat digunakan untuk uji end-to-end.
+
+### Status produk setelah pembaruan
+
+**Sudah diterapkan dan dideploy:** perbaikan assertion portal CI, migrasi verifikasi rekening/audit log, registry lima undangan berbasis hash, validasi signature bukti deposit, dan proteksi agar rekening pertama belum verified sebelum deposit disetujui.
+
+**Masih belum selesai:** penyelarasan UI User/Admin/Owner dengan screenshot, terminal trading hands/multiplier, candle dan order book live yang sama dengan referensi, penyelarasan detail settlement dan notifikasi, pemulihan idempotency, kebijakan password, serta pengujian browser Android.
+
+**Batas produksi:** integrasi broker, pembayaran, verifikasi transfer bank otomatis, payout, dan custody masih `NOT_CONFIGURED`. Worker aktif bukan berarti sistem telah siap menerima dana atau menjalankan order nyata. Status penerimaan akhir tetap **BELUM SIAP PRODUKSI UANG NYATA**.
