@@ -713,24 +713,32 @@ async function routeApi(request, env, ctx) {
       return json(result);
     }
     if (path === '/api/admin/overview' && method === 'GET') {
-      const results = await Promise.all([
-        env.DB.prepare(`SELECT COUNT(*) AS users FROM users`).first(),
-        env.DB.prepare(`SELECT COUNT(*) AS open_positions FROM positions WHERE status='OPEN'`).first(),
-        env.DB.prepare(`SELECT COUNT(*) AS pending_deposits FROM deposit_requests WHERE status='PENDING'`).first(),
-        env.DB.prepare(`SELECT COUNT(*) AS pending_withdrawals FROM withdrawal_requests WHERE status='PENDING'`).first(),
-        env.DB.prepare(`SELECT COUNT(*) AS ledger_entries FROM ledger`).first()
-      ]);
-      return json({ ok: true, stats: { users: results[0].users, openPositions: results[1].open_positions, pendingDeposits: results[2].pending_deposits, pendingWithdrawals: results[3].pending_withdrawals, ledgerEntries: results[4].ledger_entries } });
-    }
-    if (path === '/api/admin/accounts' && method === 'GET') {
-      const rows = await env.DB.prepare(`SELECT u.id,u.phone,u.display_name,u.bank,u.account_number,u.account_name,u.is_verified,
-        COALESCE((SELECT SUM(w.available_units+w.locked_units) FROM wallets w WHERE w.user_id=u.id AND w.asset='USDT'),0) AS total_units_usdt,
-        COALESCE((SELECT SUM(w.available_units+w.locked_units) FROM wallets w WHERE w.user_id=u.id AND w.asset='IDR'),0) AS total_units_idr,
-        COALESCE((SELECT COUNT(*) FROM ledger l WHERE l.user_id=u.id),0) AS transaction_count
-        FROM users u WHERE u.account_number IS NOT NULL AND u.account_number<>'' ORDER BY u.created_at DESC LIMIT 300`).all();
-      return json({ ok: true, accounts: rows.results || [] });
-    }
-    if (path === '/api/admin/users' && method === 'GET') {
+    const row = await env.DB.prepare(`SELECT
+      (SELECT COUNT(*) FROM users) AS users,
+      (SELECT COUNT(*) FROM users WHERE is_verified=1) AS verified_users,
+      (SELECT COUNT(*) FROM users WHERE is_verified=0) AS unverified_users,
+      (SELECT COUNT(*) FROM users WHERE status='FROZEN') AS frozen_users,
+      (SELECT COUNT(*) FROM positions WHERE status='OPEN') AS open_positions,
+      (SELECT COUNT(*) FROM positions WHERE status='CLOSED') AS settled_trades,
+      (SELECT COUNT(*) FROM deposit_requests WHERE status='PENDING') AS pending_deposits,
+      (SELECT COUNT(*) FROM deposit_requests WHERE status='APPROVED') AS approved_deposits,
+      (SELECT COALESCE(SUM(amount_units),0) FROM deposit_requests WHERE status='APPROVED' AND asset='IDR') AS approved_deposit_idr,
+      (SELECT COUNT(*) FROM withdrawal_requests WHERE status='PENDING') AS pending_withdrawals,
+      (SELECT COUNT(*) FROM withdrawal_requests WHERE status='APPROVED') AS approved_withdrawals,
+      (SELECT COALESCE(SUM(amount_units),0) FROM withdrawal_requests WHERE status='APPROVED' AND asset='IDR') AS approved_withdrawal_idr,
+      (SELECT COUNT(*) FROM ledger) AS ledger_entries,
+      (SELECT COALESCE(SUM(available_units+locked_units),0) FROM wallets WHERE asset='USDT') AS wallet_usdt_units,
+      (SELECT COALESCE(SUM(available_units+locked_units),0) FROM wallets WHERE asset='IDR') AS wallet_idr
+    `).first();
+    return json({ ok: true, stats: {
+      users: Number(row?.users||0), verifiedUsers: Number(row?.verified_users||0), unverifiedUsers: Number(row?.unverified_users||0), frozenUsers: Number(row?.frozen_users||0),
+      openPositions: Number(row?.open_positions||0), settledTrades: Number(row?.settled_trades||0),
+      pendingDeposits: Number(row?.pending_deposits||0), approvedDeposits: Number(row?.approved_deposits||0), approvedDepositIdr: Number(row?.approved_deposit_idr||0),
+      pendingWithdrawals: Number(row?.pending_withdrawals||0), approvedWithdrawals: Number(row?.approved_withdrawals||0), approvedWithdrawalIdr: Number(row?.approved_withdrawal_idr||0),
+      ledgerEntries: Number(row?.ledger_entries||0), walletUsdt: Number(row?.wallet_usdt_units||0)/UNIT, walletIdr: Number(row?.wallet_idr||0)
+    }});
+  }
+  if (path === '/api/admin/users' && method === 'GET') {
       const rows = await env.DB.prepare(`SELECT u.id,u.phone AS email,u.phone,u.display_name,u.role,u.status,u.created_at,
         COALESCE(SUM(w.available_units+w.locked_units),0) AS total_units_usdt
         FROM users u LEFT JOIN wallets w ON w.user_id=u.id AND w.asset='USDT'
