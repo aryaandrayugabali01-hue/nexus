@@ -111,8 +111,10 @@ test('registration rate limit and market UI avoid claiming a live OHLC chart', (
   assert.match(worker, /registrationIp/);
   assert.match(worker, /Terlalu banyak percobaan registrasi/);
   assert.match(APP_HTML, /LIVE TICKER/);
-  assert.match(APP_HTML, /Chart OHLC belum terhubung/);
-  assert.match(APP_HTML, /Ilustrasi kedalaman · bukan antrean bursa/);
+  assert.match(APP_HTML, /tradeCandleSvg\(m\?\.candles\)/);
+  assert.match(APP_HTML, /Order Book/);
+  assert.match(APP_HTML, /data-trade-period/);
+  assert.doesNotMatch(APP_HTML, /Chart OHLC belum terhubung|Ilustrasi kedalaman · bukan antrean bursa/);
 });
 
 
