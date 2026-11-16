@@ -20,15 +20,15 @@ test('User registration follows ShariaEarn phone entry, direct confirmation to p
   assert.ok(worker.includes('const passwordHash = await hashPassword(password)'));
 });
 
-test('Home exposes the four ShariaEarn-style User quick actions and selects the requested transaction tab', () => {
-  for (const tab of ['deposit','exchange','withdraw','history']) {
-    assert.ok(ui.includes('data-tx-tab="' + tab + '"'), 'missing quick action for ' + tab);
+test('User pages follow ShariaEarn Home quick actions and separate transaction pages', () => {
+  for (const page of ['deposit','exchange','withdraw','transactions']) {
+    assert.ok(ui.includes('data-page="' + page + '"'), 'missing ShariaEarn page: ' + page);
   }
-  assert.ok(ui.includes('if(b.dataset.txTab)state.txTab=b.dataset.txTab'));
-  assert.ok(ui.includes('data-nav="home"'));
-  assert.ok(ui.includes('data-nav="transactions"'));
-  assert.ok(ui.includes('data-nav="trade"'));
-  assert.ok(ui.includes('data-nav="profile"'));
+  for (const view of ['depositView','exchangeView','withdrawView']) assert.ok(ui.includes('function ' + view + '('));
+  assert.ok(ui.includes('Mulai Trading Emas'));
+  assert.ok(ui.includes('Pasar Populer'));
+  assert.ok(ui.includes('home-portfolio'));
+  assert.ok(ui.includes('id="topbar"'));
 });
 
 test('wallet and other User data do not wait for the market feed', () => {
@@ -65,14 +65,14 @@ test('User history includes pending requests, exchange records and trade settlem
   assert.ok(ui.includes('Saldo kembali'));
 });
 
-test('User profile masks sensitive identifiers and exposes account security controls', () => {
-  assert.ok(ui.includes('function maskPrivateValue(value,show)'));
-  assert.ok(ui.includes('data-reveal-phone'));
+test('User profile follows ShariaEarn account identity, linked bank and menu structure', () => {
+  assert.ok(ui.includes('function maskPhone(value)'));
   assert.ok(ui.includes('data-reveal-bank'));
   assert.ok(ui.includes('data-copy-value'));
-  assert.ok(ui.includes('id="password-form"'));
-  assert.ok(ui.includes("api('/api/profile/password'"));
-  assert.ok(worker.includes("path === '/api/profile/password' && method === 'POST'"));
+  assert.ok(ui.includes('Rekening Terikat'));
+  assert.ok(ui.includes('Menu Akun'));
+  assert.ok(ui.includes('id="logout"'));
+  assert.doesNotMatch(ui, /id="password-form"/);
 });
 
 test('IDR exchange uses a live quote source and does not execute digital exchanges at sample prices', () => {
