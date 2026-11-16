@@ -14,3 +14,11 @@ test('Admin console has ShariaEarn-style section tabs and working panels', () =>
   assert.ok(APP_HTML.includes('panel.style.display=panel.dataset.adminPanel===active'));
   assert.ok(APP_HTML.includes('state.adminTab=b.dataset.adminTab'));
 });
+
+
+test('all-element Admin and navigation selectors use querySelectorAll', () => {
+  assert.ok(APP_HTML.includes("const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];"));
+  assert.ok(APP_HTML.includes("$$('[data-admin-panel]').forEach("));
+  assert.ok(APP_HTML.includes("$$('[data-admin-tab]').forEach("));
+  assert.ok(APP_HTML.includes("$$('[data-nav]').forEach("));
+});
