@@ -1,0 +1,103 @@
+# NexusTrade — Status Eksekusi 16 November 2026
+
+## Ringkasan keputusan
+
+**Belum siap untuk uji penerimaan akhir.** Fondasi Cloudflare masih aktif dan beberapa perbaikan database produksi sudah diterapkan, tetapi UI belum mengikuti sembilan screenshot ShariaEarn, sebagian alur dan data market belum setara referensi, CI terkini gagal 1 dari 40 tes, serta perubahan belum dapat dicatat ke GitHub karena koneksi GitHub yang tersedia hanya memiliki izin `pull`.
+
+## Fakta yang diverifikasi
+
+### Repository dan deployment
+
+- Repository: `aryaandrayugabali01-hue/nexus`, branch `main`.
+- Head `main` saat pemeriksaan: `1caaf241174619a17b484911db2cac2d821470fe`.
+- Worker aktif: `nexus`, versi nomor 60, version ID `58b5d117-43f6-44dd-8829-a3e0ca8f5b87`.
+- Deployment aktif: `83cd3bea-7d8c-41b0-945e-a6fb4d04b8d5`, 100% traffic.
+- Binding Worker `DB` mengarah ke D1 `nexustrade-db`; binding secret Admin, Owner dan Bootstrap terpasang. Nilai secret tidak dibaca.
+- Koneksi GitHub yang dapat digunakan memiliki `pull=true`, `push=false`. Commit, push, dan pembaruan repository tidak dapat dilakukan dari koneksi tersebut.
+
+### Keadaan D1 setelah pemeriksaan terbaru
+
+- `users`: 2 akun, 1 Admin dan 1 Owner.
+- `wallets`: 0 baris.
+- `ledger`: 0 baris.
+- `deposit_requests`, `withdrawal_requests`, `positions`, `exchange_trades`: masing-masing 0 baris.
+- `audit_logs`: 5 baris.
+- `nexus_deploy_staging`: 5 potongan data terkompresi untuk `index.js`; dipertahankan.
+- Migrasi D1 tercatat `0001` sampai `0006`.
+
+Catatan: ini memperbarui snapshot audit sebelumnya yang menyebut akun Owner belum ada. Saat pemeriksaan langsung terbaru, akun Owner sudah terdaftar. Login aktual menggunakan kredensial rahasia belum diuji.
+
+## Perubahan database yang sudah diterapkan
+
+File `0006_account_review_audit_immutability.sql` diterapkan ke D1 produksi. Verifikasi metadata menunjukkan empat trigger baru hadir:
+
+- `deposit_first_pending_not_verified`
+- `deposit_approval_verifies_bound_account`
+- `audit_logs_no_update`
+- `audit_logs_no_delete`
+
+Dua trigger audit melarang UPDATE dan DELETE. Dua trigger rekening menunda status internal verified untuk pengajuan pertama yang masih PENDING sampai status deposit menjadi APPROVED dan rincian rekening lengkap.
+
+Migrasi diuji menggunakan SQLite lokal: skenario deposit pertama PENDING, approval, pengajuan kedua, append-only audit, dan idempotensi pencatatan migrasi semuanya lulus. Struktur trigger dan nomor migrasi kemudian terverifikasi di D1 produksi. Pengujian transaksi end-to-end menggunakan akun aplikasi belum dilakukan.
+
+**Penting:** file migration sudah tersedia sebagai artefak, tetapi belum bisa ditambahkan ke folder `migrations/` GitHub karena izin tulis tidak tersedia. D1 produksi saat ini sudah mencatat migrasi 0006. Repository dan riwayat migrasi karenanya perlu disinkronkan pada commit berikutnya.
+
+## CI terbaru
+
+- Workflow: `43873042761`, commit sumber `128697f68ccff2ebaef98bbbfe7b64eb9891e54e`.
+- `npm run check` berhasil dilewati dan workflow melanjutkan ke `npm test`.
+- `npm test`: 39 PASS, 1 FAIL dari 40 tes.
+- Tes gagal: `tests/source.test.mjs:147`, assertion lama mencari `url.pathname === '/admin/login'`, sedangkan Worker menggunakan `pagePath` setelah normalisasi trailing slash.
+- Job deploy dilewati akibat validasi gagal.
+- Patch koreksi assertion disediakan di `0007_ci_portal_route_assertion.patch`; belum diterapkan di repository.
+
+## Perbandingan implementasi dengan ShariaEarn
+
+### User UI
+
+- Halaman Home Nexus saat ini berupa ringkasan saldo IDR, market overview, dan daftar aset; belum mengikuti komposisi portfolio card, quick-action tiles, banner, ticker, serta popular-market list pada screenshot.
+- Riwayat transaksi masih berupa tab ledger; belum memiliki pencarian, filter status/kategori, dan kartu settlement dengan rincian margin, P/L, saldo kembali, perubahan saldo, serta waktu seperti referensi.
+- Profil menampilkan nomor rekening penuh jika rekening sudah terikat; referensi menyamarkan nomor dan menyediakan kontrol lihat/salin.
+
+### Trading dan market data
+
+- Nexus saat ini mengambil ticker 24 jam Binance untuk aset `BTC`, `ETH`, `BNB`, `SOL`, `XRP`, dan `DOGE`.
+- Bila market API gagal, Nexus mengembalikan `DEMO_FALLBACK`. Grafik di UI adalah chart buatan/placeholder dan order book dinyatakan sebagai ilustrasi; keduanya bukan snapshot depth/candle live.
+- Referensi ShariaEarn menggunakan candlestick Binance Spot (`data-api.binance.vision` lalu `api.binance.com`), order book depth, ticker 24 jam, cache/stale checks, serta fallback Kraken untuk market yang didukung.
+- Referensi memiliki simbol trading `PAXG`, `BTC`, `ETH`, `GOLD`, jumlah tangan, ukuran tangan per aset, multiplier pilihan tetap dan manual. Backend menghitung margin dari kuantitas, ukuran tangan, harga live, dan multiplier serta menolak harga stale.
+- Nexus saat ini memakai input margin langsung, simbol yang tidak mencakup PAXG/GOLD, batas leverage 10x, dan tidak menyediakan panel candle/depth live yang sama. Implementasi ini belum memenuhi screenshot.
+
+### Settlement Admin
+
+- Pemeriksaan ZIP menunjukkan ShariaEarn memang memakai settlement manual oleh Admin: Admin mengisi Profit/Loss dan catatan; backend menghitung `margin + P/L`, membatasi kerugian maksimum sebesar margin, mengembalikan saldo, memperbarui transaksi, mengirim notifikasi, membuat log Admin, dan menjalankan idempotency dalam transaksi database.
+- Karena itu, pola input P/L Admin bukan penyimpangan dari ShariaEarn. Nexus sudah memiliki settlement manual Admin, tetapi perlu penyelarasan detail model transaksi, audit, notifikasi, kartu pending/settled dan atomicity dengan alur referensi.
+
+## Temuan yang masih terbuka
+
+| Area | Status | Catatan |
+|---|---|---|
+| Tampilan User mengikuti screenshot | FAIL | Perlu redesign struktur Home, Transaksi, Trade, Profil dan responsive shell. |
+| Sidebar Admin | PARTIAL | Navigasi saat ini tabs/console, tidak sama dengan sidebar screenshot dan susunan menu. |
+| Owner UI dan fungsi | PARTIAL | Ada portal/endpoint Owner; tampilan belum disamakan dan login aktual belum dibuktikan. |
+| Lima kode undangan | FAIL | Tidak ada tabel registry; backend hanya memastikan kode tidak kosong. Belum ada hash/validasi/usage control. |
+| Password policy | FAIL | Registrasi minimum 6 karakter, ganti password minimum 10. |
+| Validasi gambar bukti | FAIL | Validasi masih Data URL/length; signature/magic bytes dan ukuran hasil decode belum dipastikan. |
+| Status rekening | PATCHED IN D1 | Trigger baru diterapkan; alur live pending → approved belum diuji pada transaksi nyata/sandbox aplikasi. |
+| Audit log append-only | PATCHED IN D1 | Trigger UPDATE/DELETE sudah ada; source migration belum disinkronkan ke GitHub. |
+| Idempotency recovery | FAIL | Risiko status PROCESSING tertinggal setelah mutasi berhasil tetapi complete update gagal. |
+| Pause semantics | PARTIAL | Pause saat ini memblokir semua operasi tulis User, termasuk registrasi/profil/password, bukan hanya tindakan transaksi. |
+| Market data | PARTIAL | Ticker Binance aktif saat tersedia, tetapi tidak setara OHLC/depth ShariaEarn; fallback masih sample. |
+| Broker/payment/payout nyata | BLOCKED | Integrasi broker, payment gateway, verifikasi transfer otomatis, dan payout bank tidak dikonfigurasi. Produk masih sandbox. |
+| Uji Android fisik | BLOCKED | Belum ada hasil uji perangkat fisik dalam sesi ini. |
+
+## Artefak
+
+- `0006_account_review_audit_immutability.sql`: migrasi yang telah diterapkan di D1 produksi.
+- `0007_ci_portal_route_assertion.patch`: koreksi assertion CI untuk route portal yang sudah dinormalisasi.
+
+## Status akhir
+
+- **SELESAI:** pemeriksaan sumber ShariaEarn dan screenshot; pemeriksaan repository/Worker/D1; identifikasi kegagalan CI; migrasi D1 0006 diterapkan dan diverifikasi secara struktural.
+- **BELUM SELESAI:** redesign UI, trading PAXG dan market-data penuh, registry undangan, perbaikan password/proof/idempotency/pause, sinkronisasi migration ke repository, CI ulang.
+- **TERHAMBAT:** GitHub push karena izin token hanya `pull`; deployment workflow otomatis saat ini berhenti pada validation. Integrasi uang nyata tidak tersedia.
+- **STATUS PRODUKSI:** Worker aktif 100%, tetapi aplikasi belum lulus penerimaan akhir dan hanya layak untuk sandbox terbatas. Jangan mempresentasikan saldo simulasi atau trading sebagai dana/eksekusi riil.
