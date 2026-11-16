@@ -109,3 +109,29 @@ OJK published a Digital Financial Asset Trading Operator list with status dated 
 5. **Acceptance tests:** after provider integrations are implemented, test deposits, refunds, withdrawals, order submission/cancel/replace, broker confirmations, position sync, stop-loss/take-profit, partial fills, connection recovery, ledger reconciliation and production webhooks with provider-approved test accounts before enabling live funds.
 
 Until those requirements are met and independently tested, NexusTrade must remain a sandbox. No balance, deposit approval, withdrawal approval or Long/Short position in the current application represents a real-money transaction.
+
+
+## ShariaEarn++ reference mapping and WhatsApp authentication update
+
+Reference archive fingerprint is pinned in `docs/SHARIAEARN_REFERENCE_MAP.md` (SHA-256 `0c3c9e781633f549d0eb3171f2a2b21cfcd516b488ae6c78044d92b7e92a12a5`). Re-extracting the same archive is no longer required for routine changes; use the pinned map and inspect only the named source module.
+
+| Requirement | Status | Evidence / scope |
+|---|---|---|
+| User login by WhatsApp phone + password | **SESUAI** | Worker login now normalizes Indonesian phone formats and queries the unique phone identity |
+| Registration phone-confirmation step | **SESUAI** | Mobile-first registration UI follows the recovered three-stage UI flow |
+| Password + mandatory invite-code form | **SESUAI** | Password minimum 6 characters; invite code is required and stored |
+| Phone uniqueness | **SESUAI** | Additive migration 0003 adds a unique partial index on non-empty phone values |
+| WhatsApp OTP delivery/verification | **BELUM DAPAT DIVERIFIKASI / NOT IN REFERENCE** | Recovered ShariaEarn UI text mentions WhatsApp verification, but its confirmation button only changes UI state and the recovered auth API has no OTP send/verify endpoint. Neither app should claim an OTP was sent |
+| Invite-code registry validation | **NOT IN REFERENCE** | Recovered registration API stores `inviteCodeUsed` but does not validate against an invitation registry. Nexus requires a non-empty code and stores it, consistent with the observed reference |
+| Separate admin and owner login screens/credential flows | **BELUM SESUAI** | Nexus currently authorizes admin/owner roles through the user session; separate login parity remains |
+| IDR bank-transfer deposit with proof upload | **BELUM SESUAI** | Nexus still has an internal asset deposit request queue; no bank transfer proof upload/payment verification is connected |
+| Trade pending queue with admin settlement | **BELUM SESUAI** | Nexus still has sandbox Long/Short positions; it is not yet the same user trade/admin settlement flow |
+| Owner/admin feature parity outside authentication | **BELUM SESUAI** | Requires feature-by-feature port and acceptance tests using the pinned source map |
+
+### WhatsApp schema compatibility
+
+Migration `0003_whatsapp_auth.sql` is additive. It adds nullable `users.phone`, `users.invite_code_used`, and a unique partial phone index. The existing `email NOT NULL UNIQUE` field is retained as an internal compatibility identifier; user-facing login and API identity use WhatsApp phone. The previous D1 audit recorded zero user rows, so no existing production account was available to convert. Re-check row counts before any future identity migration if users have since registered.
+
+### Release gate
+
+The source changes are committed to `main`. They are not considered production-complete until GitHub Actions validates the restored source, applies migration 0003, deploys Worker `nexus`, and the live domain health check confirms the updated Worker version. This remains a sandbox application; no real broker execution, incoming payment verification, or external payout is configured.
