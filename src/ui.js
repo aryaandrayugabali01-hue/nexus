@@ -911,6 +911,48 @@ body.auth-screen .top{display:none}
  .owner-transaction-summary,.owner-detail-grid{grid-template-columns:1fr}
 }
 
+
+/* Real cryptocurrency SVG logos (self-hosted in /public/coins) */
+.nx-coin-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;overflow:hidden;border-radius:50%;vertical-align:middle}
+.nx-coin-badge img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.nx-token.nx-coin-bnb{background:#f0b90b1c;border:1px solid #f0b90b42}
+.nx-token.nx-coin-btc{background:#f7931a1b;border:1px solid #f7931a42}
+.nx-token.nx-coin-eth{background:#eef1f5;border:1px solid #aab4c233}
+.nx-token.nx-coin-paxg{background:#172b3c;border:1px solid #d9ba3738}
+.nx-token.nx-coin-sol{background:#18243a;border:1px solid #8b5cf64a}
+.nx-token.nx-coin-xrp{background:#f0f3f7;border:1px solid #c2ccd633}
+.nx-token.nx-coin-usdt{background:#50af951c;border:1px solid #50af9540}
+.nx-token img{padding:4px}
+.nx-token.nx-coin-eth img{padding:6px}
+.nx-token.nx-coin-paxg img{padding:2px}
+.nx-token.nx-coin-sol img{padding:6px}
+.nx-token.nx-coin-xrp img{padding:9px}
+.nx-ticker-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.nx-ticker-icon{width:17px;height:17px;border:1px solid rgba(148,163,184,.15);background:rgba(255,255,255,.06)}
+.nx-ticker-icon img{padding:1px}
+.nx-ticker-icon.nx-coin-eth,.nx-ticker-icon.nx-coin-xrp{background:#eef1f5}
+.nx-home-balance-asset{display:inline-flex;align-items:center;gap:5px}
+.nx-inline-coin{width:18px;height:18px;background:rgba(80,175,149,.12);border:1px solid rgba(80,175,149,.2)}
+.nx-inline-coin img{padding:2px}
+.nx-trade-symbol-wrap{display:flex;align-items:center;gap:8px;min-width:0}
+.nx-trade-symbol-wrap select{flex:1;min-width:0}
+.nx-trade-symbol-logo{width:30px;height:30px;border:1px solid rgba(118,164,196,.2);background:rgba(255,255,255,.06)}
+.nx-trade-symbol-logo img{padding:2px}
+.nx-trade-symbol-logo.nx-coin-eth,.nx-trade-symbol-logo.nx-coin-xrp{background:#eef1f5}
+.nx-exchange-asset{display:inline-flex;align-items:center;gap:7px}
+.nx-exchange-coin{width:24px;height:24px;background:rgba(80,175,149,.12)}
+.nx-exchange-coin img{padding:2px}
+.nx-exchange-coin.nx-coin-eth,.nx-exchange-coin.nx-coin-xrp{background:#eef1f5}
+.nx-tx-instrument{display:flex;align-items:center;gap:7px}
+.nx-tx-coin{width:22px;height:22px;background:rgba(80,175,149,.12)}
+.nx-tx-coin img{padding:2px}
+.nx-tx-coin.nx-coin-eth,.nx-tx-coin.nx-coin-xrp{background:#eef1f5}
+@media(max-width:390px){
+ .nx-token{width:38px;height:38px;flex-basis:38px}
+ .nx-tx-coin{width:20px;height:20px}
+ .nx-trade-symbol-logo{width:27px;height:27px}
+}
+
 </style></head>
 <body><svg class="nx-svg-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
  <defs>
@@ -1049,7 +1091,7 @@ function tradeView(){
  const currentPrice=price?money(price,4):'—';
  const source=m?(esc(m.source)+' · '+(m.updatedAt?new Date(m.updatedAt).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'LIVE')):state.tradeMarketLoading?'Memuat data pasar…':'Offline';
  return '<div class="nx-trade-page"><header class="nx-trade-header"><div class="nx-trade-brand"><span class="nx-trade-brandmark"><svg viewBox="0 0 96 76" role="img" aria-label="NEXUS"><use href="#nx-logo-mark"/></svg></span><span class="nx-trade-brandcopy"><b>NEXUSTRADE <i>++</i></b><small>TRADE TERMINAL</small></span></div>'+notificationBell()+'</header>'+notificationsPanel()+
- '<section class="nx-trade-quote"><div class="nx-trade-quote-info"><div><select id="trade-symbol" class="nx-trade-symbol-select" aria-label="Pilih instrumen">'+['PAXG','BTC','ETH','GOLD'].map(function(symbol){return '<option value="'+symbol+'" '+(state.symbol===symbol?'selected':'')+'>'+symbol+'/USDT</option>';}).join('')+'</select><div class="nx-trade-source">'+source+'</div></div><div><div class="nx-trade-price '+(Number(m?.change)>=0?'up':'down')+'">'+currentPrice+'</div><span class="nx-trade-change '+(Number(m?.change)>=0?'up':'down')+'">'+(m?(Number(m.change)>=0?'+':'')+money(m.change,2)+'%':'Harga belum tersedia')+'</span></div></div><div class="nx-trade-balance"><small>Saldo Saya</small><b>'+money(balance,4)+' USDT</b></div></section>'+
+ '<section class="nx-trade-quote"><div class="nx-trade-quote-info"><div class="nx-trade-symbol-wrap">'+coinLogo(state.symbol,'nx-trade-symbol-logo')+'<select id="trade-symbol" class="nx-trade-symbol-select" aria-label="Pilih instrumen">'+['PAXG','BTC','ETH','GOLD'].map(function(symbol){return '<option value="'+symbol+'" '+(state.symbol===symbol?'selected':'')+'>'+symbol+'/USDT</option>';}).join('')+'</select></div><div class="nx-trade-source">'+source+'</div></div><div><div class="nx-trade-price '+(Number(m?.change)>=0?'up':'down')+'">'+currentPrice+'</div><span class="nx-trade-change '+(Number(m?.change)>=0?'up':'down')+'">'+(m?(Number(m.change)>=0?'+':'')+money(m.change,2)+'%':'Harga belum tersedia')+'</span></div></div><div class="nx-trade-balance"><small>Saldo Saya</small><b>'+money(balance,4)+' USDT</b></div></section>'+
  '<section class="nx-trade-market-grid"><article class="nx-trade-panel nx-trade-chart-panel"><div class="nx-trade-periods">'+periods.map(function(p){return '<button type="button" class="'+(state.tradePeriod===p?'active':'')+'" data-trade-period="'+p+'">'+p+'</button>';}).join('')+'</div><div class="nx-trade-chart">'+(state.tradeMarketError?'<div class="empty">'+esc(state.tradeMarketError)+'</div>':tradeCandleSvg(m?.candles,price))+'</div></article>'+
  '<article class="nx-trade-panel nx-trade-book-panel"><div class="nx-trade-book-head"><b>Order Book</b><small>'+(m?'LIVE':'OFFLINE')+'</small></div><div class="nx-trade-book-labels"><span>Harga (USDT)</span><span>Jumlah ('+esc(state.symbol)+')</span></div><div class="nx-book-rows">'+(m?orderRows(m.asks,'ask'):'<div class="empty">Tidak tersedia</div>')+'</div><div class="nx-book-last"><b>'+(price?money(price,4):'—')+'</b><small>Harga Terkini</small></div><div class="nx-book-rows">'+(m?orderRows(m.bids,'bid'):'<div class="empty">Tidak tersedia</div>')+'</div></article></section>'+
  '<section class="nx-trade-controls"><div class="nx-trade-side-grid"><button type="button" class="nx-trade-side '+(state.side==='LONG'?'is-long':'')+'" data-side="LONG" aria-pressed="'+(state.side==='LONG'?'true':'false')+'">Panjang (Long)</button><button type="button" class="nx-trade-side '+(state.side==='SHORT'?'is-short':'')+'" data-side="SHORT" aria-pressed="'+(state.side==='SHORT'?'true':'false')+'">Pendek (Short)</button></div>'+
@@ -1115,6 +1157,15 @@ function authView(){
   const notice=isControl?'<div class="notice">Akses terbatas. Gunakan kredensial yang disimpan pada Cloudflare Secrets.</div>':'<div class="notice">MODE SIMULASI: transaksi hanya berjalan pada saldo simulasi dan tidak memproses uang nyata.</div>';
   return '<div class="auth card"><div class="nx-auth-brand"><svg viewBox="0 0 560 88" role="img" aria-label="NEXUS"><use href="#nx-logo-lockup"/></svg></div><div class="kicker">'+portalKicker+'</div><h1 class="title">'+title+'</h1><p class="muted">'+(state.portal==='owner'?'Masuk ke ruang kendali Owner NexusTrade.':state.portal==='admin'?'Masuk ke ruang operasional Admin NexusTrade.':'Akses wallet dan terminal trading simulasi.')+'</p>'+tabs+form+notice+'</div>';
 }
+function coinLogo(symbol,className=''){
+ const code=String(symbol||'').toUpperCase();
+ const file=code==='GOLD'?'paxg':code.toLowerCase();
+ const names={BNB:'BNB',BTC:'Bitcoin',ETH:'Ethereum',PAXG:'PAX Gold',GOLD:'PAX Gold',SOL:'Solana',XRP:'XRP',USDT:'Tether'};
+ const name=names[code];
+ if(!name)return '';
+ const extra=String(className||'').split(/\s+/).filter(function(x){return /^[a-z0-9_-]+$/i.test(x)}).join(' ');
+ return '<span class="nx-coin-badge '+extra+' nx-coin-'+file+'"><img src="/coins/'+file+'.svg" alt="'+esc(name)+'" loading="lazy" decoding="async"></span>';
+}
 function marketCard(m){return \`<div class="market"><div><b>\${esc(m.base)}/USDT</b><div class="tiny">\${esc(m.name)}</div></div><div style="text-align:right"><b>\${money(m.price, m.price<1?4:2)}</b><div class="\${Number(m.change24h)>=0?'up':'down'} tiny">\${Number(m.change24h)>=0?'+':''}\${money(m.change24h,2)}%</div></div></div>\`}
 function walletValue(){return state.wallet.reduce((sum,w)=>sum+(Number(w.available||0)+Number(w.locked||0))*(w.asset==='USDT'?1:Number(w.price_usdt||0)),0)}
 function maskPhone(value){ const digits=String(value||'').replace(/\\D/g,''); return digits.length>6?digits.slice(0,3)+'***'+digits.slice(-3):digits||'-'; }
@@ -1131,14 +1182,14 @@ function homeView(){
   const m=byBase[symbol];if(!m)return '';
   const change=Number(m.change24h||0),up=change>=0,d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;
   const path=up?'M2 17 L12 13 L22 15 L32 9 L42 7 L52 3':'M2 3 L12 8 L22 10 L32 8 L42 15 L52 19';
-  const content='<span class="nx-token '+(symbol==='USDT'?'is-usdt':'')+'">'+(symbol==='PAXG'?'PAX':symbol==='USDT'?'USD':symbol)+'</span><span class="nx-market-name"><b>'+esc(meta[symbol][0])+'</b><small>Vol '+meta[symbol][1]+'</small></span><svg class="nx-market-spark" viewBox="0 0 56 22" aria-hidden="true"><path d="'+path+'" fill="none" stroke="'+(up?'#18d69b':'#f12655')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nx-market-price"><b>$'+usd(m.price,d)+'</b><small class="'+(up?'up':'down')+'">'+(up?'+':'')+usd(change,2)+'%</small></span><span class="nx-market-arrow">›</span>';
+  const content=coinLogo(symbol,'nx-token')+'<span class="nx-market-name"><b>'+esc(meta[symbol][0])+'</b><small>Vol '+meta[symbol][1]+'</small></span><svg class="nx-market-spark" viewBox="0 0 56 22" aria-hidden="true"><path d="'+path+'" fill="none" stroke="'+(up?'#18d69b':'#f12655')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nx-market-price"><b>$'+usd(m.price,d)+'</b><small class="'+(up?'up':'down')+'">'+(up?'+':'')+usd(change,2)+'%</small></span><span class="nx-market-arrow">›</span>';
   const canTrade=['PAXG','BTC','ETH'].includes(symbol);
   return canTrade?'<button type="button" class="nx-market-row is-tradable" data-page="trade" data-symbol="'+symbol+'" aria-label="Buka Trade '+symbol+'/USDT">'+content+'</button>':'<div class="nx-market-row">'+content+'</div>';
  }).join('');
- const ticker=order.map(function(symbol){const m=byBase[symbol];if(!m)return '';const change=Number(m.change24h||0),d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;return '<span class="nx-ticker-item"><b>'+symbol+'</b> $'+usd(m.price,d)+' <em class="'+(change>=0?'up':'down')+'">'+(change>=0?'+':'')+usd(change,2)+'%</em></span>';}).join('');
+ const ticker=order.map(function(symbol){const m=byBase[symbol];if(!m)return '';const change=Number(m.change24h||0),d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;return '<span class="nx-ticker-item">'+coinLogo(symbol,'nx-ticker-icon')+'<b>'+symbol+'</b> $'+usd(m.price,d)+' <em class="'+(change>=0?'up':'down')+'">'+(change>=0?'+':'')+usd(change,2)+'%</em></span>';}).join('');
  const source=state.marketLive?(state.marketStale?'SNAPSHOT TERAKHIR':'LIVE · '+esc(state.marketSource||'Market')):'DATA PASAR BELUM TERSEDIA';
  return '<div class="nx-home"><header class="nx-home-header" id="topbar"><div class="nx-home-brand"><span class="nx-home-logo"><svg viewBox="0 0 96 76" role="img" aria-label="NEXUS"><use href="#nx-logo-mark"/></svg></span><span><b>NEXUSTRADE <i>++</i></b><small>Halo, '+esc(phone)+'</small></span></div><button type="button" class="nx-home-notification" data-notifications-toggle aria-label="Notifikasi">♧'+(Number(state.notificationsUnread||0)>0?'<i></i>':'')+'</button></header>'+notificationsPanel()+
- '<section class="nx-home-portfolio"><div class="nx-home-eyebrow">NEXUSTRADE ++</div><small>Total estimasi aset</small><strong>'+(totalIdr===null||!Number.isFinite(Number(totalIdr))?'—':'Rp '+money(totalIdr,0))+'</strong><div class="nx-home-balances"><span>IDR <b>'+money(Number(idr.available||0)+Number(idr.locked||0),0)+'</b></span><span>USDT <b>'+money(Number(usdt.available||0)+Number(usdt.locked||0),4)+'</b></span></div><div class="nx-home-status"><i></i> DATA SALDO AKUN</div></section>'+
+ '<section class="nx-home-portfolio"><div class="nx-home-eyebrow">NEXUSTRADE ++</div><small>Total estimasi aset</small><strong>'+(totalIdr===null||!Number.isFinite(Number(totalIdr))?'—':'Rp '+money(totalIdr,0))+'</strong><div class="nx-home-balances"><span>IDR <b>'+money(Number(idr.available||0)+Number(idr.locked||0),0)+'</b></span><span class="nx-home-balance-asset">'+coinLogo('USDT','nx-inline-coin')+'<span>USDT <b>'+money(Number(usdt.available||0)+Number(usdt.locked||0),4)+'</b></span></span></div><div class="nx-home-status"><i></i> DATA SALDO AKUN</div></section>'+
  '<section class="nx-home-section"><div class="nx-home-section-title"><b>Akses cepat</b><small>Layanan akun</small></div><div class="nx-home-actions"><button type="button" data-page="deposit"><i>↓</i><b>Deposit</b><small>Tambah saldo</small></button><button type="button" data-page="exchange"><i>⇄</i><b>Exchange</b><small>Tukar aset</small></button><button type="button" data-page="withdraw"><i>↑</i><b>Withdraw</b><small>Tarik saldo</small></button><button type="button" data-page="transactions" data-tx-tab="history"><i>▤</i><b>Riwayat</b><small>Aktivitas akun</small></button></div></section>'+
  '<section class="nx-home-section"><button type="button" class="nx-home-start-trade" data-page="trade" data-symbol="PAXG"><span>ϟ</span><span><b>Mulai Trading Emas</b><small>PAXG/USDT</small></span><strong>›</strong></button></section>'+
  '<section class="nx-home-banner"><div><b>DISERTIFIKASI OLEH<br>PARA AHLI</b><p>ShariaEarn telah disertifikasi secara independen oleh Islamic Advisors. Menjamin pengawasan kepatuhan keuangan Islam.</p></div><span>◆</span><i></i></section>'+
@@ -1246,7 +1297,7 @@ function transactionHistoryRows(){
   let amountText=asset==='IDR'?'Rp '+money(amount,0):money(amount,asset==='BTC'||asset==='ETH'?8:4)+' '+asset,extra='';
   if(trade){
    amountText=money(margin,4)+' USDT';
-   extra='<div class="nx-tx-details"><div class="nx-tx-instrument"><b>'+esc(detail.symbol||asset)+'/USDT</b><span class="'+(String(detail.direction||'').toLowerCase()==='short'?'is-short':'is-long')+'">'+esc(String(detail.direction||'').toUpperCase())+'</span></div>'+
+   extra='<div class="nx-tx-details"><div class="nx-tx-instrument">'+coinLogo(detail.symbol||asset,'nx-tx-coin')+'<b>'+esc(detail.symbol||asset)+'/USDT</b><span class="'+(String(detail.direction||'').toLowerCase()==='short'?'is-short':'is-long')+'">'+esc(String(detail.direction||'').toUpperCase())+'</span></div>'+
     '<div class="nx-tx-detail-row"><span>Margin dipotong</span><b class="negative">-'+money(margin,4)+' USDT</b></div>'+
     (profit===null?'':'<div class="nx-tx-detail-row"><span>Profit / Loss</span><b class="'+(profit>0?'positive':profit<0?'negative':'neutral')+'">'+(profit>0?'+':'')+money(profit,4)+' USDT</b></div>')+
     (returned===null?'':'<div class="nx-tx-detail-row"><span>Saldo kembali</span><b class="positive">'+money(returned,4)+' USDT</b></div>')+
@@ -1279,10 +1330,10 @@ function exchangeView(){
  return '<div class="nx-page nx-exchange-page"><header class="nx-page-title"><button type="button" data-page="home">‹</button><span><small>NEXUSTRADE ++</small><b>Transfer</b></span></header>'+
  '<section class="nx-exchange-heading"><h2>Penukaran Mata Uang</h2><span>'+from+' TO '+to+'</span></section>'+
  '<form id="exchange-form" class="nx-exchange-form"><input type="hidden" name="fromAsset" value="'+from+'"><input type="hidden" name="toAsset" value="'+to+'">'+
- '<section class="nx-exchange-card"><div class="nx-exchange-card-head"><span>Dari</span><b>Saldo: '+fromBalance+'</b></div><div class="nx-exchange-input-row"><span class="nx-exchange-asset '+(from==='IDR'?'is-idr':'')+'">'+(from==='IDR'?'<b>Rp</b> IDR':'USDT')+'</span><input id="exchange-amount" name="amount" type="number" min="0" step="'+(from==='IDR'?'1':'0.01')+'" inputmode="decimal" placeholder="0" value="'+esc(state.exchangeAmount||'')+'" required></div>'+
+ '<section class="nx-exchange-card"><div class="nx-exchange-card-head"><span>Dari</span><b>Saldo: '+fromBalance+'</b></div><div class="nx-exchange-input-row"><span class="nx-exchange-asset '+(from==='IDR'?'is-idr':'')+'">'+(from==='IDR'?'<b>Rp</b> IDR':coinLogo(from,'nx-exchange-coin')+'<b>'+from+'</b>')+'</span><input id="exchange-amount name="amount" type="number" min="0" step="'+(from==='IDR'?'1':'0.01')+'" inputmode="decimal" placeholder="0" value="'+esc(state.exchangeAmount||'')+'" required></div>'+
  (from==='IDR'?'<label class="nx-exchange-all"><input id="exchange-all" type="checkbox" '+(state.exchangeUseAll?'checked':'')+'><span>Semua (gunakan seluruh saldo IDR)</span></label>':'')+'</section>'+
  '<button type="button" class="nx-exchange-switch" data-exchange-switch aria-label="Tukar arah penukaran">⇄</button>'+
- '<section class="nx-exchange-card nx-exchange-to"><div class="nx-exchange-card-head"><span>Ke</span><b>Saldo: '+toBalance+'</b></div><div class="nx-exchange-input-row"><span class="nx-exchange-asset">'+to+'</span><input id="exchange-received" type="text" value="'+preview+'" readonly></div></section>'+
+ '<section class="nx-exchange-card nx-exchange-to"><div class="nx-exchange-card-head"><span>Ke</span><b>Saldo: '+toBalance+'</b></div><div class="nx-exchange-input-row"><span class="nx-exchange-asset">'+coinLogo(to,'nx-exchange-coin')+'<b>'+to+'</b></span><input id="exchange-received" type="text" value="'+preview+'" readonly></div></section>'+
  '<section id="exchange-rate" class="nx-exchange-rate"><div><span>Kurs</span><b>'+(rate>0?'1 USDT = Rp '+money(rate,2):'Memuat kurs...')+'</b></div><small>'+(state.exchangeRateSource?'Sumber: '+esc(state.exchangeRateSource):'Mengambil kurs dari penyedia live')+(time?' · '+time:'')+'</small></section>'+
  '<button type="submit" class="nx-exchange-submit">Konfirmasi Penukaran</button></form></div>';
 }
