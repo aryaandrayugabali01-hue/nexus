@@ -452,13 +452,10 @@ function homeView(){
   const change=Number(m.change24h||0),up=change>=0,d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;
   const path=up?'M2 17 L12 13 L22 15 L32 9 L42 7 L52 3':'M2 3 L12 8 L22 10 L32 8 L42 15 L52 19';
   const tradeable=['PAXG','BTC','ETH'].includes(symbol),tag=tradeable?'button':'div';
-  return '<'+tag+' class="nx-market-row'+(tradeable?' is-tradable':'')+'"'+
-    (tradeable?' type="button" data-page="trade" data-symbol="'+symbol+'" aria-label="Buka Trade '+symbol+'/USDT"':'')+
-    '><span class="nx-token '+(symbol==='USDT'?'is-usdt':'')+'">'+(symbol==='PAXG'?'PAX':symbol==='USDT'?'USD':symbol)+'</span>'+
+  const marketContent='<span class="nx-token '+(symbol==='USDT'?'is-usdt':'')+'">'+(symbol==='PAXG'?'PAX':symbol==='USDT'?'USD':symbol)+'</span>'+
     '<span class="nx-market-name"><b>'+esc(meta[symbol][0])+'</b><small>Vol '+meta[symbol][1]+'</small></span>'+
     '<svg class="nx-market-spark" viewBox="0 0 56 22" aria-hidden="true"><path d="'+path+'" fill="none" stroke="'+(up?'#18d69b':'#f12655')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'+
-    '<span class="nx-market-price"><b>$'+usd(m.price,d)+'</b><small class="'+(up?'up':'down')+'">'+(up?'+':'')+usd(change,2)+'%</small></span>'+
-    '<span class="nx-market-arrow">›</span></'+tag+'>';
+    '<span class="nx-market-price"><b>
  }).join('');
  const ticker=order.map(function(symbol){const m=byBase[symbol];if(!m)return '';const change=Number(m.change24h||0),d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;return '<span class="nx-ticker-item"><b>'+symbol+'</b> $'+usd(m.price,d)+' <em class="'+(change>=0?'up':'down')+'">'+(change>=0?'+':'')+usd(change,2)+'%</em></span>';}).join('');
  const source=state.marketLive?(state.marketStale?'SNAPSHOT TERAKHIR':'LIVE · '+esc(state.marketSource||'Market')):'DATA PASAR BELUM TERSEDIA';
@@ -805,7 +802,11 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.id.endsWith(
 }if(f.id==='exchange-form'){const exchanged=await api('/api/exchange',{method:'POST',body:data,...idemOpt});clearIdem(f.id);state.exchangeAmount='';state.exchangeUseAll=false;toast('Berhasil menukar '+exchanged.from+' '+exchanged.fromAsset+' → '+exchanged.to+' '+exchanged.toAsset+'.');await refresh();render()}if(f.id.startsWith('admin-trade-settle-')){const payload={profitLoss:data.profitLoss,note:data.note||''};await api('/api/admin/trades/'+data.positionId+'/settle',{method:'POST',body:payload,...idemOpt});clearIdem(f.id);toast('Trade berhasil diselesaikan dan margin dikembalikan.');await refresh();state.page='admin';render()}if(f.id==='owner-activity-filter-form'){state.ownerActivitySearch=String(data.search||'').trim();state.ownerActivityFrom=String(data.from||'');state.ownerActivityTo=String(data.to||'');state.ownerActivityOffset=0;state.page='owner';render()}if(f.id==='profile-form'){await api('/api/profile',{method:'PATCH',body:data});const me=await api('/api/auth/me');state.user=me.user;toast('Profil diperbarui.');render()}if(f.id==='password-form'){await api('/api/profile/password',{method:'POST',body:{currentPassword:data.currentPassword,newPassword:data.newPassword}});f.reset();toast('Password berhasil diperbarui.');await refresh()}if(f.id==='admin-invite-form'){const created=await api('/api/admin/invites',{method:'POST',body:{}});state.adminInviteCode=created.code;toast('Kode undangan satu kali berhasil dibuat. Salin sebelum meninggalkan panel.');state.page='admin';state.adminTab='invites';render()}if(f.id==='admin-adjust-form'){await api('/api/admin/wallet/adjust',{method:'POST',body:data,...idemOpt});clearIdem(f.id);toast('Penyesuaian saldo simulasi tercatat di ledger.');await refresh();state.page='admin';render()}if(f.id==='owner-system-form'){const paused=String(data.paused)==='true';const res=await api('/api/owner/system',{method:'POST',body:{paused,reason:data.reason||''}});state.systemPaused=Boolean(res.system&&res.system.paused);state.systemPauseReason=res.system&&res.system.reason||'';toast(state.systemPaused?'Aktivitas transaksi User dijeda.':'Aplikasi dilanjutkan.');state.page='owner';render()}}catch(err){toast(err.message)}});
 boot();setInterval(()=>{if(state.user)refresh().catch(()=>{})},30000);
 </script></body></html>`;
-+usd(m.price,d)+'</b><small class="'+(up?'up':'down')+'">'+(up?'+':'')+usd(change,2)+'%</small></span><span class="nx-market-arrow">›</span></'+tag+'>';
++usd(m.price,d)+'</b><small class="'+(up?'up':'down')+'">'+(up?'+':'')+usd(change,2)+'%</small></span>'+
+    '<span class="nx-market-arrow">›</span>';
+  return '<'+tag+' class="nx-market-row'+(tradeable?' is-tradable':'')+'"'+
+    (tradeable?' type="button" data-page="trade" data-symbol="'+symbol+'" aria-label="Buka Trade '+symbol+'/USDT"':'')+'>'+marketContent+'</'+tag+'>';
+
  }).join('');
  const ticker=order.map(function(symbol){const m=byBase[symbol];if(!m)return '';const change=Number(m.change24h||0),d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;return '<span class="nx-ticker-item"><b>'+symbol+'</b> $'+usd(m.price,d)+' <em class="'+(change>=0?'up':'down')+'">'+(change>=0?'+':'')+usd(change,2)+'%</em></span>';}).join('');
  const source=state.marketLive?(state.marketStale?'SNAPSHOT TERAKHIR':'LIVE · '+esc(state.marketSource||'Market')):'DATA PASAR BELUM TERSEDIA';
