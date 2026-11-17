@@ -368,6 +368,7 @@ test('Owner has read-only per-User wallet versus ledger reconciliation while Adm
   assert.ok(worker.includes('ledgerAvailable'));
   assert.ok(worker.includes('availableDiff'));
   assert.ok(worker.includes('lockedDiff'));
+  assert.ok(worker.includes('SELECT user_id,asset FROM wallets UNION SELECT user_id,asset FROM ledger'));
   assert.ok(APP_HTML.includes("api('/api/owner/wallets')"));
   assert.ok(APP_HTML.includes('Rekonsiliasi Saldo User'));
   assert.match(worker, /if \(path === '\/api\/admin\/wallet\/adjust' && method === 'POST'\)/);
@@ -382,7 +383,7 @@ test('Deposit, withdrawal and exchange journal, idempotency response and audit r
   const withdrawalRoute = worker.slice(withdrawalStart, exchangeStart);
   const exchangeRoute = worker.slice(exchangeStart, positionsStart);
   for (const [name, route] of [['deposit',depositRoute],['withdrawal',withdrawalRoute],['exchange',exchangeRoute]]) {
-    assert.match(route, /await env\\.DB\\.batch\\((?:statements|\\[)/, name + ' uses D1 batch');
+    assert.ok(route.includes('await env.DB.batch(statements)') || route.includes('await env.DB.batch(['), name + ' uses D1 batch');
     assert.ok(route.includes("UPDATE idempotency_requests SET status='COMPLETED'"), name + ' completes idempotency in batch');
     assert.ok(route.includes('INSERT INTO audit_logs'), name + ' logs audit in batch');
     assert.doesNotMatch(route, /await completeIdempotency|await audit\(/, name + ' has no post-commit completion/audit');

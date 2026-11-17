@@ -851,10 +851,12 @@ async function routeApi(request, env, ctx) {
       const rows = await env.DB.prepare(`SELECT u.id AS user_id,u.display_name,u.phone,w.asset,w.available_units,w.locked_units,
         COALESCE(l.available_delta,0) AS ledger_available_units,COALESCE(l.locked_delta,0) AS ledger_locked_units,
         COALESCE(l.ledger_entries,0) AS ledger_entries
-        FROM wallets w JOIN users u ON u.id=w.user_id
+        FROM (SELECT user_id,asset FROM wallets UNION SELECT user_id,asset FROM ledger) k
+        JOIN users u ON u.id=k.user_id
+        LEFT JOIN wallets w ON w.user_id=k.user_id AND w.asset=k.asset
         LEFT JOIN (SELECT user_id,asset,SUM(available_delta) AS available_delta,SUM(locked_delta) AS locked_delta,COUNT(*) AS ledger_entries
-          FROM ledger GROUP BY user_id,asset) l ON l.user_id=w.user_id AND l.asset=w.asset
-        WHERE u.role='user' ORDER BY u.display_name,w.asset LIMIT 2000`).all();
+          FROM ledger GROUP BY user_id,asset) l ON l.user_id=k.user_id AND l.asset=k.asset
+        WHERE u.role='user' ORDER BY u.display_name,k.asset LIMIT 2000`).all();
       const wallets = (rows.results || []).map(row => {
         const available = Number(row.available_units || 0), locked = Number(row.locked_units || 0);
         const ledgerAvailable = Number(row.ledger_available_units || 0), ledgerLocked = Number(row.ledger_locked_units || 0);
@@ -1079,7 +1081,7 @@ async function routeApi(request, env, ctx) {
       const auditDetails = { userId: row.user_id, asset: row.asset, amount: formatAssetUnits(row.asset, row.amount_units), note, request: auditRequestContext(request) };
       if (status === 'APPROVED') {
         const batch = await env.DB.batch([
-          env.DB.prepare(`UPDATE deposit_requests SET status='APPROVED',reviewed_by=?,reviewed_at=?,review_note=? WHERE id=? AND status='PENDING'`).bind(user.id, now, note, id),
+          env.DB.prepare(`UPDATE deposit_requests SET status='APPROVED',reviewed_by=?,reviewed_at=?,review_note=? WHERE id=? AND status='PENDING' AND EXISTS(SELECT 1 FROM wallets WHERE user_id=? AND asset=?)`).bind(user.id, now, note, id, row.user_id, row.asset),
           env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND changes()=1`).bind(row.amount_units, now, row.user_id, row.asset),
           env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
             SELECT ?,?,?,'DEPOSIT_CREDIT',?,'DEPOSIT',?,?,? WHERE changes()=1`)
