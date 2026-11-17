@@ -1531,7 +1531,7 @@ async function ownerView(){
     const userCity=String(x.userCity||'').trim()||'Belum tercatat',adminCity=String(x.reviewerCity||'').trim()||'Belum tercatat';
     const userIp=String(x.userIp||'').trim(),adminIp=String(x.reviewerIp||'').trim();
     const proof=deposit?(x.proofAvailable?'<button type="button" class="owner-table-proof" data-owner-proof="'+esc(x.id)+'">▧ &nbsp; Lihat Bukti</button>':'<span class="owner-proof-note">Tidak tersedia</span>'):(x.proofAvailable?'<button type="button" class="owner-table-proof" data-owner-withdrawal-proof="'+esc(x.id)+'">▧ &nbsp; Lihat Bukti</button>':'<span class="owner-proof-note">Belum diunggah</span>');
-    return '<tr><td class="owner-data-no">'+(state.ownerActivityOffset+index+1)+'</td>'+
+    return '<tr class="owner-data-row"><td class="owner-data-no">'+(state.ownerActivityOffset+index+1)+'</td>'+
       '<td><b class="owner-data-time">'+esc(transactionTime)+'</b><br><span class="owner-data-kind '+(deposit?'is-deposit':'is-withdrawal')+'">'+(deposit?'↓ Deposit':'↑ Withdrawal')+'</span></td>'+
       '<td><b class="owner-data-amount '+(deposit?'is-deposit':'is-withdrawal')+'">'+amount+'</b></td>'+
       '<td><span class="owner-data-city">'+esc(userCity)+'</span>'+(userIp?'<small class="owner-data-ip" aria-label="IP User" dir="ltr">'+esc(userIp)+'</small>':'')+'</td>'+
