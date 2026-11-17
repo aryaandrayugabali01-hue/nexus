@@ -922,8 +922,9 @@ async function routeApi(request, env, ctx) {
         AND (?='all' OR completed.type=?)
         AND (?='' OR substr(COALESCE(completed.reviewed_at,completed.created_at),1,10)>=?)
         AND (?='' OR substr(COALESCE(completed.reviewed_at,completed.created_at),1,10)<=?)
-        AND (?='' OR instr(lower(completed.id),lower(?))>0 OR instr(lower(COALESCE(completed.user_phone,'')),lower(?))>0 OR instr(lower(COALESCE(completed.bank,'')),lower(?))>0 OR instr(lower(COALESCE(completed.account_number,'')),lower(?))>0)`;
-      const binds = [type,type,dateFrom,dateFrom,dateTo,dateTo,search,search,search,search,search];
+        AND (?='' OR instr(lower(completed.id),lower(?))>0 OR instr(lower(COALESCE(completed.user_phone,'')),lower(?))>0 OR instr(lower(COALESCE(completed.bank,'')),lower(?))>0 OR instr(lower(COALESCE(completed.account_number,'')),lower(?))>0 OR (?<>'' AND instr(CAST(completed.amount_units AS TEXT),?)>0))`;
+      const searchAmount=search.replace(/[^0-9]/g,'');
+      const binds = [type,type,dateFrom,dateFrom,dateTo,dateTo,search,search,search,search,search,searchAmount,searchAmount];
       const [countRow,pageRows,depositSummary,withdrawSummary] = await Promise.all([
         env.DB.prepare(cte + ' SELECT COUNT(*) AS total FROM completed' + where).bind(...binds).first(),
         env.DB.prepare(cte + ` SELECT completed.*,COALESCE(reviewer.display_name,completed.reviewed_by,'Admin') AS reviewer_name
