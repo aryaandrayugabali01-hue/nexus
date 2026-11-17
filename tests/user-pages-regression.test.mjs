@@ -80,3 +80,25 @@ test('User destinations and existing User API paths remain present', () => {
     assert.ok(ui.includes(route), 'missing User API integration ' + route);
   }
 });
+
+
+test('Deposit upload enforces the source-file MIME and size limits before compression', () => {
+  const compressor = blockBetween(ui, 'async function compressDepositProof(file){', 'async function loadExchangeRate(){');
+  assert.match(compressor, /\['image\/jpeg','image\/png','image\/webp'\]/);
+  assert.match(compressor, /file\.size>8\*1024\*1024/);
+  assert.match(compressor, /const maxBytes=512\*1024/);
+  assert.match(compressor, /output\.size<=maxBytes/);
+  assert.match(compressor, /dataUrl\.length>700000/);
+  const deposit = blockBetween(ui, 'function txPanel(){', 'async function adminView(){');
+  assert.match(deposit, /name="proof" type="file" accept="image\/jpeg,image\/png,image\/webp" required/);
+});
+
+test('Deposit failure keeps the entered form and selected file; navigation occurs only after API success', () => {
+  const handler = blockBetween(ui, "if(f.id==='deposit-form'){", "if(f.id==='withdraw-form'){" );
+  assert.ok(handler.indexOf("await api('/api/deposits'") > handler.indexOf('const proofDataUrl=await compressDepositProof(proofFile)'));
+  assert.ok(handler.indexOf("await api('/api/deposits'") < handler.indexOf("state.page='transactions'"));
+  assert.doesNotMatch(handler, /f\.reset\(\)/);
+  const submit = blockBetween(ui, "document.addEventListener('submit',async e=>", '\nboot();setInterval');
+  assert.match(submit, /catch\(err\)\{toast\(err\.message\)\}finally\{/);
+  assert.match(submit, /if\(state\.formSubmitBusy\)return/);
+});

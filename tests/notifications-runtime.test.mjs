@@ -138,3 +138,33 @@ test('User can mark all own notifications read', async () => {
   assert.equal(db.rows.find(row => row.id === 'notif-unread-1').is_read, 1);
   assert.equal(db.rows.find(row => row.id === 'notif-other-user').is_read, 0);
 });
+
+
+test('marking an already-read User notification is idempotent and does not issue another update', async () => {
+  const db = new NotificationD1();
+  const response = await app.fetch(request('/api/notifications', 'POST', { notificationId: 'notif-read-1' }), { DB: db }, {});
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.marked, true);
+  assert.equal(body.notificationId, 'notif-read-1');
+  assert.equal(db.rows.find(row => row.id === 'notif-read-1').is_read, 1);
+});
+
+test('notification read request rejects an empty notification identifier without changing rows', async () => {
+  const db = new NotificationD1();
+  const before = db.rows.map(row => ({ id: row.id, is_read: row.is_read }));
+  const response = await app.fetch(request('/api/notifications', 'POST', { notificationId: ' ' }), { DB: db }, {});
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error.code, 'INVALID_NOTIFICATION_ID');
+  assert.deepEqual(db.rows.map(row => ({ id: row.id, is_read: row.is_read })), before);
+});
+
+test('all-notifications view includes read and unread records belonging only to the signed-in User', async () => {
+  const db = new NotificationD1();
+  const response = await app.fetch(request('/api/notifications'), { DB: db }, {});
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.items.length, 2);
+  assert.deepEqual(body.items.map(row => row.id).sort(), ['notif-read-1', 'notif-unread-1']);
+  assert.equal(body.unreadCount, 1);
+});

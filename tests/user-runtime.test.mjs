@@ -125,3 +125,44 @@ test('User transaction history includes pending requests and settled trading det
   assert.equal(detail.profitLoss, 0.05);
   assert.equal(detail.returnedBalance, 1.05);
 });
+
+
+test('User auth snapshot returns the current server-side bank verification state', async () => {
+  class VerifiedUserD1 extends UserD1 {
+    async first(sql, args) {
+      const result = await super.first(sql, args);
+      if (sql.includes('FROM sessions s JOIN users u')) return { ...result, is_verified: 1, bank: 'BCA', account_number: '1234567890', account_name: 'Verified User' };
+      return result;
+    }
+  }
+  const response = await app.fetch(userRequest('/api/auth/me'), { DB: new VerifiedUserD1() }, {});
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.user.is_verified, 1);
+  assert.equal(body.user.bank, 'BCA');
+  assert.equal(body.user.account_number, '1234567890');
+});
+
+test('protected User wallet endpoint rejects a missing session before returning account data', async () => {
+  const response = await app.fetch(new Request('https://nexustrade.web.id/api/wallet'), { DB: new UserD1() }, {});
+  assert.equal(response.status, 401);
+  const body = await response.json();
+  assert.equal(body.ok, false);
+  assert.equal(body.error.code, 'UNAUTHENTICATED');
+});
+
+test('User positions endpoint returns settled database values without inventing market mark or floating P/L', async () => {
+  const response = await app.fetch(userRequest('/api/trading/positions'), { DB: new UserD1() }, {});
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.positions.length, 1);
+  const position = body.positions[0];
+  assert.equal(position.id, 'position-settled-1');
+  assert.equal(position.margin, 1);
+  assert.equal(position.pnl, 0.05);
+  assert.equal(position.returnedBalance, 1.05);
+  assert.equal(position.statusLabel, 'settled');
+  assert.equal(Object.hasOwn(position, 'markPrice'), false);
+  assert.equal(Object.hasOwn(position, 'pnlPercent'), false);
+});
