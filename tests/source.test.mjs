@@ -202,7 +202,10 @@ test('invitation codes are validated by SHA-256 hash and never stored in clear t
   ]) assert.ok(inviteSchema.includes(hash));
   assert.match(inviteSchema, /code_hash TEXT NOT NULL UNIQUE/);
   assert.ok(worker.includes('const inviteHash = await digest(inviteCode)'));
-  assert.ok(worker.includes('WHERE code_hash=? AND is_active=1 AND use_count=0 LIMIT 1'));
+  assert.ok(worker.includes('WHERE code_hash=? AND is_active=1 LIMIT 1'));
+  assert.ok(worker.includes('UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1'));
+  assert.match(inviteSchema, /active and reusable/i);
+  assert.ok(ui.includes('Kode undangan yang masih aktif dapat digunakan berulang kali'));
   assert.ok(worker.includes('inviteCodeHash: inviteHash'));
   assert.doesNotMatch(inviteSchema, /NXSK82MHOGE0|NXO5J94L0GTO|NXO2VW4D6TTY|NX215215F32Y|NXVUKGW3RJ13/);
 });
@@ -255,7 +258,7 @@ test('Owner transaction IP lookups have a supporting audit entity index', () => 
 });
 
 
-test('Admin invitation manager issues one-time codes and never exposes stored hashes', () => {
+test('Admin invitation manager issues reusable codes and never exposes stored hashes', () => {
   assert.ok(worker.includes("path === '/api/admin/invites' && method === 'GET'"));
   assert.ok(worker.includes("path === '/api/admin/invites' && method === 'POST'"));
   assert.ok(worker.includes("requireRole(user, ['admin'])"));
