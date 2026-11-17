@@ -378,8 +378,13 @@ test('Owner has read-only per-User wallet versus ledger reconciliation while Adm
   assert.ok(worker.includes('availableDiff'));
   assert.ok(worker.includes('lockedDiff'));
   assert.ok(worker.includes('SELECT user_id,asset FROM wallets UNION SELECT user_id,asset FROM ledger'));
-  assert.ok(APP_HTML.includes("api('/api/owner/wallets')"));
-  assert.ok(APP_HTML.includes('Rekonsiliasi saldo User'));
+  assert.doesNotMatch(APP_HTML, /api\('\/api\/owner\/wallets'\)/);
+  assert.doesNotMatch(APP_HTML, /Rekonsiliasi saldo User|Riwayat audit Owner\/Admin/);
+  const ownerStart = APP_HTML.indexOf('async function ownerView(){');
+  const ownerEnd = APP_HTML.indexOf('function maskPrivateValue', ownerStart);
+  const owner = APP_HTML.slice(ownerStart, ownerEnd);
+  assert.ok(owner.includes('owner-system-form'), 'Owner Pause/Resume controls remain available');
+  assert.ok(owner.includes('Pause aplikasi') && owner.includes('Resume aplikasi'));
   assert.match(worker, /if \(path === '\/api\/admin\/wallet\/adjust' && method === 'POST'\)/);
 });
 
