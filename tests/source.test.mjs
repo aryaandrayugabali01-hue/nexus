@@ -382,7 +382,7 @@ test('Deposit, withdrawal and exchange journal, idempotency response and audit r
   const withdrawalRoute = worker.slice(withdrawalStart, exchangeStart);
   const exchangeRoute = worker.slice(exchangeStart, positionsStart);
   for (const [name, route] of [['deposit',depositRoute],['withdrawal',withdrawalRoute],['exchange',exchangeRoute]]) {
-    assert.ok(route.includes('await env.DB.batch(['), name + ' uses D1 batch');
+    assert.match(route, /await env\\.DB\\.batch\\((?:statements|\\[)/, name + ' uses D1 batch');
     assert.ok(route.includes("UPDATE idempotency_requests SET status='COMPLETED'"), name + ' completes idempotency in batch');
     assert.ok(route.includes('INSERT INTO audit_logs'), name + ' logs audit in batch');
     assert.doesNotMatch(route, /await completeIdempotency|await audit\(/, name + ' has no post-commit completion/audit');
@@ -391,8 +391,8 @@ test('Deposit, withdrawal and exchange journal, idempotency response and audit r
 
 test('Admin deposit and withdrawal decisions write their Owner-visible audit records in the same journal batch', () => {
   const adminStart = worker.indexOf("if (path === '/api/admin/deposits' && method === 'GET')");
-  const overviewStart = worker.indexOf("if (path === '/api/admin/overview' && method === 'GET')");
-  const reviewRoutes = worker.slice(adminStart, overviewStart);
+  const positionsStart = worker.indexOf("if (path === '/api/admin/positions' && method === 'GET')", adminStart);
+  const reviewRoutes = worker.slice(adminStart, positionsStart);
   assert.ok(reviewRoutes.includes("'DEPOSIT_APPROVED'"));
   assert.ok(reviewRoutes.includes("'DEPOSIT_REJECTED'"));
   assert.ok(reviewRoutes.includes("'WITHDRAWAL_APPROVED'"));
