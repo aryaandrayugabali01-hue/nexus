@@ -528,3 +528,19 @@ test('Cloudflare Worker deploys public coin logos and favicon as static assets',
     assert.ok(asset.includes('<svg'), symbol + ' public logo exists');
   }
 });
+
+test('Owner transaction activity renders an approved-time spreadsheet with city and IP columns', () => {
+  const start = ui.indexOf('async function ownerView(){');
+  const end = ui.indexOf('function maskPrivateValue', start);
+  const owner = ui.slice(start, end);
+  assert.ok(owner.includes('owner-data-table'));
+  assert.ok(owner.includes('x.reviewedAt'), 'transaction time must use Admin approval time');
+  assert.ok(owner.includes('x.userCity') && owner.includes('x.reviewerCity'));
+  assert.ok(owner.includes('x.userIp') && owner.includes('x.reviewerIp'));
+  assert.ok(owner.includes('owner-data-ip'));
+  assert.doesNotMatch(owner, /owner-transaction-details|Detail transaksi/);
+  assert.match(ui, /\.owner-data-city\\{[^}]*font-size:14px/);
+  assert.match(ui, /\.owner-data-ip\\{[^}]*font-size:7px/);
+  assert.match(owner, /limit:'5'/);
+  assert.ok(owner.includes('Lihat Bukti'));
+});
