@@ -3,6 +3,7 @@ export const APP_HTML = `<!doctype html>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a1020"><meta name="description" content="NEXUS NexusTrade - sandbox market and trading platform"><link rel="icon" href="/favicon.svg"><link rel="manifest" href="/manifest.webmanifest"><title>NexusTrade | NEXUS</title>
 <style>
+.nx-svg-definitions{position:absolute!important;width:0!important;height:0!important;overflow:hidden!important;pointer-events:none!important}
 :root{color-scheme:dark;--bg:#080e1b;--panel:#101a2d;--panel2:#15223a;--line:#24334d;--text:#eef4ff;--muted:#91a2bc;--gold:#f6b94d;--green:#35d6a0;--red:#ff6d7a;--blue:#72a9ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 70% -10%,#1d3155 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:88px}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 15px;background:var(--gold);color:#1a1b20;font-weight:800}button.secondary{background:#202e47;color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}button.danger{background:#542633;color:#ffdce0}button:disabled{opacity:.45;cursor:not-allowed}input,select{width:100%;background:#091322;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:12px;outline:none}input:focus,select:focus{border-color:var(--gold)}label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}.wrap{width:min(1180px,100%);margin:auto;padding:0 18px}.top{position:sticky;top:0;z-index:5;background:#0a1020eF;border-bottom:1px solid #22304a;backdrop-filter:blur(18px)}.topin{height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.12em}.brandmark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#ffcd71,#d98a1a);color:#162033;font-size:20px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.22em}.status{font-size:11px;padding:6px 9px;border-radius:999px;background:#4c3b1b;color:#ffd88d}.main{padding-top:22px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px}.card{background:linear-gradient(145deg,#142039,#0f192c);border:1px solid var(--line);border-radius:19px;padding:18px;box-shadow:0 12px 35px #0003}.span12{grid-column:span 12}.span8{grid-column:span 8}.span7{grid-column:span 7}.span6{grid-column:span 6}.span5{grid-column:span 5}.span4{grid-column:span 4}.kicker{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.16em}.title{font-size:clamp(26px,4vw,42px);line-height:1.1;margin:7px 0 10px;font-weight:900}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.balance{font-size:clamp(30px,5vw,48px);font-weight:900;letter-spacing:-.04em;margin:5px 0}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wraprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{border:1px solid var(--line);background:#0c1729;color:#bdcbe0;border-radius:999px;padding:6px 10px;font-size:11px}.market{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:13px 0;border-bottom:1px solid #26344a}.market:last-child{border:0}.up{color:var(--green)}.down{color:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions>*{flex:1}.tabs{display:flex;gap:8px;overflow:auto;margin:10px 0 16px}.tabs button{white-space:nowrap}.tabs button.active{background:var(--gold)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.amountbox{display:flex;gap:8px;align-items:stretch}.amountbox button{min-width:44px;padding:8px}.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.presets button{padding:7px 10px;font-size:12px}.sidebtn{flex:1;font-size:16px;padding:15px}.sidebtn.long{background:#166447;color:#c8ffe9}.sidebtn.short{background:#672d3a;color:#ffe2e5}.chart{height:190px;width:100%;background:linear-gradient(180deg,#182c49,#0d1729);border-radius:13px;border:1px solid #293a55}.bookrow{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #1e2c43}.bookline{height:5px;border-radius:9px;background:#284c46;margin-top:3px}.bookline.ask{background:#67333d}.listrow{padding:12px 0;border-bottom:1px solid #24334a}.listrow:last-child{border:0}.auth{width:min(470px,100%);max-width:470px;margin:clamp(20px,7vh,64px) auto}.auth-screen{padding-bottom:24px}.auth .notice{line-height:1.5}.overflow-x-auto{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.overflow-x-auto table{display:table}.listrow{overflow-wrap:anywhere;min-width:0}.admin-tabs{scrollbar-width:thin;-webkit-overflow-scrolling:touch}.admin-tabs button{flex:0 0 auto}.notice{background:#2d291b;border:1px solid #63502a;color:#ffe2a2;border-radius:13px;padding:12px;font-size:12px;margin:12px 0}.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:20;max-width:90vw;background:#1a2942;border:1px solid #4c6487;color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 8px 30px #0008}.bottom{position:fixed;z-index:80;bottom:0;left:0;right:0;background:#0a1020f5;border-top:1px solid #283853;backdrop-filter:blur(16px);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:none}.bottomin{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;min-height:68px;max-width:650px;margin:auto}.navbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;width:100%;touch-action:manipulation;cursor:pointer;pointer-events:auto;background:transparent;color:#91a2bc;padding:10px 4px;border-radius:12px;font-size:11px}.navbtn b{display:block;font-size:18px;margin-bottom:2px}.navbtn.active{color:var(--gold);background:#263047}.hidden{display:none!important}.empty{text-align:center;padding:25px;color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid #26344a}th{color:var(--muted)}.tag{font-size:10px;padding:4px 7px;border-radius:20px;background:#26354e;color:#d6e3f8}
 @media(max-width:760px){.wrap{padding:0 13px}.topin{height:58px}.grid{gap:11px}.span8,.span7,.span6,.span5,.span4{grid-column:span 12}.card{padding:15px;border-radius:16px}.bottom{display:block}.main{padding-top:16px}.chart{height:165px}.title{font-size:29px}.top .pill{display:none}.formgrid{grid-template-columns:1fr}.span6.mobilehalf{grid-column:span 6}}
 
@@ -787,6 +788,129 @@ body.auth-screen .top{display:none}
  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}
  .nx-boot-loader{animation-duration:4s}
 }
+
+/* Loading overlay layout fix: keep splash above the app only while booting */
+#nx-boot-splash{
+ position:fixed!important;inset:0!important;z-index:1000!important;
+ display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;
+ gap:42px!important;padding:24px!important;
+ width:100vw!important;min-height:100vh;min-height:100dvh;
+ margin:0!important;overflow:hidden!important;
+ opacity:1;visibility:visible;pointer-events:auto;
+ transition:opacity .35s ease,visibility .35s ease;
+}
+#nx-boot-splash.is-hidden,#nx-boot-splash[hidden]{
+ display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+#nx-boot-splash .nx-boot-logo{width:min(76vw,520px);height:auto;max-height:110px;display:block;flex:0 0 auto}
+#nx-boot-splash .nx-boot-loader{width:82px;height:82px;display:block;flex:0 0 auto}
+#nx-boot-splash .nx-boot-caption{display:block;margin:0;color:#a9bfce;font-size:12px;letter-spacing:.015em}
+
+
+/* Admin console visual refinement */
+.nx-admin-console{display:grid;gap:15px;width:100%;max-width:1180px;margin:0 auto;padding:2px 0 28px;min-width:0}
+.nx-admin-console>.kicker{padding:0 4px;margin:0 0 -7px;color:#63e6dc;font-size:10px;letter-spacing:.2em}
+.nx-admin-console>.row.between{min-width:0;align-items:center;gap:12px;padding:16px 17px;border:1px solid rgba(69,196,205,.2);border-radius:18px;background:radial-gradient(ellipse at 92% 0,rgba(24,153,193,.18),transparent 45%),linear-gradient(145deg,#102d49,#0a1d33);box-shadow:0 12px 28px rgba(0,0,0,.18)}
+.nx-admin-console>.row.between>.title{margin:0;font-size:clamp(23px,3vw,31px);letter-spacing:-.04em}
+.nx-admin-console>.row.between .actions{display:flex;flex:0 0 auto;gap:7px;margin:0}
+.nx-admin-console>.row.between .actions button{min-height:39px;padding:8px 12px;font-size:11px}
+.nx-admin-console>.admin-tabs{margin:0;padding:6px;border-radius:15px;background:rgba(5,20,35,.8);border-color:rgba(95,156,195,.2)}
+.nx-admin-console>.grid{min-width:0;gap:13px;align-items:start}
+.nx-admin-console [data-admin-panel]{min-width:0;padding:18px;border:1px solid rgba(99,158,198,.2);border-radius:18px;background:linear-gradient(150deg,rgba(15,42,68,.98),rgba(8,25,44,.98));box-shadow:0 12px 28px rgba(0,0,0,.16)}
+.nx-admin-console [data-admin-panel="dashboard"]{padding:0;border:0;background:transparent;box-shadow:none}
+.nx-admin-console [data-admin-panel="dashboard"]>.grid{gap:12px}
+.nx-admin-console [data-admin-panel="dashboard"] .card{position:relative;isolation:isolate;overflow:hidden;min-height:108px;padding:16px;border-radius:16px;border-color:rgba(92,167,204,.2);background:radial-gradient(ellipse at 100% 0,rgba(28,160,190,.17),transparent 55%),linear-gradient(145deg,#153a5c,#0c2440);box-shadow:0 10px 22px rgba(0,0,0,.16)}
+.nx-admin-console [data-admin-panel="dashboard"] .card:after{content:"";position:absolute;z-index:-1;right:-23px;bottom:-34px;width:105px;height:105px;border:1px solid rgba(94,218,218,.12);border-radius:50%;box-shadow:0 0 0 12px rgba(94,218,218,.025),0 0 0 25px rgba(94,218,218,.02)}
+.nx-admin-console [data-admin-panel="dashboard"] .tiny{color:#9bb8cf;font-size:10px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.nx-admin-console [data-admin-panel="dashboard"] .balance{position:relative;z-index:1;margin-top:10px;color:#f5fbff;font-size:clamp(22px,3vw,29px)!important;letter-spacing:-.04em}
+.nx-admin-console [data-admin-panel] h3{margin:0 0 13px;color:#f3f8ff;font-size:16px;letter-spacing:-.02em}
+.nx-admin-console [data-admin-panel] .listrow{border-color:rgba(105,158,195,.14);padding:13px 0}
+.nx-admin-console [data-admin-panel] .listrow b{color:#edf6ff}
+.nx-admin-console [data-admin-panel] .listrow .tiny{line-height:1.5}
+.nx-admin-console [data-admin-panel] .actions{gap:8px}
+.nx-admin-console [data-admin-panel] .actions button{min-width:105px;min-height:39px;flex:1;padding:9px 12px;font-size:11px}
+.nx-admin-console [data-admin-panel] .pill{background:rgba(24,55,82,.8);border-color:rgba(103,162,199,.2)}
+.nx-admin-console [data-admin-panel] .notice{border-color:rgba(47,194,196,.24);background:rgba(13,116,134,.13);color:#b7e8e9}
+.nx-admin-console [data-admin-panel] input,.nx-admin-console [data-admin-panel] select{min-width:0}
+.nx-admin-console [data-admin-panel] .overflow-x-auto{border:1px solid rgba(95,150,189,.16);border-radius:12px}
+.nx-admin-console .admin-tabs button{min-height:41px;border-radius:10px;padding:9px 14px;font-size:11px}
+
+/* Owner console visual refinement */
+.owner-console{width:100%;max-width:980px;margin:0 auto;gap:15px;padding:2px 0 30px}
+.owner-page-head{align-items:center;padding:17px 18px;border:1px solid rgba(61,192,205,.2);border-radius:19px;background:radial-gradient(ellipse at 92% 0,rgba(20,145,195,.18),transparent 48%),linear-gradient(145deg,#112f4e,#0a1d34);box-shadow:0 12px 28px rgba(0,0,0,.18)}
+.owner-page-head .kicker{color:#64e6dc;letter-spacing:.18em}
+.owner-page-head .title{margin:5px 0 5px;font-size:clamp(25px,4vw,32px);letter-spacing:-.04em}
+.owner-page-head p{color:#a6bfd3;font-size:11px}
+.owner-head-actions{gap:7px}
+.owner-head-actions button{min-height:39px;padding:8px 12px;border-radius:11px;font-size:11px}
+.owner-summary-grid{gap:12px}
+.owner-summary-card{position:relative;isolation:isolate;overflow:hidden;min-height:112px;padding:17px;border:1px solid rgba(67,195,204,.23);border-radius:17px;background:radial-gradient(ellipse at 100% 0,rgba(25,171,189,.2),transparent 55%),linear-gradient(145deg,#11526a,#10365c);box-shadow:0 11px 25px rgba(0,0,0,.18)}
+.owner-summary-card:nth-child(2){border-color:rgba(87,148,222,.24);background:radial-gradient(ellipse at 100% 0,rgba(57,128,214,.22),transparent 54%),linear-gradient(145deg,#174b72,#132d54)}
+.owner-summary-card:after{content:"";position:absolute;z-index:-1;right:-28px;bottom:-48px;width:128px;height:128px;border:1px solid rgba(190,238,255,.12);border-radius:50%;box-shadow:0 0 0 13px rgba(190,238,255,.025),0 0 0 27px rgba(190,238,255,.02)}
+.owner-summary-card small{color:#b6d5e6;font-size:9px;font-weight:850;letter-spacing:.13em}
+.owner-summary-card strong{margin:10px 0 5px;color:#fff;font-size:29px;letter-spacing:-.045em}
+.owner-summary-card span{color:#bad3e4;font-size:11px}
+.owner-approved-section,.owner-system-card,.owner-collapsible{border-color:rgba(96,155,196,.2);border-radius:18px;background:linear-gradient(150deg,#102d49,#0a1d33);box-shadow:0 12px 28px rgba(0,0,0,.16)}
+.owner-approved-section{padding:17px}
+.owner-section-head{align-items:center}
+.owner-section-head h2{color:#f3f8ff;font-size:17px}
+.owner-section-head p{color:#9fb8cd}
+.owner-count,.owner-inline-status{background:rgba(23,177,173,.12);border:1px solid rgba(57,213,204,.18);color:#83e7df}
+.owner-type-tabs{background:rgba(5,19,33,.62);border:1px solid rgba(97,151,188,.12)}
+.owner-type-tabs button{min-height:39px}
+.owner-type-tabs button.active{background:linear-gradient(105deg,#12cdb8,#168cde);color:#fff;box-shadow:none}
+.owner-filter,.owner-collapsible{border-color:rgba(100,155,192,.19)}
+.owner-filter>summary,.owner-collapsible>summary{color:#e5f0fa}
+.owner-filter-form{gap:11px}
+.owner-transaction-card{border-color:rgba(99,160,199,.18);border-radius:15px;background:linear-gradient(145deg,#143552,#0c243d);box-shadow:0 8px 18px rgba(0,0,0,.12)}
+.owner-transaction-top h3{color:#f5fbff;font-size:23px}
+.owner-transaction-summary>div,.owner-detail-grid>div{min-width:0;padding:10px;border:1px solid rgba(111,164,199,.12);border-radius:11px;background:rgba(5,19,34,.38)}
+.owner-transaction-summary{border-top-color:rgba(103,158,196,.15)}
+.owner-transaction-details{border-top-color:rgba(103,158,196,.15)}
+.owner-approved{background:rgba(25,200,159,.14);border:1px solid rgba(45,217,176,.24);color:#76e8c8}
+.owner-proof-note{background:rgba(7,22,38,.66);border:1px solid rgba(103,156,193,.14);color:#a7bfd2}
+.owner-system-card{padding:17px}
+.owner-system-head b{font-size:14px;color:#eaf7ff}
+.owner-system-form input{background:#071a2d}
+.owner-audit-row{border-top-color:rgba(105,159,195,.15)}
+.owner-audit-row b{color:#eaf5ff}
+.owner-audit-row small,.owner-audit-row p{color:#95aec4}
+@media(max-width:760px){
+ .nx-admin-console{gap:12px;padding-bottom:24px}
+ .nx-admin-console>.row.between{align-items:flex-start;flex-direction:column;padding:14px}
+ .nx-admin-console>.row.between .actions{width:100%}
+ .nx-admin-console>.row.between .actions button{flex:1}
+ .nx-admin-console>.admin-tabs{margin:0 -1px}
+ .nx-admin-console>.grid{gap:10px}
+ .nx-admin-console [data-admin-panel]{padding:14px}
+ .nx-admin-console [data-admin-panel="dashboard"]{padding:0}
+ .nx-admin-console [data-admin-panel="dashboard"]>.grid{gap:9px}
+ .nx-admin-console [data-admin-panel="dashboard"] .card{min-height:96px;padding:14px}
+ .owner-page-head{align-items:stretch;flex-direction:column;gap:11px;padding:15px}
+ .owner-head-actions{width:100%}
+ .owner-head-actions button{flex:1}
+ .owner-summary-grid{gap:9px}
+ .owner-summary-card{min-height:104px;padding:14px}
+ .owner-summary-card strong{font-size:25px}
+ .owner-approved-section{padding:14px}
+ .owner-section-head{align-items:flex-start;flex-direction:column}
+ .owner-transaction-summary{grid-template-columns:1fr 1fr;gap:8px}
+ .owner-detail-grid{grid-template-columns:1fr 1fr;gap:8px}
+ .owner-system-form{grid-template-columns:1fr}
+ .owner-system-form button{width:100%}
+ .owner-pagination{align-items:stretch;flex-direction:column}
+ .owner-pagination>div button{flex:1}
+}
+@media(max-width:390px){
+ .nx-admin-console>.row.between>.title{font-size:23px}
+ .nx-admin-console [data-admin-panel]{padding:12px}
+ .nx-admin-console [data-admin-panel="dashboard"]{padding:0}
+ .owner-summary-grid{grid-template-columns:1fr 1fr}
+ .owner-summary-card strong{font-size:23px}
+ .owner-transaction-summary,.owner-detail-grid{grid-template-columns:1fr}
+}
+
 </style></head>
 <body><svg class="nx-svg-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
  <defs>
@@ -1183,7 +1307,7 @@ function txPanel(){
 async function adminView(){
   const [o,d,w,u,p,t,a,ac,inv]=await Promise.all([api('/api/admin/overview'),api('/api/admin/deposits'),api('/api/admin/withdrawals'),api('/api/admin/users'),api('/api/admin/positions'),api('/api/admin/trades'),api('/api/admin/audit'),api('/api/admin/accounts'),api('/api/admin/invites')]);
   const stats=o.stats||{};
-  let html='<div class="kicker">CONTROL CENTER</div><div class="row between"><h1 class="title">Admin Console</h1><div class="actions" style="margin-top:0"><button class="ghost" data-refresh>Refresh</button><button type="button" class="ghost" id="logout">Keluar</button></div></div><nav class="tabs admin-tabs" aria-label="Navigasi Admin">'+[['dashboard','Ringkasan'],['deposits','Deposit'],['withdrawals','Withdrawal'],['trading','Trading'],['wallet','Saldo'],['users','Pengguna'],['accounts','Rekening'],['invites','Undangan'],['audit','Audit']].map(function(x){return '<button type="button" class="'+(x[0]===(state.adminTab||'dashboard')?'active':'secondary')+'" data-admin-tab="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</nav><div class="grid">';
+  let html='<div class="nx-admin-console"><div class="kicker">CONTROL CENTER</div><div class="row between"><h1 class="title">Admin Console</h1><div class="actions" style="margin-top:0"><button class="ghost" data-refresh>Refresh</button><button type="button" class="ghost" id="logout">Keluar</button></div></div><nav class="tabs admin-tabs" aria-label="Navigasi Admin">'+[['dashboard','Ringkasan'],['deposits','Deposit'],['withdrawals','Withdrawal'],['trading','Trading'],['wallet','Saldo'],['users','Pengguna'],['accounts','Rekening'],['invites','Undangan'],['audit','Audit']].map(function(x){return '<button type="button" class="'+(x[0]===(state.adminTab||'dashboard')?'active':'secondary')+'" data-admin-tab="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</nav><div class="grid">';
   const statLabels={users:'Total User',verifiedUsers:'Terverifikasi',unverifiedUsers:'Belum Terverifikasi',frozenUsers:'Akun Dibekukan',openPositions:'Trade Pending',settledTrades:'Trade Selesai',pendingDeposits:'Deposit Pending',approvedDeposits:'Deposit Disetujui',approvedDepositIdr:'Total Deposit IDR',pendingWithdrawals:'Withdrawal Pending',approvedWithdrawals:'Withdrawal Disetujui',approvedWithdrawalIdr:'Total Withdrawal IDR',ledgerEntries:'Ledger Entries',walletUsdt:'Total Wallet USDT',walletIdr:'Total Wallet IDR'};
   html+='<div data-admin-panel="dashboard" class="span12"><div class="grid">';html+=Object.entries(stats).map(function(pair){const k=pair[0],v=Number(pair[1]||0);const label=statLabels[k]||k;const value=k==='approvedDepositIdr'||k==='approvedWithdrawalIdr'||k==='walletIdr'?'Rp '+money(v,0):k==='walletUsdt'?money(v,2)+' USDT':String(pair[1]);return '<section class="card span4"><div class="tiny">'+esc(label)+'</div><div class="balance" style="font-size:28px">'+esc(value)+'</div></section>';}).join('');html+='</div></div>';
   html+='<section data-admin-panel="deposits" class="card span12"><h3>Deposit IDR · Bukti Transfer</h3>'+((d.deposits||[]).map(function(x){
@@ -1211,7 +1335,7 @@ async function adminView(){
   '<div class="listrow"><b>Riwayat kode undangan</b><div class="tiny">Hanya status dan waktu. Hash maupun kode mentah tidak ditampilkan.</div></div>'+
   ((inv.invites||[]).map(function(x){const used=Number(x.use_count)>0,active=Number(x.is_active)===1;const status=!active?'NONAKTIF':used?'SUDAH DIPAKAI':'AKTIF · BELUM DIPAKAI';return '<div class="listrow row between"><div><b>'+status+'</b><div class="tiny">Dibuat: '+new Date(x.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+'</div><div class="tiny">'+(x.last_used_at?'Dipakai: '+new Date(x.last_used_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'Belum digunakan')+'</div></div><span class="tag">'+(active&&!used?'1 kali pakai':'Selesai')+'</span></div>';}).join('')||'<div class="empty">Belum ada kode undangan.</div>')+'</section>';
   html+='<section data-admin-panel="audit" class="card span12"><h3>Audit Log Admin</h3>'+((a.logs||[]).map(function(x){let meta={};try{meta=JSON.parse(x.metadata_json||'{}')}catch{}const req=meta.request||{};const location=[req.city,req.region,req.country].filter(Boolean).join(', ');return '<div class="listrow"><div class="row between"><b>'+esc(x.action)+'</b><span class="tiny">'+new Date(x.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+'</span></div><div class="tiny">'+esc(x.actor_email||'Admin')+' · '+esc(req.ip||'IP belum tercatat')+' · '+esc(location||'Lokasi belum tersedia')+'</div></div>';}).join('')||'<div class="empty">Belum ada audit log Admin.</div>')+'</section>';
-  return html;
+  return html+'</div>';
 }
 
 async function ownerView(){
@@ -1335,7 +1459,7 @@ function profileView(){
  '<button type="button" id="logout" class="nx-logout">⇥ Keluar dari Akun</button></div>';
 }
 function applyAdminTab(){const active=state.adminTab||'dashboard';$$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});}
-function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.setAttribute('aria-hidden','true');}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&state.page==='trade'));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';$('#live-status').textContent=state.user?(state.marketLive?(state.marketStale?'MARKET STALE':'LIVE TICKER'):'MARKET UNAVAILABLE'):state.portal==='admin'?'ADMIN PORTAL':state.portal==='owner'?'OWNER PORTAL':'SANDBOX';document.title=state.user?'NexusTrade | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | NexusTrade':state.portal==='owner'?'Owner Login | NexusTrade':'NexusTrade | NEXUS';if(!state.user){$('#bottom').style.display='none';app.innerHTML=authView();return}$('#bottom').style.display=userArea?'block':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
+function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&state.page==='trade'));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';$('#live-status').textContent=state.user?(state.marketLive?(state.marketStale?'MARKET STALE':'LIVE TICKER'):'MARKET UNAVAILABLE'):state.portal==='admin'?'ADMIN PORTAL':state.portal==='owner'?'OWNER PORTAL':'SANDBOX';document.title=state.user?'NexusTrade | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | NexusTrade':state.portal==='owner'?'Owner Login | NexusTrade':'NexusTrade | NEXUS';if(!state.user){$('#bottom').style.display='none';app.innerHTML=authView();return}$('#bottom').style.display=userArea?'block':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
 async function boot(){
   try{
     const endpoint=state.portal==='admin'?'/api/admin/login':state.portal==='owner'?'/api/owner/login':'/api/auth/me';
