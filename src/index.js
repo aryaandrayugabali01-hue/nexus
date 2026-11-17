@@ -394,7 +394,7 @@ async function routeApi(request, env, ctx) {
     if (password.length < 6 || password.length > 128) return fail('Password harus terdiri dari 6 sampai 128 karakter.');
     if (!inviteCode) return fail('Kode undangan wajib diisi.');
     const inviteHash = await digest(inviteCode);
-    const invitation = await env.DB.prepare('SELECT code_hash FROM invite_codes WHERE code_hash=? AND is_active=1 AND use_count=0 LIMIT 1').bind(inviteHash).first();
+    const invitation = await env.DB.prepare('SELECT code_hash FROM invite_codes WHERE code_hash=? AND is_active=1 LIMIT 1').bind(inviteHash).first();
     if (!invitation) return fail('Kode undangan tidak terdaftar atau sudah tidak aktif.', 403, 'INVALID_INVITE_CODE');
     const existing = await env.DB.prepare('SELECT id FROM users WHERE phone=? LIMIT 1').bind(phone).first();
     if (existing) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
@@ -405,14 +405,14 @@ async function routeApi(request, env, ctx) {
     try {
       const now = new Date().toISOString();
       const statements = [
-        env.DB.prepare("UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1 AND use_count=0").bind(now, inviteHash),
+        env.DB.prepare("UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1").bind(now, inviteHash),
         env.DB.prepare('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) SELECT ?,?,?,?,?,? WHERE changes()=1')
           .bind(userId, internalEmail, phone, inviteHash, displayName, passwordHash)
       ];
       for (const asset of ASSETS) statements.push(env.DB.prepare('INSERT INTO wallets(user_id,asset,available_units,locked_units) SELECT ?,?,0,0 WHERE EXISTS(SELECT 1 FROM users WHERE id=?)').bind(userId, asset, userId));
       statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'USER_REGISTERED','USER',?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, userId, JSON.stringify({ phone, inviteCodeHash: inviteHash, request: auditRequestContext(request) }), userId));
       const registrationBatch = await env.DB.batch(statements);
-      if (!(registrationBatch[1]?.meta?.changes > 0)) return fail('Kode undangan sudah digunakan atau tidak lagi aktif.', 403, 'INVALID_INVITE_CODE');
+      if (!(registrationBatch[1]?.meta?.changes > 0)) return fail('Kode undangan tidak terdaftar atau sudah dinonaktifkan.', 403, 'INVALID_INVITE_CODE');
     } catch (error) {
       if (String(error).toLowerCase().includes('unique')) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
       throw error;
@@ -1232,7 +1232,7 @@ async function routeApi(request, env, ctx) {
       const id = uuid();
       const createdAt = new Date().toISOString();
       await env.DB.prepare('INSERT INTO invite_codes(id,code_hash,is_active,use_count,created_at) VALUES(?,?,1,0,?)').bind(id, codeHash, createdAt).run();
-      await audit(env, user, 'INVITE_CODE_CREATED', 'INVITE_CODE', id, { singleUse: true, codeHashStored: true }, request);
+      await audit(env, user, 'INVITE_CODE_CREATED', 'INVITE_CODE', id, { reusable: true, codeHashStored: true }, request);
       return json({ ok: true, code, invite: { id, is_active: 1, use_count: 0, created_at: createdAt } }, 201);
     }
     if(path==='/api/owner/system'&&method==='GET'){requireRole(user,['owner']);const x=await env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM system_control WHERE singleton_id=1').first();return json({ok:true,system:{paused:Number(x?.is_paused||0)===1,reason:x?.reason||'',updatedBy:x?.updated_by||null,updatedAt:x?.updated_at||null}});}
