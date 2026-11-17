@@ -452,7 +452,13 @@ function homeView(){
   const change=Number(m.change24h||0),up=change>=0,d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;
   const path=up?'M2 17 L12 13 L22 15 L32 9 L42 7 L52 3':'M2 3 L12 8 L22 10 L32 8 L42 15 L52 19';
   const tradeable=['PAXG','BTC','ETH'].includes(symbol),tag=tradeable?'button':'div';
-  return '<'+tag+' class="nx-market-row'+(tradeable?' is-tradable':'')+'"'+(tradeable?' type="button" data-page="trade" data-symbol="'+symbol+'" aria-label="Buka Trade '+symbol+'/USDT"':'')+'><span class="nx-token '+(symbol==='USDT'?'is-usdt':'')+'">'+(symbol==='PAXG'?'PAX':symbol==='USDT'?'USD':symbol)+'</span><span class="nx-market-name"><b>'+esc(meta[symbol][0])+'</b><small>Vol '+meta[symbol][1]+'</small></span><svg class="nx-market-spark" viewBox="0 0 56 22" aria-hidden="true"><path d="'+path+'" fill="none" stroke="'+(up?'#18d69b':'#f12655')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nx-market-price"><b>
+  return '<'+tag+' class="nx-market-row'+(tradeable?' is-tradable':'')+'"'+
+    (tradeable?' type="button" data-page="trade" data-symbol="'+symbol+'" aria-label="Buka Trade '+symbol+'/USDT"':'')+
+    '><span class="nx-token '+(symbol==='USDT'?'is-usdt':'')+'">'+(symbol==='PAXG'?'PAX':symbol==='USDT'?'USD':symbol)+'</span>'+
+    '<span class="nx-market-name"><b>'+esc(meta[symbol][0])+'</b><small>Vol '+meta[symbol][1]+'</small></span>'+
+    '<svg class="nx-market-spark" viewBox="0 0 56 22" aria-hidden="true"><path d="'+path+'" fill="none" stroke="'+(up?'#18d69b':'#f12655')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'+
+    '<span class="nx-market-price"><b>$'+usd(m.price,d)+'</b><small class="'+(up?'up':'down')+'">'+(up?'+':'')+usd(change,2)+'%</small></span>'+
+    '<span class="nx-market-arrow">›</span></'+tag+'>';
  }).join('');
  const ticker=order.map(function(symbol){const m=byBase[symbol];if(!m)return '';const change=Number(m.change24h||0),d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;return '<span class="nx-ticker-item"><b>'+symbol+'</b> $'+usd(m.price,d)+' <em class="'+(change>=0?'up':'down')+'">'+(change>=0?'+':'')+usd(change,2)+'%</em></span>';}).join('');
  const source=state.marketLive?(state.marketStale?'SNAPSHOT TERAKHIR':'LIVE · '+esc(state.marketSource||'Market')):'DATA PASAR BELUM TERSEDIA';
