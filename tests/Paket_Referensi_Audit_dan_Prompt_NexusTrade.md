@@ -371,14 +371,14 @@ Ikuti pola ShariaEarn:
 - Profil, wallet, deposit, withdrawal, exchange, trading, dan riwayat mengikuti struktur dan perilaku ShariaEarn.
 - Admin dan Owner memiliki halaman login terpisah.
 
-Lima kode undangan awal yang harus dibuat aktif di D1 NexusTrade (masing-masing sekali pakai):
+Lima kode undangan awal yang harus aktif di D1 NexusTrade dan dapat digunakan berulang kali selama masih aktif:
 - `NXSK82MHOGE0`
 - `NXO5J94L0GTO`
 - `NXO2VW4D6TTY`
 - `NX215215F32Y`
 - `NXVUKGW3RJ13`
 
-Validasi kode dilakukan di backend, simpan hash, cegah penggunaan ulang, catat pemakai dan waktu penggunaan, serta sediakan pengelolaan kode tambahan oleh Owner. Pastikan status aktif setelah verifikasi database, bukan hanya karena kode tertulis di source.
+Validasi kode dilakukan di backend dan simpan hash. Kode yang berstatus aktif boleh digunakan berulang kali oleh User yang berbeda; catat jumlah penggunaan dan waktu penggunaan terakhir. Status nonaktif menjadi satu-satunya kondisi yang menolak kode yang sebelumnya valid.
 
 Routing:
 - `/` = User.
@@ -388,7 +388,7 @@ Tidak ada pemilih role di halaman login. Pertahankan session terpisah dan pemeri
 
 PENTING berdasarkan source ShariaEarn yang dipetakan:
 - UI registrasi menampilkan langkah konfirmasi WhatsApp, tetapi source API yang dipulihkan **belum mengirim atau memverifikasi OTP**. Jangan mengklaim OTP aktif tanpa provider sungguhan.
-- Kode undangan wajib di UI, tetapi API ShariaEarn yang dipulihkan **hanya menyimpan kode dan belum memvalidasinya terhadap tabel undangan**. Untuk NexusTrade, aktifkan lima kode undangan yang sudah ditentukan pemilik, satu kali per kode, dengan validasi server-side dan penyimpanan hash. Owner dapat membuat kode tambahan.
+- Kode undangan wajib di UI, tetapi API ShariaEarn yang dipulihkan **hanya menyimpan kode dan belum memvalidasinya terhadap tabel undangan**. Untuk NexusTrade, aktifkan lima kode undangan yang sudah ditentukan pemilik, izinkan penggunaan berulang selama kode aktif, validasi server-side dan simpan hash. Penggunaan berulang harus tercatat melalui penghitung penggunaan dan waktu terakhir digunakan.
 - Password minimum pada source registrasi ShariaEarn adalah 6 karakter; ikuti perilaku referensi kecuali ada keputusan keamanan yang tercatat dan diterapkan konsisten.
 
 ## Admin dan Owner
