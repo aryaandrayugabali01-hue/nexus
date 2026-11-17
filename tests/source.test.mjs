@@ -15,6 +15,7 @@ const marketModule = await readFile(new URL('../src/market-data.js', import.meta
 const auditTraceSchema = await readFile(new URL('../migrations/0009_audit_entity_lookup.sql', import.meta.url), 'utf8');
 const notificationSchema = await readFile(new URL('../migrations/0011_user_notifications.sql', import.meta.url), 'utf8');
 const tradeRateLimitSchema = await readFile(new URL('../migrations/0012_trade_open_rate_limit.sql', import.meta.url), 'utf8');
+const withdrawalProofSchema = await readFile(new URL('../migrations/0013_withdrawal_payout_proof.sql', import.meta.url), 'utf8');
 
 test('Nexus identity and independent Worker/D1 configuration', async () => {
   const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
@@ -370,7 +371,7 @@ test('Owner has read-only per-User wallet versus ledger reconciliation while Adm
   assert.ok(worker.includes('lockedDiff'));
   assert.ok(worker.includes('SELECT user_id,asset FROM wallets UNION SELECT user_id,asset FROM ledger'));
   assert.ok(APP_HTML.includes("api('/api/owner/wallets')"));
-  assert.ok(APP_HTML.includes('Rekonsiliasi Saldo User'));
+  assert.ok(APP_HTML.includes('Rekonsiliasi saldo User'));
   assert.match(worker, /if \(path === '\/api\/admin\/wallet\/adjust' && method === 'POST'\)/);
 });
 
@@ -441,4 +442,21 @@ test('Owner activity screen shows approved requests only while Admin review UI a
   assert.ok(worker.includes("const withdrawalAction = path.match"));
   assert.ok(APP_HTML.includes("function adminView()"));
   assert.ok(APP_HTML.includes("data-review"));
+});
+
+
+test('Approved withdrawal payout proof is attachable by Admin and viewable by Owner without changing approval operations', () => {
+  assert.match(withdrawalProofSchema, /ALTER TABLE withdrawal_requests ADD COLUMN payout_proof_data_url TEXT/);
+  assert.match(withdrawalProofSchema, /payout_proof_uploaded_by TEXT/);
+  assert.match(worker, /const adminWithdrawalProof = path\.match/);
+  assert.ok(worker.includes("WITHDRAWAL_PAYOUT_PROOF_ATTACHED"));
+  assert.ok(worker.includes("WITHDRAWAL_PAYOUT_PROOF_VIEWED"));
+  assert.ok(worker.includes("payout_proof_data_url"));
+  assert.match(worker, /if \(path === '\/api\/admin\/withdrawals' && method === 'GET'\)/);
+  assert.match(worker, /const withdrawalAction = path\.match/);
+  assert.ok(APP_HTML.includes('admin-withdrawal-proof-'));
+  assert.ok(APP_HTML.includes('Unggah bukti payout'));
+  assert.ok(APP_HTML.includes('data-withdrawal-proof'));
+  assert.ok(APP_HTML.includes("data-owner-withdrawal-proof"));
+  assert.ok(worker.includes("path.startsWith('/api/owner/withdrawals/')"));
 });

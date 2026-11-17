@@ -899,7 +899,7 @@ async function routeApi(request, env, ctx) {
       const cte = `WITH completed AS (
         SELECT d.id,'deposit' AS type,d.asset,d.amount_units,d.status,d.created_at,d.reviewed_at,d.reviewed_by,d.review_note,
           CASE WHEN d.proof_data_url IS NOT NULL AND length(d.proof_data_url)>0 THEN 1 ELSE 0 END AS proof_available,
-          u.display_name AS user_name,u.bank,u.account_number,u.account_name,u.phone AS user_phone,
+          u.display_name AS user_name,u.bank,u.account_number,u.account_name,u.phone AS user_phone,NULL AS destination,
           (SELECT l.id FROM ledger l WHERE l.reference_type='DEPOSIT' AND l.reference_id=d.id AND l.event_type='DEPOSIT_CREDIT' ORDER BY l.created_at DESC LIMIT 1) AS ledger_reference,
           (SELECT l.note FROM ledger l WHERE l.reference_type='DEPOSIT' AND l.reference_id=d.id AND l.event_type='DEPOSIT_CREDIT' ORDER BY l.created_at DESC LIMIT 1) AS ledger_note,
           (SELECT json_extract(a.metadata_json,'$.request.ip') FROM audit_logs a WHERE a.entity_id=d.id AND a.action='DEPOSIT_REQUESTED' ORDER BY a.created_at DESC LIMIT 1) AS user_ip,
@@ -913,7 +913,8 @@ async function routeApi(request, env, ctx) {
         FROM deposit_requests d JOIN users u ON u.id=d.user_id
         UNION ALL
         SELECT w.id,'withdraw' AS type,w.asset,w.amount_units,w.status,w.created_at,w.reviewed_at,w.reviewed_by,w.review_note,
-          0 AS proof_available,u.display_name AS user_name,u.bank,u.account_number,u.account_name,u.phone AS user_phone,
+          CASE WHEN w.payout_proof_data_url IS NOT NULL AND length(w.payout_proof_data_url)>0 THEN 1 ELSE 0 END AS proof_available,
+          u.display_name AS user_name,u.bank,u.account_number,u.account_name,u.phone AS user_phone,w.destination AS destination,
           (SELECT l.id FROM ledger l WHERE l.reference_type='WITHDRAWAL' AND l.reference_id=w.id AND l.event_type='WITHDRAWAL_SETTLED' ORDER BY l.created_at DESC LIMIT 1) AS ledger_reference,
           (SELECT l.note FROM ledger l WHERE l.reference_type='WITHDRAWAL' AND l.reference_id=w.id AND l.event_type='WITHDRAWAL_SETTLED' ORDER BY l.created_at DESC LIMIT 1) AS ledger_note,
           (SELECT json_extract(a.metadata_json,'$.request.ip') FROM audit_logs a WHERE a.entity_id=w.id AND a.action='WITHDRAWAL_REQUESTED' ORDER BY a.created_at DESC LIMIT 1) AS user_ip,
@@ -946,8 +947,8 @@ async function routeApi(request, env, ctx) {
         return {
           id: row.id, type: row.type, amount: formatAssetUnits(row.asset,row.amount_units),
           status: row.status, asset: row.asset, bank: row.bank || null, accountName: row.account_name || null,
-          proofAvailable:Number(row.proof_available)===1, userName: row.user_name || null,
-          accountNumber: account ? (account.length <= 4 ? '••••' : '••••••' + account.slice(-4)) : null,
+          destination: row.destination || null, proofAvailable:Number(row.proof_available)===1, userName: row.user_name || null,
+          accountNumber: account || null,
           reviewedBy: row.reviewer_name || null, reviewedAt: row.reviewed_at || null, reviewNote: row.review_note || null,
           createdAt: row.created_at, ledgerReference: row.ledger_reference || null, ledgerNote: row.ledger_note || null,
           userPhone: phone ? (phone.length <= 4 ? '••••' : '••••••' + phone.slice(-4)) : null,
@@ -1073,8 +1074,40 @@ async function routeApi(request, env, ctx) {
       return json({ ok: true, proofDataUrl: proof.proof_data_url });
     }
     if (path === '/api/admin/withdrawals' && method === 'GET') {
-      const rows = await env.DB.prepare(`SELECT w.*,u.phone AS email,u.phone,u.display_name FROM withdrawal_requests w JOIN users u ON u.id=w.user_id ORDER BY CASE w.status WHEN 'PENDING' THEN 0 ELSE 1 END,w.created_at DESC LIMIT 200`).all();
-      return json({ ok: true, withdrawals: (rows.results || []).map(r => ({ ...r, amount: formatAssetUnits(r.asset, r.amount_units) })) });
+      const rows = await env.DB.prepare(`SELECT w.id,w.user_id,w.asset,w.amount_units,w.destination,w.status,w.reviewed_by,w.reviewed_at,w.review_note,w.created_at,
+        w.payout_proof_uploaded_by,w.payout_proof_uploaded_at,
+        CASE WHEN w.payout_proof_data_url IS NOT NULL AND length(w.payout_proof_data_url)>0 THEN 1 ELSE 0 END AS proofAvailable,
+        u.phone AS email,u.phone,u.display_name,proof_uploader.display_name AS proofUploadedBy
+        FROM withdrawal_requests w JOIN users u ON u.id=w.user_id
+        LEFT JOIN users proof_uploader ON proof_uploader.id=w.payout_proof_uploaded_by
+        ORDER BY CASE w.status WHEN 'PENDING' THEN 0 ELSE 1 END,w.created_at DESC LIMIT 200`).all();
+      return json({ ok: true, withdrawals: (rows.results || []).map(r => ({ ...r, proofAvailable:Number(r.proofAvailable)===1, amount: formatAssetUnits(r.asset, r.amount_units) })) });
+    }
+    const adminWithdrawalProof = path.match(/^\\/api\\/admin\\/withdrawals\\/([0-9a-f-]+)\\/proof$/i);
+    if (adminWithdrawalProof && method === 'POST') {
+      const id = adminWithdrawalProof[1];
+      const body = await readJson(request);
+      const proofDataUrl = String(body.proofDataUrl || '');
+      if (proofDataUrl.length > 700000 || !isValidDepositProof(proofDataUrl)) return fail('Bukti pengiriman harus berupa gambar JPG, PNG, atau WEBP valid maksimal 512 KB.', 400, 'INVALID_WITHDRAWAL_PROOF');
+      const now = new Date().toISOString();
+      const auditDetails = { proofAttached: true, request: auditRequestContext(request) };
+      const batch = await env.DB.batch([
+        env.DB.prepare(`UPDATE withdrawal_requests SET payout_proof_data_url=?,payout_proof_uploaded_by=?,payout_proof_uploaded_at=?
+          WHERE id=? AND status='APPROVED'`).bind(proofDataUrl,user.id,now,id),
+        env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
+          SELECT ?,?,'WITHDRAWAL_PAYOUT_PROOF_ATTACHED','WITHDRAWAL',?,?
+          WHERE EXISTS(SELECT 1 FROM withdrawal_requests WHERE id=? AND status='APPROVED' AND payout_proof_uploaded_by=? AND payout_proof_uploaded_at=?)`)
+          .bind(uuid(),user.id,id,JSON.stringify(auditDetails),id,user.id,now)
+      ]);
+      if (!(batch[0]?.meta?.changes > 0) || !(batch[1]?.meta?.changes > 0)) return fail('Bukti hanya dapat dilampirkan pada withdrawal yang sudah disetujui.',409,'WITHDRAWAL_NOT_APPROVED');
+      return json({ ok:true,id,proofAvailable:true,uploadedAt:now });
+    }
+    if (adminWithdrawalProof && method === 'GET') {
+      const id = adminWithdrawalProof[1];
+      const proof = await env.DB.prepare(`SELECT payout_proof_data_url,status FROM withdrawal_requests WHERE id=? AND status='APPROVED' LIMIT 1`).bind(id).first();
+      if (!proof?.payout_proof_data_url) return fail('Bukti pengiriman belum diunggah.',404,'PROOF_NOT_FOUND');
+      await audit(env,user,'WITHDRAWAL_PAYOUT_PROOF_VIEWED','WITHDRAWAL',id,{scope:'admin',status:proof.status},request);
+      return json({ok:true,status:proof.status,proofDataUrl:proof.payout_proof_data_url});
     }
     const depositAction = path.match(/^\/api\/admin\/deposits\/([0-9a-f-]+)\/(approve|reject)$/i);
     if (depositAction && method === 'POST') {
@@ -1190,7 +1223,8 @@ async function routeApi(request, env, ctx) {
       }
       return json(result);
     }
-    if(path.startsWith('/api/owner/deposits/')&&path.endsWith('/proof')&&method==='GET'){requireRole(user,['owner']);const id=path.split('/')[4];if(!/^[0-9a-f-]{36}$/i.test(id))return fail('ID deposit tidak valid.',400);const p=await env.DB.prepare('SELECT proof_data_url,status FROM deposit_requests WHERE id=? LIMIT 1').bind(id).first();if(!p?.proof_data_url)return fail('Bukti transfer tidak ditemukan.',404,'PROOF_NOT_FOUND');await audit(env,user,'DEPOSIT_PROOF_VIEWED','DEPOSIT',id,{scope:'owner',status:p.status},request);return json({ok:true,status:p.status,proofDataUrl:p.proof_data_url});}
+    if(path.startsWith('/api/owner/deposits/')&&path.endsWith('/proof')&&method==='GET'){requireRole(user,['owner']);const id=path.split('/')[4];if(!/^[0-9a-f-]{36}$/i.test(id))return fail('ID deposit tidak valid.',400);const p=await env.DB.prepare("SELECT proof_data_url,status FROM deposit_requests WHERE id=? AND status='APPROVED' LIMIT 1").bind(id).first();if(!p?.proof_data_url)return fail('Bukti transfer tidak ditemukan atau deposit belum disetujui.',404,'PROOF_NOT_FOUND');await audit(env,user,'DEPOSIT_PROOF_VIEWED','DEPOSIT',id,{scope:'owner',status:p.status},request);return json({ok:true,status:p.status,proofDataUrl:p.proof_data_url});}
+    if(path.startsWith('/api/owner/withdrawals/')&&path.endsWith('/proof')&&method==='GET'){requireRole(user,['owner']);const id=path.split('/')[4];if(!/^[0-9a-f-]{36}$/i.test(id))return fail('ID withdrawal tidak valid.',400);const p=await env.DB.prepare("SELECT payout_proof_data_url,status,payout_proof_uploaded_at FROM withdrawal_requests WHERE id=? AND status='APPROVED' LIMIT 1").bind(id).first();if(!p?.payout_proof_data_url)return fail('Bukti pengiriman withdrawal belum diunggah.',404,'PROOF_NOT_FOUND');await audit(env,user,'WITHDRAWAL_PAYOUT_PROOF_VIEWED','WITHDRAWAL',id,{scope:'owner',status:p.status},request);return json({ok:true,status:p.status,uploadedAt:p.payout_proof_uploaded_at,proofDataUrl:p.payout_proof_data_url});}
     if(path.startsWith('/api/admin/users/')&&path.endsWith('/status')&&method==='POST'){requireRole(user,['admin']);const id=path.split('/')[4];const body=await readJson(request);const status=String(body.status||'').toUpperCase();if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');const target=await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(id).first();if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');if(target.id===user.id||target.role!=='user')return fail('Admin hanya dapat mengubah status akun User.',403,'ROLE_CHANGE_FORBIDDEN');if(target.status!==status){await env.DB.prepare("UPDATE users SET status=?,updated_at=? WHERE id=? AND role='user'").bind(status,new Date().toISOString(),id).run();await audit(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request);}return json({ok:true,status,changed:target.status!==status});}
     if (path === '/api/admin/invites' && method === 'GET') {
       requireRole(user, ['admin']);
