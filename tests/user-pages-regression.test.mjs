@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFile } from 'node:fs/promises';
+
+const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
+
+function blockBetween(source, start, end) {
+  const first = source.indexOf(start);
+  const last = source.indexOf(end, first + start.length);
+  assert.ok(first >= 0 && last > first, 'expected source block ' + start);
+  return source.slice(first, last);
+}
+
+test('Deposit preset resolves its amount input from the owning form', () => {
+  assert.match(ui, /b\.closest\('#deposit-form'\)\?\.querySelector\('input\[name="amount"\]'\)/);
+  assert.doesNotMatch(ui, /\$\('#txpanel'\)/);
+  const deposit = blockBetween(ui, 'function txPanel(){', 'async function adminView(){');
+  assert.match(deposit, /<form id="deposit-form">/);
+  assert.match(deposit, /data-deposit-preset=/);
+  assert.match(deposit, /type="number" inputmode="numeric" pattern="\[0-9\]\+" min="2000000"/);
+});
+
+test('background refresh preserves dirty Deposit and Withdrawal forms', () => {
+  const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
+  assert.match(refresh, /const hasUnsavedFormInput=form=>Boolean\(form&&Array\.from\(form\.querySelectorAll/);
+  assert.match(refresh, /const deferBackgroundRender=\(\)=>Boolean\(options\.background/);
+  assert.equal((refresh.match(/if\(!deferBackgroundRender\(\)\)render\(\);/g) || []).length, 2);
+  assert.match(ui, /refresh\(\{background:true\}\)\.catch\(\(\)=>\{\}\)/);
+  assert.match(refresh, /state\.page==='deposit'&&hasUnsavedFormInput\(document\.querySelector\('#deposit-form'\)\)/);
+  assert.match(refresh, /state\.page==='withdraw'&&hasUnsavedFormInput\(document\.querySelector\('#withdraw-form'\)\)/);
+});
+
+test('User refresh synchronizes latest account verification without requiring re-login', () => {
+  const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
+  assert.match(refresh, /api\('\/api\/auth\/me'\)/);
+  assert.match(refresh, /results\[4\]\.status==='fulfilled'&&results\[4\]\.value\.user/);
+});
+
+test('deposit idempotency persists only a hashed payload fingerprint', () => {
+  assert.match(ui, /async function secureIdemFor\(id,payload\)/);
+  assert.match(ui, /return idemFor\(id,\{payloadFingerprint:fingerprint\}\)/);
+  const deposit = blockBetween(ui, "if(f.id==='deposit-form'){", "if(f.id==='withdraw-form'){");
+  assert.match(deposit, /await compressDepositProof\(proofFile\)/);
+  assert.match(deposit, /await secureIdemFor\(f\.id,/);
+  assert.match(deposit, /proofDataUrl\}/);
+  assert.match(deposit, /idem:true,idemKey:depositIdemKey/);
+  assert.match(deposit, /state\.page='transactions';state\.txTab='history';state\.txFilter='deposit';await refresh\(\)/);
+  assert.doesNotMatch(deposit, /f\.reset\(\)/);
+});
+
+test('backend deposit idempotency binds the first-deposit account fields and validates proof', () => {
+  assert.match(worker, /beginIdempotency\(env, user\.id, 'deposit', request, \{ asset: asset, amount: amount, method: method, note: note, bank: bank, accountNumber: accountNumber, accountName: accountName, proofHash: await digest\(proofDataUrl\) \}\)/);
+  assert.match(worker, /proofDataUrl\.length > 700000 \|\| !isValidDepositProof\(proofDataUrl\)/);
+});
+
+test('User form submissions are locked against duplicate submit and unlock on failure', () => {
+  assert.match(ui, /formSubmitBusy:false/);
+  const handler = blockBetween(ui, "document.addEventListener('submit',async e=>", "\nboot();setInterval");
+  assert.match(handler, /if\(state\.formSubmitBusy\)return/);
+  assert.match(handler, /state\.formSubmitBusy=true/);
+  assert.match(handler, /finally\{state\.formSubmitBusy=false/);
+});
+
+test('bound bank account and Admin verification remain distinct', async () => {
+  assert.match(ui, /Number\(state\.user\.is_verified\)===1\?'Terverifikasi':'Menunggu Pemeriksaan Admin'/);
+  assert.match(ui, /<strong class="nx-status settled">TERKAIT<\/strong>/);
+  assert.match(ui, /isVerified\?'◈ TERVERIFIKASI':'◈ BELUM TERVERIFIKASI'/);
+  assert.match(ui, /const verified=Number\(state\.user\.is_verified\)===1&&Boolean\(state\.user\.account_number\)/);
+  const security = await readFile(new URL('../migrations/0006_account_review_audit_immutability.sql', import.meta.url), 'utf8');
+  assert.match(security, /OLD\.status = 'PENDING' AND NEW\.status = 'APPROVED'/);
+  assert.match(security, /SET is_verified = 1/);
+});
+
+test('User destinations and existing User API paths remain present', () => {
+  for (const page of ['deposit','exchange','withdraw','transactions','trade','profile']) {
+    assert.ok(ui.includes('data-page="' + page + '"') || ui.includes('data-nav="' + page + '"'), 'missing User destination ' + page);
+  }
+  for (const route of ['/api/wallet','/api/transactions','/api/notifications','/api/exchange','/api/withdrawals','/api/trading/open','/api/profile/password']) {
+    assert.ok(ui.includes(route), 'missing User API integration ' + route);
+  }
+});

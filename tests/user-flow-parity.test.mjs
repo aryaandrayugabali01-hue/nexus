@@ -33,7 +33,7 @@ test('User pages follow ShariaEarn Home quick actions and separate transaction p
 
 test('wallet and other User data do not wait for the market feed', () => {
   assert.ok(ui.includes("api('/api/market').then"));
-  assert.ok(ui.includes('Promise.allSettled([api(\'/api/wallet\'),api(\'/api/transactions\'),api(\'/api/trading/positions\'),api(\'/api/notifications\')])'));
+  assert.ok(ui.includes('Promise.allSettled([api(\'/api/wallet\'),api(\'/api/transactions\'),api(\'/api/trading/positions\'),api(\'/api/notifications\'),api(\'/api/auth/me\')])'));
   const walletStart=worker.indexOf("if (path === '/api/wallet' && method === 'GET') {");
   const walletEnd=worker.indexOf("if (path === '/api/transactions' && method === 'GET') {",walletStart);
   const walletRoute=worker.slice(walletStart,walletEnd);
@@ -48,7 +48,7 @@ test('first-deposit bank details are serialized inside the deposit form', () => 
   assert.ok(ui.includes('name="bank"'));
   assert.ok(ui.includes('name="accountNumber"'));
   assert.ok(ui.includes('name="accountName"'));
-  assert.ok(ui.includes("data.proofMeta=pf?"));
+  assert.ok(ui.includes(`const proofFile=f.querySelector('[name="proof"]')?.files?.[0]`));
   assert.ok(worker.includes('Bank, nomor rekening, dan nama pemilik wajib diisi pada deposit pertama.'));
 });
 

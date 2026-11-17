@@ -635,7 +635,7 @@ async function routeApi(request, env, ctx) {
     const bankRow = await env.DB.prepare('SELECT bank,account_number,account_name FROM users WHERE id=?').bind(user.id).first();
     const firstBinding = !bankRow?.account_number;
     if (firstBinding && (!bank || accountNumber.length < 5 || accountName.length < 2)) return fail('Bank, nomor rekening, dan nama pemilik wajib diisi pada deposit pertama.');
-    const ticket = await beginIdempotency(env, user.id, 'deposit', request, { asset: asset, amount: amount, method: method, note: note, proofHash: await digest(proofDataUrl) });
+    const ticket = await beginIdempotency(env, user.id, 'deposit', request, { asset: asset, amount: amount, method: method, note: note, bank: bank, accountNumber: accountNumber, accountName: accountName, proofHash: await digest(proofDataUrl) });
     if (ticket.response) return ticket.response;
     const id = uuid();
     try {
