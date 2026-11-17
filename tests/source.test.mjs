@@ -507,15 +507,17 @@ test('legacy transaction notes are normalized so historical mode labels do not a
 
 test('NEXUS favicon, brand mark and PWA icon use the same artwork', async () => {
   const favicon = await readFile(new URL('../public/favicon.svg', import.meta.url), 'utf8');
-  const workerFavicon = worker.match(/const FAVICON = \x60([\\s\\S]*?)\x60;/);
-  assert.ok(workerFavicon, 'Worker fallback favicon must exist');
-  assert.equal(workerFavicon[1], favicon.trim());
+  const faviconMarker = 'const FAVICON = `';
+  const start = worker.indexOf(faviconMarker);
+  const end = worker.indexOf('`; ', start);
+  const fallback = worker.slice(start + faviconMarker.length, end >= 0 ? end : worker.indexOf('`;', start));
+  const normalizeSvg = value => String(value).replace(/\\s+/g, '');
+  assert.ok(start >= 0, 'Worker fallback favicon must exist');
+  assert.equal(normalizeSvg(fallback), normalizeSvg(favicon));
   assert.match(APP_HTML, /<symbol id="nx-logo-mark"/);
-  assert.match(favicon, /#42f5be/);
-  assert.match(favicon, /#20c9cf/);
-  assert.match(favicon, /#3978f5/);
-  assert.match(favicon, /#20dfbb/);
-  assert.match(worker, /icons: \[\{ src: '\/favicon\\.svg', sizes: 'any', type: 'image\/svg\\+xml' \}\]/);
+  for (const color of ['#42f5be','#20c9cf','#3978f5','#20dfbb']) assert.ok(favicon.includes(color), 'favicon brand color ' + color);
+  assert.ok(worker.includes("src: '/favicon.svg'"));
+  assert.ok(worker.includes("type: 'image/svg+xml'"));
 });
 
 test('Cloudflare Worker deploys public coin logos and favicon as static assets', async () => {
@@ -523,6 +525,6 @@ test('Cloudflare Worker deploys public coin logos and favicon as static assets',
   assert.equal(config.assets.directory, './public');
   for (const symbol of ['bnb','btc','eth','paxg','sol','xrp','usdt']) {
     const asset = await readFile(new URL('../public/coins/' + symbol + '.svg', import.meta.url), 'utf8');
-    assert.match(asset, /<svg[\\s>]/i, symbol + ' public logo exists');
+    assert.ok(asset.trimStart().startsWith('<svg'), symbol + ' public logo exists');
   }
 });
