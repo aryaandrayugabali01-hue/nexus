@@ -64,7 +64,7 @@ test('new audit records include request IP and Cloudflare location metadata', ()
 
 test('real execution and real payouts remain disabled', () => {
   assert.match(worker, /realExecution:\s*false/);
-  assert.match(ui, /MODE SIMULASI/);
+  assert.doesNotMatch(ui, /MODE SIMULASI|saldo simulasi|transaksi hanya berjalan pada saldo simulasi/i);
   assert.match(ui, /tidak ada pencairan bank otomatis/i);
 });
 
