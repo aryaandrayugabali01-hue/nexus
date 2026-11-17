@@ -119,6 +119,7 @@ test('User and Admin upload inputs accept broad browser-supported image formats 
 test('normalized image and its base64 data URL stay within the existing D1 row storage ceiling', () => {
   const compressor = blockBetween(ui, 'async function compressDepositProof(file){', 'async function loadExchangeRate(){');
   assert.match(compressor, /const maxBytes=1350000/);
+  assert.match(compressor, /attempt<24/);
   assert.match(compressor, /dataUrl\.length>1850000/);
   assert.match(worker, /binary\.length > 1350000/);
   assert.equal((worker.match(/proofDataUrl\.length > 1850000/g)||[]).length,2);
@@ -126,7 +127,7 @@ test('normalized image and its base64 data URL stay within the existing D1 row s
   assert.ok(1850000<2000000);
 });
 
-test('upload labels explain automatic JPEG conversion and the final 2 MiB limit', () => {
+test('upload labels explain automatic JPEG conversion and the final 1.35 MB limit', () => {
   assert.match(ui, /Gambar otomatis dikonversi ke JPEG dan diperkecil hingga maksimal 1,35 MB/);
   assert.match(ui, /otomatis dikonversi ke JPEG, maksimal 1,35 MB/);
 });

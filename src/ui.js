@@ -1064,7 +1064,7 @@ async function compressDepositProof(file){
     const maxDimension=2400,initialScale=Math.min(1,maxDimension/Math.max(sourceWidth,sourceHeight));
     let width=Math.max(1,Math.round(sourceWidth*initialScale)),height=Math.max(1,Math.round(sourceHeight*initialScale));
     let quality=0.9,output=null;
-    for(let attempt=0;attempt<12;attempt++){
+    for(let attempt=0;attempt<24;attempt++){
       const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
       const context=canvas.getContext('2d');if(!context)throw new Error('Browser tidak dapat memproses gambar.');
       context.fillStyle='#ffffff';context.fillRect(0,0,width,height);context.drawImage(bitmap,0,0,width,height);

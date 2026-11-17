@@ -167,7 +167,7 @@ test('subsequent deposits preserve the already-bound withdrawal account', async 
 });
 
 
-test('deposit accepts a correctly signed PNG at the exact 2 MiB decoded limit', async () => {
+test('deposit accepts a correctly signed PNG at the exact 1.35 MB normalized limit', async () => {
   const db = new DepositD1();
   const signature = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
   const image = Buffer.concat([signature, Buffer.alloc(1350000 - signature.length)]);
@@ -178,7 +178,7 @@ test('deposit accepts a correctly signed PNG at the exact 2 MiB decoded limit', 
   assert.ok(db.batches[0][1].args.includes(proofDataUrl));
 });
 
-test('deposit accepts a JPEG proof at 2 MiB and rejects a proof above that limit', async () => {
+test('deposit accepts a JPEG proof at the 1.35 MB limit and rejects a proof above it', async () => {
   const db = new DepositD1();
   const image = Buffer.concat([Buffer.from([0xff,0xd8,0xff]), Buffer.alloc(1350000 - 3)]);
   const proofDataUrl = 'data:image/jpeg;base64,' + image.toString('base64');
