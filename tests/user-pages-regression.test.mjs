@@ -104,19 +104,29 @@ test('Deposit failure keeps the entered form and selected file; navigation occur
 });
 
 
-test('User and Admin uploads normalize supported image formats to JPEG within a 2 MiB output cap', () => {
+test('User and Admin upload inputs accept broad browser-supported image formats and convert them to JPEG', () => {
   const compressor = blockBetween(ui, 'async function compressDepositProof(file){', 'async function loadExchangeRate(){');
+  assert.match(compressor, /allowedExtensions=\['jpg','jpeg','png','webp','gif','bmp','avif','heic','heif','tif','tiff','svg'\]/);
   assert.match(compressor, /canvas\.toBlob\(resolve,'image\/jpeg',quality\)/);
-  assert.match(compressor, /const maxBytes=2\*1024\*1024/);
-  assert.match(compressor, /if\(file\.size>20\*1024\*1024\)/);
+  assert.match(compressor, /file\.size>20\*1024\*1024/);
   assert.match(compressor, /typeof createImageBitmap==='function'/);
   assert.match(compressor, /new Image\(\)/);
-  assert.equal((ui.match(/type="file" accept="image\/\*\,\.heic,\.heif,\.tif,\.tiff,\.avif,\.bmp,\.gif,\.svg"/g)||[]).length,2);
-  assert.match(worker, /binary\.length > 2 \* 1024 \* 1024/);
-  assert.equal((worker.match(/proofDataUrl\.length > 2850000/g)||[]).length,2);
+  const fileInputs=ui.match(/<input[^>]*type="file"[^>]*>/g)||[];
+  assert.equal(fileInputs.length,2);
+  assert.ok(fileInputs.every(tag=>tag.includes('accept="image/*,.heic,.heif,.tif,.tiff,.avif,.bmp,.gif,.svg"')));
+});
+
+test('normalized image and its base64 data URL stay within the existing D1 row storage ceiling', () => {
+  const compressor = blockBetween(ui, 'async function compressDepositProof(file){', 'async function loadExchangeRate(){');
+  assert.match(compressor, /const maxBytes=1350000/);
+  assert.match(compressor, /dataUrl\.length>1850000/);
+  assert.match(worker, /binary\.length > 1350000/);
+  assert.equal((worker.match(/proofDataUrl\.length > 1850000/g)||[]).length,2);
+  assert.ok(1350000*4/3+23<1850000);
+  assert.ok(1850000<2000000);
 });
 
 test('upload labels explain automatic JPEG conversion and the final 2 MiB limit', () => {
-  assert.match(ui, /Gambar otomatis dikonversi ke JPEG dan diperkecil hingga maksimal 2 MB/);
-  assert.match(ui, /otomatis dikonversi ke JPEG, maksimal 2 MB/);
+  assert.match(ui, /Gambar otomatis dikonversi ke JPEG dan diperkecil hingga maksimal 1,35 MB/);
+  assert.match(ui, /otomatis dikonversi ke JPEG, maksimal 1,35 MB/);
 });

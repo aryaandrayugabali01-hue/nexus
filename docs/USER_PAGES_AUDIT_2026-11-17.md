@@ -61,3 +61,12 @@ No schema migration was required. Existing migration 0006 controls first-deposit
 ## Verification limits
 
 Automated tests exercise the source and mocked D1 behavior. A signed-in Android browser test against the actual User account, real image upload, and Admin approval cycle was not performed in this audit. That production-session behavior remains to be confirmed with an authenticated User session after deployment.
+
+
+## Addendum upload evidence normalization (17 Nov 2026)
+
+User and Admin proof inputs accept browser-supported image types via image/* and common extensions including HEIC, HEIF, TIFF, AVIF, GIF, BMP and SVG. The browser converts decoded source images into JPEG and compresses them before submission. Source input is limited to 20 MiB; normalized binary is capped at 1,350,000 bytes and the data URL at 1,850,000 characters.
+
+The normalized cap is intentionally below 2 MB because current evidence is stored in a Cloudflare D1 string column. Cloudflare D1 currently limits each string/BLOB and each table row to 2,000,000 bytes. Base64 adds approximately one third to binary size, and the row also contains IDs and metadata. A full 2 MiB image encoded as base64 would exceed the D1 storage contract. No R2 binding exists in the current wrangler configuration, so this change keeps the current D1 architecture and reserves space for row metadata.
+
+A future approved R2 binding could store normalized images at a full 2 MB while D1 stores only object metadata. That storage migration is outside this change.
