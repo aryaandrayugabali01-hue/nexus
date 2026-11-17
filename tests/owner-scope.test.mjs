@@ -5,16 +5,20 @@ import test from 'node:test';
 const worker = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
 const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
 
-test('Owner is limited to the two requested capabilities: activity monitoring and system pause/resume', () => {
+test('Owner has read-only transaction monitoring, wallet reconciliation, proof viewing and system pause/resume', () => {
   for (const marker of [
     "path === '/api/owner/activity'",
     "path === '/api/owner/audit'",
+    "path === '/api/owner/wallets'",
     "path==='/api/owner/system'",
     "/api/owner/deposits/",
+    "/api/owner/withdrawals/",
     'owner-system-form',
-    'IP User / Lokasi',
-    'IP Admin / Lokasi',
-    'data-owner-proof='
+    'owner-transaction-card',
+    'IP User',
+    'IP Admin penyetuju',
+    'data-owner-proof=',
+    'data-owner-withdrawal-proof='
   ]) assert.ok(worker.includes(marker) || ui.includes(marker), 'missing Owner capability marker: ' + marker);
   assert.doesNotMatch(worker, /api\/owner\/users/);
   assert.doesNotMatch(worker, /api\/owner\/roles/);
@@ -33,9 +37,14 @@ test('Owner monitoring includes User and Admin IP/location and transaction proof
     'WITHDRAWAL_REQUESTED',
     'WITHDRAWAL_APPROVED'
   ]) assert.ok(worker.includes(marker), 'missing audit mapping: ' + marker);
-  assert.ok(ui.includes('IP User / Lokasi'));
-  assert.ok(ui.includes('IP Admin / Lokasi'));
+  assert.ok(ui.includes('IP User'));
+  assert.ok(ui.includes('IP Admin penyetuju'));
   assert.ok(ui.includes('data-owner-proof='));
+  assert.ok(ui.includes('data-owner-withdrawal-proof='));
+  assert.ok(ui.includes('Bukti pengiriman belum diunggah Admin'));
+  assert.ok(worker.includes("completed.status='APPROVED'"));
+  assert.ok(worker.includes('payout_proof_data_url'));
+  assert.ok(worker.includes('WITHDRAWAL_PAYOUT_PROOF_ATTACHED'));
 });
 
 test('Admin retains all eight operations sections and its existing server routes', () => {
