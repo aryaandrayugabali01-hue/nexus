@@ -544,3 +544,9 @@ test('Owner transaction activity renders an approved-time spreadsheet with city 
   assert.match(owner, /limit:'5'/);
   assert.ok(owner.includes('Lihat Bukti'));
 });
+
+test('Owner transaction search also matches numeric transaction amounts', () => {
+  assert.match(worker, /searchAmount=search\.replace\(\/\[\^0-9\]\/g,''\)/);
+  assert.match(worker, /CAST\(completed\.amount_units AS TEXT\)/);
+  assert.match(worker, /ownerActivitySearch/);
+});
