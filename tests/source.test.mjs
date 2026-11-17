@@ -239,7 +239,11 @@ test('trade opening follows ShariaEarn hands, multiplier and live market contrac
   assert.match(worker, /TRADE_MARGIN_LOCK/);
   assert.match(worker, /marketUpdatedAt/);
   assert.match(worker, /const handsUnits = parseUnits\(quantityText\)/);
-  assert.match(worker, /getLiveTradeMarketData\(tradeSymbol, '1m'\)/);
+  const positionsStart = worker.indexOf("if (path === '/api/trading/positions' && method === 'GET') {");
+  const positionsEnd = worker.indexOf("if (path === '/api/trading/open' && method === 'POST') {", positionsStart);
+  assert.ok(positionsStart >= 0 && positionsEnd > positionsStart);
+  assert.doesNotMatch(worker.slice(positionsStart, positionsEnd), /getLiveTradeMarketData|markPrice|pnlPercent/);
+  assert.doesNotMatch(APP_HTML, /P\/L berjalan/);
   assert.match(APP_HTML, /Jumlah Tangan/);
   assert.match(APP_HTML, /Order Book/);
 });
