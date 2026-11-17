@@ -14,7 +14,7 @@ test('Owner has read-only transaction monitoring, wallet reconciliation, proof v
     "/api/owner/deposits/",
     "/api/owner/withdrawals/",
     'owner-system-form',
-    'owner-transaction-card',
+    'owner-data-table',
     'IP User',
     'IP Admin penyetuju',
     'data-owner-proof=',
@@ -73,9 +73,11 @@ test('Global pause blocks User and Admin mutations, while Owner can resume', () 
   }
 });
 
-test('Owner transaction cards show compact date and raw IP values, with image proof in a modal', () => {
-  assert.match(ui, /owner-activity-grid/);
-  assert.match(ui, /Tanggal transaksi/);
+test('Owner transaction table shows approval time, city, recorded IP and modal proof', () => {
+  assert.match(ui, /owner-data-row/);
+  assert.match(ui, /owner-data-time/);
+  assert.match(ui, /owner-data-city/);
+  assert.match(ui, /owner-data-ip/);
   assert.match(ui, /IP User/);
   assert.match(ui, /IP Admin penyetuju/);
   assert.match(ui, /esc\(userIp\)/);
