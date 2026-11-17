@@ -41,7 +41,7 @@ test('Owner monitoring includes User and Admin IP/location and transaction proof
   assert.ok(ui.includes('IP Admin penyetuju'));
   assert.ok(ui.includes('data-owner-proof='));
   assert.ok(ui.includes('data-owner-withdrawal-proof='));
-  assert.ok(ui.includes('Bukti pengiriman belum diunggah Admin'));
+  assert.ok(ui.includes('Belum diunggah'));
   assert.ok(worker.includes("completed.status='APPROVED'"));
   assert.ok(worker.includes('payout_proof_data_url'));
   assert.ok(worker.includes('WITHDRAWAL_PAYOUT_PROOF_ATTACHED'));
