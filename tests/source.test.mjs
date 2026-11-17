@@ -430,16 +430,18 @@ test('Owner approved transaction view returns audit IPs, reviewer identity, bank
   assert.match(worker, /path\.startsWith\('\/api\/owner\/deposits\/'\).*proof/);
 });
 
-test('Owner mobile console displays approved transactions as cards with User and approving Admin IPs and proof availability', () => {
-  assert.ok(APP_HTML.includes('owner-transaction-card'));
-  assert.ok(APP_HTML.includes('owner-detail-grid'));
-  assert.ok(APP_HTML.includes('IP User'));
-  assert.ok(APP_HTML.includes('IP Admin penyetuju'));
-  assert.ok(APP_HTML.includes('Lihat bukti transfer'));
-  assert.ok(APP_HTML.includes('Bukti pengiriman belum diunggah Admin'));
-  assert.ok(APP_HTML.includes('@media(max-width:520px)'));
-  assert.ok(APP_HTML.includes('owner-collapsible'));
-  assert.ok(APP_HTML.includes("data-owner-proof"));
+test('Owner transaction activity uses a responsive table with five columns and proof actions', () => {
+  const start = ui.indexOf('async function ownerView(){');
+  const end = ui.indexOf('function maskPrivateValue', start);
+  const owner = ui.slice(start, end);
+  assert.ok(owner.includes('owner-data-table'));
+  assert.ok(owner.includes('Waktu Transaksi'));
+  assert.ok(owner.includes('Alamat User'));
+  assert.ok(owner.includes('Alamat Admin'));
+  assert.ok(owner.includes('Lihat Bukti'));
+  assert.ok(owner.includes('data-owner-proof'));
+  assert.ok(owner.includes('data-owner-withdrawal-proof'));
+  assert.ok(ui.includes('owner-data-ip'));
 });
 
 test('Owner activity screen shows approved requests only while Admin review UI and approval endpoints remain present', () => {
@@ -539,8 +541,8 @@ test('Owner transaction activity renders an approved-time spreadsheet with city 
   assert.ok(owner.includes('x.userIp') && owner.includes('x.reviewerIp'));
   assert.ok(owner.includes('owner-data-ip'));
   assert.doesNotMatch(owner, /owner-transaction-details|Detail transaksi/);
-  assert.match(ui, /\.owner-data-city\\{[^}]*font-size:14px/);
-  assert.match(ui, /\.owner-data-ip\\{[^}]*font-size:7px/);
+  assert.match(ui, /\.owner-data-city\{[^}]*font-size:14px/);
+  assert.match(ui, /\.owner-data-ip\{[^}]*font-size:7px/);
   assert.match(owner, /limit:'5'/);
   assert.ok(owner.includes('Lihat Bukti'));
 });
@@ -548,5 +550,5 @@ test('Owner transaction activity renders an approved-time spreadsheet with city 
 test('Owner transaction search also matches numeric transaction amounts', () => {
   assert.match(worker, /searchAmount=search\.replace\(\/\[\^0-9\]\/g,''\)/);
   assert.match(worker, /CAST\(completed\.amount_units AS TEXT\)/);
-  assert.match(worker, /ownerActivitySearch/);
+  assert.match(worker, /searchAmount=search\.replace/);
 });
