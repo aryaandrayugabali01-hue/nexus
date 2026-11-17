@@ -365,8 +365,322 @@ body.trade-page-active .navbtn.active{background:transparent;color:#19d49a}
  .owner-pagination button{flex:1}
  .owner-audit-row>div{flex-direction:column;gap:2px}
 }
+
+/* NEXUS visual refinement: TailAdmin layout rhythm + Shadcn-style surfaces */
+:root{
+ color-scheme:dark;
+ --bg:#0b111b;
+ --panel:#111b29;
+ --panel2:#172437;
+ --line:rgba(148,163,184,.17);
+ --text:#f1f5f9;
+ --muted:#96a7bc;
+ --gold:#36d8cb;
+ --green:#35d49a;
+ --red:#ff7183;
+ --blue:#67a8ff;
+ --card:linear-gradient(150deg,rgba(22,34,50,.98),rgba(14,23,36,.98));
+}
+html{min-height:100%;background:#0b111b}
+body{
+ min-height:100vh;
+ background:
+  radial-gradient(ellipse at 72% -8%,rgba(30,115,112,.19),transparent 34%),
+  radial-gradient(ellipse at 12% 100%,rgba(34,84,145,.16),transparent 42%),
+  #0b111b;
+ color:var(--text);
+ letter-spacing:.005em;
+ -webkit-font-smoothing:antialiased;
+}
+.nx-svg-definitions{position:absolute;width:0;height:0;overflow:hidden}
+.nx-boot-splash{
+ position:fixed;inset:0;z-index:1000;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:48px;padding:24px;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(17,112,104,.16),transparent 42%),
+  radial-gradient(ellipse at 50% 100%,rgba(28,67,119,.2),transparent 45%),
+  #0d121c;
+ opacity:1;visibility:visible;pointer-events:auto;
+ transition:opacity .48s ease,visibility .48s ease;
+}
+.nx-boot-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.nx-boot-logo{display:block;width:min(74vw,500px);height:auto;overflow:visible;filter:drop-shadow(0 8px 24px rgba(0,0,0,.13))}
+.nx-boot-loader{display:block;width:82px;height:82px;overflow:visible;animation:nx-loader-spin 1.22s linear infinite}
+@keyframes nx-loader-spin{to{transform:rotate(360deg)}}
+.nx-logo-lockup{display:block;width:clamp(154px,19vw,208px);height:auto;overflow:visible}
+.nx-home-logo svg,.nx-trade-brandmark svg,.nx-profile-logo svg{display:block;width:100%;height:100%;overflow:visible}
+.top{
+ background:rgba(9,15,25,.84);
+ border-bottom:1px solid rgba(148,163,184,.13);
+ box-shadow:0 8px 28px rgba(0,0,0,.11);
+ backdrop-filter:blur(20px);
+}
+.topin{min-height:70px;gap:16px}
+.brand{min-width:0;letter-spacing:.08em}
+.status{
+ border:1px solid rgba(54,216,203,.24);
+ background:rgba(24,125,121,.13);
+ color:#74e8dd;
+ border-radius:999px;padding:7px 11px;
+ font-size:10px;font-weight:800;letter-spacing:.1em;
+}
+.top .pill{border-color:var(--line);background:rgba(20,32,47,.76);color:#cbd5e1}
+.main{padding-top:25px;padding-bottom:32px}
+.grid{gap:16px}
+.card,.owner-summary-card,.owner-approved-section,.owner-system-card,.owner-collapsible{
+ background:var(--card);
+ border:1px solid var(--line);
+ border-radius:19px;
+ box-shadow:0 12px 32px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.card{padding:20px}
+h1,h2,h3,h4{color:#f4f7fb;letter-spacing:-.025em}
+.title{font-weight:800;letter-spacing:-.04em}
+.kicker{color:#6fe2d8;letter-spacing:.17em}
+.muted,.tiny{color:var(--muted)}
+button{
+ min-height:42px;
+ border-radius:12px;
+ background:linear-gradient(135deg,#39dfce,#63b2ff);
+ color:#07151c;
+ box-shadow:0 5px 15px rgba(39,190,191,.13);
+ transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+button:hover{filter:brightness(1.06);box-shadow:0 7px 20px rgba(39,190,191,.18)}
+button:active{transform:translateY(1px)}
+button.secondary{
+ background:#1a293b;color:#dce7f4;border:1px solid rgba(148,163,184,.2);box-shadow:none
+}
+button.ghost{
+ background:rgba(17,27,41,.44);border:1px solid rgba(148,163,184,.22);color:#b6c4d5;box-shadow:none
+}
+button.danger{background:linear-gradient(135deg,#a83d53,#7e2b44);color:#fff0f2}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:2px solid rgba(54,216,203,.82);outline-offset:2px
+}
+input,select,textarea{
+ min-height:44px;
+ background:rgba(8,16,27,.78);
+ border:1px solid rgba(148,163,184,.2);
+ border-radius:12px;color:var(--text);
+}
+input:focus,select:focus,textarea:focus{
+ border-color:rgba(54,216,203,.68);
+ box-shadow:0 0 0 3px rgba(54,216,203,.1);
+}
+input::placeholder,textarea::placeholder{color:#708197}
+label{color:#adbbcb;font-weight:600}
+.tabs{gap:7px;padding:4px;border:1px solid rgba(148,163,184,.12);border-radius:14px;background:rgba(8,15,25,.56)}
+.tabs button{border-radius:10px;box-shadow:none}
+.tabs button.active,.admin-tabs button.active{
+ background:rgba(54,216,203,.15);color:#82eee4;border:1px solid rgba(54,216,203,.3)
+}
+.admin-tabs{
+ padding:5px;gap:6px;border:1px solid rgba(148,163,184,.14);
+ border-radius:15px;background:rgba(9,16,27,.72);
+}
+.admin-tabs button{border-radius:10px;min-height:39px;padding:9px 13px}
+.notice{
+ background:rgba(147,111,39,.13);
+ border:1px solid rgba(221,181,92,.23);
+ color:#e8d6a8;border-radius:13px;
+}
+.toast{
+ background:rgba(17,29,44,.97);
+ border:1px solid rgba(54,216,203,.25);
+ border-radius:14px;box-shadow:0 16px 42px rgba(0,0,0,.38);
+}
+table{font-size:12px}
+td,th{padding:11px 9px;border-bottom:1px solid rgba(148,163,184,.12)}
+th{color:#9fb0c4;font-weight:750;letter-spacing:.035em}
+.tag{background:rgba(110,135,164,.14);border:1px solid rgba(148,163,184,.13);color:#c9d7e7;border-radius:999px}
+.up{color:#44d6a0}.down{color:#ff7c8d}
+.auth-screen #app{min-height:calc(100vh - 138px);display:flex;align-items:flex-start;justify-content:center}
+.auth{
+ margin:clamp(26px,7vh,72px) auto 32px;
+ padding:clamp(22px,4vw,32px);
+ border-radius:23px;
+}
+.auth .title{margin:8px 0 10px}
+.auth form{margin-top:20px}
+.auth form button[type=submit]{margin-top:18px!important;min-height:48px}
+.nx-home{max-width:900px;gap:18px}
+.nx-home-header,.nx-trade-header{
+ border-bottom:1px solid rgba(148,163,184,.14);
+}
+.nx-home-logo{
+ width:45px;height:45px;border:0;border-radius:0;
+ background:transparent;padding:2px;
+}
+.nx-home-portfolio{
+ border:1px solid rgba(54,216,203,.25);
+ background:
+  radial-gradient(ellipse at 85% 12%,rgba(57,211,198,.24),transparent 46%),
+  linear-gradient(140deg,#12374a,#102339 70%,#111d31);
+ box-shadow:0 16px 38px rgba(0,0,0,.23);
+}
+.nx-home-eyebrow{color:#86e9df}
+.nx-home-section-title b{color:#f1f5f9}
+.nx-home-section-title small{color:#91a5ba}
+.nx-home-actions button,.nx-home-start-trade{
+ border-radius:15px;
+}
+.nx-home-start-trade{
+ border:1px solid rgba(54,216,203,.22);
+ background:linear-gradient(135deg,rgba(18,62,78,.92),rgba(17,39,63,.94));
+}
+.nx-market-row{border-color:rgba(148,163,184,.12)}
+.nx-market-row.is-tradable{border-radius:13px}
+.nx-token{border:1px solid rgba(148,163,184,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.nx-profile-hero{
+ border:1px solid rgba(54,216,203,.22);
+ border-radius:20px;
+ background:linear-gradient(145deg,rgba(18,56,67,.84),rgba(15,30,47,.96));
+}
+.nx-profile-logo{
+ width:44px;height:44px;border:0;border-radius:0;
+ background:transparent;color:transparent;font-size:0;padding:2px;
+}
+.nx-profile-panel,.nx-menu-panel{
+ border-color:var(--line);background:var(--card);border-radius:18px;
+}
+.nx-profile-row,.nx-menu-panel>button{border-color:rgba(148,163,184,.13)}
+.nx-security{border-color:rgba(148,163,184,.13);background:rgba(8,16,27,.42)}
+.nx-logout{border-radius:13px}
+.nx-trade-page{max-width:980px;color:var(--text)}
+.nx-trade-header{height:65px}
+.nx-trade-brand{gap:11px}
+.nx-trade-brandmark{
+ width:42px;height:42px;border:0;border-radius:0;
+ background:transparent;color:transparent;font-size:0;padding:2px;
+}
+.nx-trade-brandcopy b{color:#f0f6fc;letter-spacing:-.025em}
+.nx-trade-brandcopy b i{color:#65e5d9}
+.nx-trade-bell,.nx-home-notification{
+ background:rgba(17,31,46,.8);border:1px solid rgba(148,163,184,.18);
+ color:#dce7f2;
+}
+.nx-trade-quote,.nx-trade-market-grid,.nx-trade-chart-panel,.nx-trade-book-panel{
+ border-color:rgba(148,163,184,.15);
+}
+.nx-trade-chart-panel,.nx-trade-book-panel,.nx-trade-modal,.nx-trade-result-box{
+ border-radius:17px;
+}
+.nx-trade-action-footer{
+ border:1px solid rgba(148,163,184,.16);
+ border-radius:18px;
+ background:rgba(10,17,28,.94);
+ box-shadow:0 12px 32px rgba(0,0,0,.3);
+ backdrop-filter:blur(16px);
+}
+.nx-trade-modal-backdrop{backdrop-filter:blur(8px)}
+.nx-trade-modal{
+ border:1px solid rgba(148,163,184,.2);
+ background:linear-gradient(155deg,#18283b,#101a29);
+ box-shadow:0 26px 75px rgba(0,0,0,.58);
+}
+.nx-history-tools,.nx-history-list{border-color:rgba(148,163,184,.14)}
+.nx-history-filters button{
+ background:rgba(20,32,48,.8);border:1px solid rgba(148,163,184,.15);
+ color:#aebed0;box-shadow:none;
+}
+.nx-history-filters button.active{
+ background:rgba(54,216,203,.14);border-color:rgba(54,216,203,.34);color:#82eee4;
+}
+.owner-console{gap:16px}
+.owner-summary-grid{gap:12px}
+.owner-summary-card,.owner-approved-section,.owner-system-card,.owner-collapsible{
+ border-radius:18px;
+}
+.owner-summary-card strong{letter-spacing:-.04em}
+.owner-transaction-card,.owner-transaction-summary,.owner-detail-grid>div{
+ border-color:rgba(148,163,184,.14);
+}
+.owner-transaction-card{border-radius:15px}
+.owner-proof-button{border-radius:11px}
+.owner-system-pill{border-radius:999px}
+.owner-collapsible>summary{color:#d8e4f1}
+.bottom{
+ background:rgba(9,15,25,.93);
+ border-top:1px solid rgba(148,163,184,.14);
+ box-shadow:0 -10px 34px rgba(0,0,0,.22);
+ backdrop-filter:blur(22px);
+ padding:9px 10px calc(9px + env(safe-area-inset-bottom));
+}
+.bottomin{max-width:720px;gap:5px}
+.navbtn{
+ min-height:54px;padding:7px 3px;border-radius:14px;
+ color:#91a2b7;background:transparent;box-shadow:none;
+}
+.navbtn b{font-size:18px}
+.navbtn.active{
+ color:#7be8de;background:rgba(54,216,203,.12);
+ border:1px solid rgba(54,216,203,.19);box-shadow:none;
+}
+.overflow-x-auto{border-radius:12px}
+@media(max-width:760px){
+ .wrap{padding-left:14px;padding-right:14px}
+ .topin{height:62px;min-height:62px}
+ .nx-logo-lockup{width:clamp(148px,48vw,184px)}
+ .main{padding-top:17px;padding-bottom:26px}
+ .grid{gap:12px}
+ .card{padding:16px;border-radius:17px}
+ .auth-screen #app{min-height:calc(100vh - 118px)}
+ .auth{margin:28px auto 26px}
+ .nx-home{gap:14px}
+ .nx-home-portfolio{padding:18px;border-radius:19px}
+ .nx-trade-page{padding-top:5px}
+ .owner-page-head{gap:9px}
+ .owner-summary-grid{gap:9px}
+ .bottomin{padding:0 2px}
+ .navbtn{min-height:52px;font-size:10px}
+}
+@media(max-width:390px){
+ .nx-logo-lockup{width:144px}
+ .nx-home-brand{gap:8px}
+ .nx-home-brand b{font-size:12px}
+ .nx-market-row{gap:6px}
+ .owner-page-head .title{font-size:23px}
+ .owner-head-actions button{padding:8px 9px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}
+ .nx-boot-loader{animation-duration:4s}
+}
+
 </style></head>
-<body><header class="top"><div class="wrap topin"><div class="brand"><div class="brandmark">N</div><div>NEXUS<small>NEXUSTRADE</small></div></div><div class="row"><span id="live-status" class="status">SANDBOX</span><span id="whoami" class="pill">Guest</span></div></div></header><main id="app" class="wrap main"><div class="empty">Memuat NexusTrade…</div></main><nav id="bottom" class="bottom"><div class="bottomin"><button class="navbtn active" data-nav="home"><b>⌂</b>Home</button><button class="navbtn" data-nav="transactions"><b>⇄</b>Transaksi</button><button class="navbtn" data-nav="trade"><b>⌁</b>Trade</button><button class="navbtn" data-nav="profile"><b>◉</b>Profile</button></div></nav><div id="toast" class="toast hidden"></div>
+<body>
+<svg class="nx-svg-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+ <defs>
+  <linearGradient id="nx-logo-blue" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#42f5be"/><stop offset="52%" stop-color="#20c9cf"/><stop offset="100%" stop-color="#3978f5"/></linearGradient>
+  <linearGradient id="nx-logo-teal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#42f5be"/><stop offset="55%" stop-color="#20dfbb"/><stop offset="100%" stop-color="#28a5d8"/></linearGradient>
+  <symbol id="nx-logo-mark" viewBox="0 0 96 76">
+   <path d="M0 2h29l28 36-28 36H0l28-36Z" fill="url(#nx-logo-blue)"/>
+   <path d="M96 2H67L39 38l28 36h29L68 38Z" fill="url(#nx-logo-teal)"/>
+  </symbol>
+  <symbol id="nx-logo-lockup" viewBox="0 0 560 88">
+   <use href="#nx-logo-mark" x="0" y="6" width="96" height="76"/>
+   <text x="132" y="62" fill="#f7f9fc" font-family="Inter,Arial,Helvetica,sans-serif" font-size="48" font-weight="600" letter-spacing="18">NEXUS</text>
+  </symbol>
+ </defs>
+</svg>
+<div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
+ <svg class="nx-boot-logo" viewBox="0 0 560 88" role="img" aria-label="NEXUS"><use href="#nx-logo-lockup"/></svg>
+ <svg class="nx-boot-loader" viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+  <g fill="#13b7ca">
+   <circle cx="40" cy="8" r="7.5" opacity="1"/>
+   <circle cx="62.6" cy="17.4" r="7.5" opacity=".78"/>
+   <circle cx="72" cy="40" r="7.5" opacity=".58"/>
+   <circle cx="62.6" cy="62.6" r="7.5" opacity=".4"/>
+   <circle cx="40" cy="72" r="7.5" opacity=".3"/>
+   <circle cx="17.4" cy="62.6" r="7.5" opacity=".38"/>
+   <circle cx="8" cy="40" r="7.5" opacity=".55"/>
+   <circle cx="17.4" cy="17.4" r="7.5" opacity=".76"/>
+  </g>
+ </svg>
+</div>
+<header class="top"><div class="wrap topin"><div class="brand"><svg class="nx-logo-lockup" viewBox="0 0 560 88" role="img" aria-label="NEXUS"><use href="#nx-logo-lockup"/></svg></div><div class="row"><span id="live-status" class="status">SANDBOX</span><span id="whoami" class="pill">Guest</span></div></div></header><main id="app" class="wrap main"><div class="empty">Memuat NexusTrade…</div></main><nav id="bottom" class="bottom"><div class="bottomin"><button class="navbtn active" data-nav="home"><b>⌂</b>Home</button><button class="navbtn" data-nav="transactions"><b>⇄</b>Transaksi</button><button class="navbtn" data-nav="trade"><b>⌁</b>Trade</button><button class="navbtn" data-nav="profile"><b>◉</b>Profile</button></div></nav><div id="toast" class="toast hidden"></div>
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 function portalFromPath(pathname,search){const path=String(pathname||'/').replace(/\\/+$/,'')||'/';const params=new URLSearchParams(search||'');if(path==='/admin'||path==='/admin/login'||params.has('admin'))return 'admin';if(path==='/owner'||path==='/owner/login'||params.has('owner'))return 'owner';return 'user';}
@@ -468,7 +782,7 @@ function tradeView(){
  }).join('');
  const currentPrice=price?money(price,4):'—';
  const source=m?(esc(m.source)+' · '+(m.updatedAt?new Date(m.updatedAt).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'LIVE')):state.tradeMarketLoading?'Memuat data pasar…':'Offline';
- return '<div class="nx-trade-page"><header class="nx-trade-header"><div class="nx-trade-brand"><span class="nx-trade-brandmark">N</span><span class="nx-trade-brandcopy"><b>NEXUSTRADE <i>++</i></b><small>TRADE TERMINAL</small></span></div>'+notificationBell()+'</header>'+notificationsPanel()+
+ return '<div class="nx-trade-page"><header class="nx-trade-header"><div class="nx-trade-brand"><span class="nx-trade-brandmark"><svg viewBox="0 0 96 76" role="img" aria-label="NEXUS"><use href="#nx-logo-mark"/></svg></span><span class="nx-trade-brandcopy"><b>NEXUSTRADE <i>++</i></b><small>TRADE TERMINAL</small></span></div>'+notificationBell()+'</header>'+notificationsPanel()+
  '<section class="nx-trade-quote"><div class="nx-trade-quote-info"><div><select id="trade-symbol" class="nx-trade-symbol-select" aria-label="Pilih instrumen">'+['PAXG','BTC','ETH','GOLD'].map(function(symbol){return '<option value="'+symbol+'" '+(state.symbol===symbol?'selected':'')+'>'+symbol+'/USDT</option>';}).join('')+'</select><div class="nx-trade-source">'+source+'</div></div><div><div class="nx-trade-price '+(Number(m?.change)>=0?'up':'down')+'">'+currentPrice+'</div><span class="nx-trade-change '+(Number(m?.change)>=0?'up':'down')+'">'+(m?(Number(m.change)>=0?'+':'')+money(m.change,2)+'%':'Harga belum tersedia')+'</span></div></div><div class="nx-trade-balance"><small>Saldo Saya</small><b>'+money(balance,4)+' USDT</b></div></section>'+
  '<section class="nx-trade-market-grid"><article class="nx-trade-panel nx-trade-chart-panel"><div class="nx-trade-periods">'+periods.map(function(p){return '<button type="button" class="'+(state.tradePeriod===p?'active':'')+'" data-trade-period="'+p+'">'+p+'</button>';}).join('')+'</div><div class="nx-trade-chart">'+(state.tradeMarketError?'<div class="empty">'+esc(state.tradeMarketError)+'</div>':tradeCandleSvg(m?.candles,price))+'</div></article>'+
  '<article class="nx-trade-panel nx-trade-book-panel"><div class="nx-trade-book-head"><b>Order Book</b><small>'+(m?'LIVE':'OFFLINE')+'</small></div><div class="nx-trade-book-labels"><span>Harga (USDT)</span><span>Jumlah ('+esc(state.symbol)+')</span></div><div class="nx-book-rows">'+(m?orderRows(m.asks,'ask'):'<div class="empty">Tidak tersedia</div>')+'</div><div class="nx-book-last"><b>'+(price?money(price,4):'—')+'</b><small>Harga Terkini</small></div><div class="nx-book-rows">'+(m?orderRows(m.bids,'bid'):'<div class="empty">Tidak tersedia</div>')+'</div></article></section>'+
@@ -554,7 +868,7 @@ function homeView(){
  }).join('');
  const ticker=order.map(function(symbol){const m=byBase[symbol];if(!m)return '';const change=Number(m.change24h||0),d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;return '<span class="nx-ticker-item"><b>'+symbol+'</b> $'+usd(m.price,d)+' <em class="'+(change>=0?'up':'down')+'">'+(change>=0?'+':'')+usd(change,2)+'%</em></span>';}).join('');
  const source=state.marketLive?(state.marketStale?'SNAPSHOT TERAKHIR':'LIVE · '+esc(state.marketSource||'Market')):'DATA PASAR BELUM TERSEDIA';
- return '<div class="nx-home"><header class="nx-home-header" id="topbar"><div class="nx-home-brand"><span class="nx-home-logo">N</span><span><b>NEXUSTRADE <i>++</i></b><small>Halo, '+esc(phone)+'</small></span></div><button type="button" class="nx-home-notification" data-notifications-toggle aria-label="Notifikasi">♧'+(Number(state.notificationsUnread||0)>0?'<i></i>':'')+'</button></header>'+notificationsPanel()+
+ return '<div class="nx-home"><header class="nx-home-header" id="topbar"><div class="nx-home-brand"><span class="nx-home-logo"><svg viewBox="0 0 96 76" role="img" aria-label="NEXUS"><use href="#nx-logo-mark"/></svg></span><span><b>NEXUSTRADE <i>++</i></b><small>Halo, '+esc(phone)+'</small></span></div><button type="button" class="nx-home-notification" data-notifications-toggle aria-label="Notifikasi">♧'+(Number(state.notificationsUnread||0)>0?'<i></i>':'')+'</button></header>'+notificationsPanel()+
  '<section class="nx-home-portfolio"><div class="nx-home-eyebrow">NEXUSTRADE ++</div><small>Total estimasi aset</small><strong>'+(totalIdr===null||!Number.isFinite(Number(totalIdr))?'—':'Rp '+money(totalIdr,0))+'</strong><div class="nx-home-balances"><span>IDR <b>'+money(Number(idr.available||0)+Number(idr.locked||0),0)+'</b></span><span>USDT <b>'+money(Number(usdt.available||0)+Number(usdt.locked||0),4)+'</b></span></div><div class="nx-home-status"><i></i> DATA SALDO AKUN</div></section>'+
  '<section class="nx-home-section"><div class="nx-home-section-title"><b>Akses cepat</b><small>Layanan akun</small></div><div class="nx-home-actions"><button type="button" data-page="deposit"><i>↓</i><b>Deposit</b><small>Tambah saldo</small></button><button type="button" data-page="exchange"><i>⇄</i><b>Exchange</b><small>Tukar aset</small></button><button type="button" data-page="withdraw"><i>↑</i><b>Withdraw</b><small>Tarik saldo</small></button><button type="button" data-page="transactions" data-tx-tab="history"><i>▤</i><b>Riwayat</b><small>Aktivitas akun</small></button></div></section>'+
  '<section class="nx-home-section"><button type="button" class="nx-home-start-trade" data-page="trade" data-symbol="PAXG"><span>ϟ</span><span><b>Mulai Trading Emas</b><small>PAXG/USDT</small></span><strong>›</strong></button></section>'+
@@ -848,7 +1162,7 @@ function profileView(){
   '<div class="nx-account-note">Rekening ini mengikuti pengaturan rekening terikat aplikasi dan digunakan pada proses penarikan.</div></section>'
   :'<section class="nx-profile-panel"><div class="nx-panel-heading"><span class="nx-panel-icon">▤</span><span><b>Rekening Terikat</b><small>Informasi rekening yang terdaftar</small></span><strong class="nx-status pending">BELUM ADA</strong></div><div class="nx-empty-account"><b>Rekening belum terhubung</b><small>Informasi rekening akan muncul setelah mengikuti proses deposit pertama.</small><button type="button" data-page="deposit">Buka Deposit</button></div></section>';
  return '<div class="nx-page nx-profile"><header class="nx-page-title"><span><small>NEXUSTRADE ++</small><b>Profil &amp; Dompet</b></span><strong>Akun Saya</strong></header>'+
- '<section class="nx-profile-hero"><div class="nx-profile-account"><span class="nx-profile-logo">N</span><div><small>NOMOR AKUN</small><div class="nx-account-id"><b>'+esc(maskPhone(phone))+'</b><button type="button" data-copy-value="'+esc(phone)+'" aria-label="Salin nomor akun">▢</button></div><span class="nx-verified">'+(isVerified?'◈ TERVERIFIKASI':'◈ BELUM TERVERIFIKASI')+'</span></div></div>'+
+ '<section class="nx-profile-hero"><div class="nx-profile-account"><span class="nx-profile-logo"><svg viewBox="0 0 96 76" role="img" aria-label="NEXUS"><use href="#nx-logo-mark"/></svg></span><div><small>NOMOR AKUN</small><div class="nx-account-id"><b>'+esc(maskPhone(phone))+'</b><button type="button" data-copy-value="'+esc(phone)+'" aria-label="Salin nomor akun">▢</button></div><span class="nx-verified">'+(isVerified?'◈ TERVERIFIKASI':'◈ BELUM TERVERIFIKASI')+'</span></div></div>'+
  '<div class="nx-profile-total"><small>Total estimasi aset</small><b>'+(total===null||!Number.isFinite(Number(total))?'—':'Rp '+money(total,0))+'</b><span>Perkiraan setara '+money(Number(usdt.available||0)+Number(usdt.locked||0),4)+' USDT</span><i>▣</i></div></section>'+
  bank+
  '<section class="nx-profile-actions"><button type="button" data-page="deposit"><i>↓</i><b>Deposit</b></button><button type="button" data-page="withdraw"><i>↑</i><b>Withdraw</b></button><button type="button" data-page="exchange"><i>⇄</i><b>Transfer</b></button></section>'+
@@ -861,7 +1175,7 @@ function profileView(){
  '<button type="button" id="logout" class="nx-logout">⇥ Keluar dari Akun</button></div>';
 }
 function applyAdminTab(){const active=state.adminTab||'dashboard';$$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});}
-function render(){const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&state.page==='trade'));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';$('#live-status').textContent=state.user?(state.marketLive?(state.marketStale?'MARKET STALE':'LIVE TICKER'):'MARKET UNAVAILABLE'):state.portal==='admin'?'ADMIN PORTAL':state.portal==='owner'?'OWNER PORTAL':'SANDBOX';document.title=state.user?'NexusTrade | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | NexusTrade':state.portal==='owner'?'Owner Login | NexusTrade':'NexusTrade | NEXUS';if(!state.user){$('#bottom').style.display='none';app.innerHTML=authView();return}$('#bottom').style.display=userArea?'block':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket();else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
+function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.setAttribute('aria-hidden','true');}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&state.page==='trade'));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';$('#live-status').textContent=state.user?(state.marketLive?(state.marketStale?'MARKET STALE':'LIVE TICKER'):'MARKET UNAVAILABLE'):state.portal==='admin'?'ADMIN PORTAL':state.portal==='owner'?'OWNER PORTAL':'SANDBOX';document.title=state.user?'NexusTrade | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | NexusTrade':state.portal==='owner'?'Owner Login | NexusTrade':'NexusTrade | NEXUS';if(!state.user){$('#bottom').style.display='none';app.innerHTML=authView();return}$('#bottom').style.display=userArea?'block':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket();else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
 async function boot(){
   try{
     const endpoint=state.portal==='admin'?'/api/admin/login':state.portal==='owner'?'/api/owner/login':'/api/auth/me';
