@@ -574,7 +574,7 @@ async function routeApi(request, env, ctx) {
         event_type: row.status === 'OPEN' ? 'TRADE_PENDING' : 'TRADE_SETTLED',
         asset: row.symbol, amount: margin, status: row.status === 'OPEN' ? 'pending' : 'settled',
         detail: JSON.stringify({ symbol: row.symbol, direction: String(row.side || '').toLowerCase(), margin, profitLoss, returnedBalance: margin + profitLoss, quantity: formatUnits(row.quantity_units), multiplier: Number(row.multiplier_x || row.leverage || 1), entryPrice: Number(row.entry_price || 0), exitPrice: Number(row.exit_price || 0), settlementNote: row.settlement_note || '' }),
-        note: row.settlement_note || 'Posisi trading simulasi', available: 0, locked: 0, created_at: row.closed_at || row.opened_at
+        note: row.settlement_note || 'Posisi trading', available: 0, locked: 0, created_at: row.closed_at || row.opened_at
       });
     }
     const representedIds = new Set(transactions.map(item => item.id));
@@ -803,7 +803,7 @@ async function routeApi(request, env, ctx) {
           .bind(uuid(), user.id, 'Posisi ' + side + ' ' + symbol + '/USDT dibuka: ' + formatUnits(handsUnits) + ' tangan, pengganda ' + multiplier + 'X, harga masuk ' + market.price + ' USDT, margin ' + formatUnits(marginUnits) + ' USDT. Menunggu penyelesaian Admin.', id, 'trade-open:' + id, id),
         env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','TRADE_MARGIN_LOCK',?,?,'POSITION',?,?,? WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)")
           .bind(uuid(), user.id, -marginUnits, marginUnits, id, 'trade-margin-' + id, side + ' ' + symbol + ' margin locked', id),
-        env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','TRADE_FEE',?,?,?,?,'Biaya pembukaan posisi sandbox' WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)")
+        env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','TRADE_FEE',?,?,?,?,'Biaya pembukaan posisi' WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)")
           .bind(uuid(), user.id, -feeUnits, 'POSITION', id, 'trade-fee-' + id, id),
         env.DB.prepare("UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=? WHERE user_id=? AND operation='trade-open' AND idempotency_key=? AND status='PROCESSING' AND EXISTS(SELECT 1 FROM positions WHERE id=?)")
           .bind(JSON.stringify(result), now, user.id, ticket.key, id),
