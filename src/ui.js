@@ -1040,30 +1040,44 @@ function readProofDataUrl(blob){
   });
 }
 async function compressDepositProof(file){
-  if(!file)throw new Error('Bukti transfer wajib diunggah.');
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Format gambar harus JPG, PNG, atau WEBP.');
-  if(file.size>8*1024*1024)throw new Error('Ukuran gambar sumber maksimal 8 MB.');
-  const maxBytes=512*1024;
-  if(file.size<=maxBytes)return await readProofDataUrl(file);
-  let bitmap;
-  try{bitmap=await createImageBitmap(file)}catch{throw new Error('Gambar tidak dapat diproses. Coba simpan sebagai JPG atau PNG.')}
+  if(!file)throw new Error('Bukti transfer wajib dipilih.');
+  const allowedExtensions=['jpg','jpeg','png','webp','gif','bmp','avif','heic','heif','tif','tiff','svg'];
+  const extension=String(file.name||'').toLowerCase().split('.').pop();
+  if(!(String(file.type||'').toLowerCase().startsWith('image/')||allowedExtensions.includes(extension)))throw new Error('Pilih file gambar. Format yang didukung bergantung pada browser, termasuk JPG, PNG, WEBP, GIF, BMP, AVIF, HEIC, HEIF, TIFF, dan SVG.');
+  if(file.size>20*1024*1024)throw new Error('Ukuran file sumber maksimal 20 MB sebelum kompresi.');
+  const maxBytes=2*1024*1024;
+  let bitmap=null,releaseBitmap=()=>{};
+  if(typeof createImageBitmap==='function'){
+    try{bitmap=await createImageBitmap(file);releaseBitmap=()=>{if(bitmap&&typeof bitmap.close==='function')bitmap.close()}}catch{}
+  }
+  if(!bitmap){
+    let objectUrl='';
+    try{
+      objectUrl=URL.createObjectURL(file);
+      bitmap=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('decode'));image.src=objectUrl;});
+      releaseBitmap=()=>{if(objectUrl)URL.revokeObjectURL(objectUrl)};
+    }catch{if(objectUrl)URL.revokeObjectURL(objectUrl);throw new Error('Browser tidak dapat membaca format gambar ini. Simpan gambar sebagai JPG atau PNG, lalu unggah kembali.')}
+  }
   try{
-    let scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));
-    let width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale));
+    const sourceWidth=Number(bitmap.width||bitmap.naturalWidth||0),sourceHeight=Number(bitmap.height||bitmap.naturalHeight||0);
+    if(!sourceWidth||!sourceHeight)throw new Error('Dimensi gambar tidak valid.');
+    const maxDimension=2400,initialScale=Math.min(1,maxDimension/Math.max(sourceWidth,sourceHeight));
+    let width=Math.max(1,Math.round(sourceWidth*initialScale)),height=Math.max(1,Math.round(sourceHeight*initialScale));
     let quality=0.9,output=null;
-    for(let attempt=0;attempt<7;attempt++){
+    for(let attempt=0;attempt<12;attempt++){
       const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
       const context=canvas.getContext('2d');if(!context)throw new Error('Browser tidak dapat memproses gambar.');
       context.fillStyle='#ffffff';context.fillRect(0,0,width,height);context.drawImage(bitmap,0,0,width,height);
       output=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
       if(output&&output.size<=maxBytes)break;
-      if(quality>0.72)quality-=0.06;else{width=Math.max(1,Math.round(width*0.84));height=Math.max(1,Math.round(height*0.84));quality=0.82;}
+      if(quality>0.62)quality=Math.max(0.60,quality-0.08);
+      else{width=Math.max(1,Math.floor(width*0.82));height=Math.max(1,Math.floor(height*0.82));quality=0.86;}
     }
-    if(!output||output.size>maxBytes)throw new Error('Gambar masih terlalu besar. Pilih gambar yang lebih kecil.');
+    if(!output||output.size>maxBytes)throw new Error('Gambar belum dapat diperkecil hingga 2 MB. Pilih gambar yang lebih sederhana.');
     const dataUrl=await readProofDataUrl(output);
-    if(dataUrl.length>700000)throw new Error('Bukti setelah kompresi masih terlalu besar.');
+    if(dataUrl.length>2850000)throw new Error('Hasil konversi gambar melewati batas pengiriman 2 MB.');
     return dataUrl;
-  }finally{bitmap.close();}
+  }finally{releaseBitmap();}
 }
 async function loadExchangeRate(){
  const panel=$('#exchange-rate');if(!panel)return;
@@ -1164,7 +1178,7 @@ function txPanel(){
   const bankBinding=bound
     ? '<div class="notice"><b>Rekening Penarikan '+(Number(state.user.is_verified)===1?'Terverifikasi':'Menunggu Pemeriksaan Admin')+'</b><div class="tiny">'+esc(state.user.bank||'')+' · '+esc(maskPrivateValue(state.user.account_number,state.showBankAccount))+' · '+esc(state.user.account_name||'')+'</div><div class="actions"><button type="button" class="ghost" data-reveal-bank>Lihat / Sembunyikan</button><button type="button" class="ghost" data-copy-value="'+esc(state.user.account_number||'')+'">Salin Rekening</button></div>'+(Number(state.user.is_verified)===1?'':'<div class="tiny">Rekening sudah dikunci pada pengajuan deposit pertama dan dapat digunakan untuk withdrawal setelah disetujui Admin.</div>')+'</div>'
     : '<h3>Rekening Penarikan</h3><p class="tiny">Data rekening deposit pertama menjadi rekening withdrawal tetap setelah diperiksa Admin.</p><label>Pilih Bank / E-Wallet</label><select name="bank" required><option value="">Pilih bank</option>'+bankList.map(function(b){return '<option value="'+esc(b)+'">'+esc(b)+'</option>';}).join('')+'</select><label>Nomor Rekening</label><input name="accountNumber" inputmode="numeric" placeholder="1234567890" required><label>Nama Pemilik Rekening</label><input name="accountName" placeholder="Nama sesuai rekening" required>';
-  return '<h3>Ajukan Deposit IDR</h3><div class="row between"><span class="muted">Saldo IDR saat ini</span><b>Rp '+money(idrWallet.available,0)+'</b></div><form id="deposit-form">'+bankBinding+'<input type="hidden" name="asset" value="IDR"><input type="hidden" name="method" value="Rekening Pribadi"><label>Jumlah Deposit IDR (minimum Rp 2.000.000)</label><input name="amount" type="number" inputmode="numeric" pattern="[0-9]+" min="2000000" max="999999999999" step="1" placeholder="2000000" required><div class="presets">'+[2000000,3000000,5000000,10000000].map(function(v){return '<button type="button" class="secondary" data-deposit-preset="'+v+'">Rp '+money(v,0)+'</button>';}).join('')+'</div><label>Bukti Transfer (JPG / PNG / WEBP)</label><input name="proof" type="file" accept="image/jpeg,image/png,image/webp" required><div class="tiny">Ukuran sumber maksimal 8 MB, dikompres otomatis hingga maksimal 500 KB.</div><label>Catatan referensi (opsional)</label><input name="referenceNote" maxlength="180" placeholder="Nama pengirim / catatan"><button style="width:100%;margin-top:12px">Kirim Bukti Deposit</button></form><div class="notice">Permintaan deposit berstatus PENDING. Saldo IDR hanya ditambahkan setelah Admin memeriksa bukti transfer dan menyetujui permintaan.</div>';
+  return '<h3>Ajukan Deposit IDR</h3><div class="row between"><span class="muted">Saldo IDR saat ini</span><b>Rp '+money(idrWallet.available,0)+'</b></div><form id="deposit-form">'+bankBinding+'<input type="hidden" name="asset" value="IDR"><input type="hidden" name="method" value="Rekening Pribadi"><label>Jumlah Deposit IDR (minimum Rp 2.000.000)</label><input name="amount" type="number" inputmode="numeric" pattern="[0-9]+" min="2000000" max="999999999999" step="1" placeholder="2000000" required><div class="presets">'+[2000000,3000000,5000000,10000000].map(function(v){return '<button type="button" class="secondary" data-deposit-preset="'+v+'">Rp '+money(v,0)+'</button>';}).join('')+'</div><label>Bukti Transfer (gambar: JPG, PNG, WEBP, GIF, BMP, AVIF, HEIC, TIFF, dan lainnya)</label><input name="proof" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.bmp,.gif,.svg" required><div class="tiny">Ukuran sumber maksimal 20 MB. Gambar otomatis dikonversi ke JPEG dan diperkecil hingga maksimal 2 MB.</div><label>Catatan referensi (opsional)</label><input name="referenceNote" maxlength="180" placeholder="Nama pengirim / catatan"><button style="width:100%;margin-top:12px">Kirim Bukti Deposit</button></form><div class="notice">Permintaan deposit berstatus PENDING. Saldo IDR hanya ditambahkan setelah Admin memeriksa bukti transfer dan menyetujui permintaan.</div>';
 }
 async function adminView(){
   const [o,d,w,u,p,t,a,ac,inv]=await Promise.all([api('/api/admin/overview'),api('/api/admin/deposits'),api('/api/admin/withdrawals'),api('/api/admin/users'),api('/api/admin/positions'),api('/api/admin/trades'),api('/api/admin/audit'),api('/api/admin/accounts'),api('/api/admin/invites')]);
@@ -1181,7 +1195,7 @@ async function adminView(){
     const proofControl=x.status==='APPROVED'
       ?(x.proofAvailable
         ?'<div class="actions"><button type="button" class="secondary" data-withdrawal-proof="'+esc(x.id)+'">Lihat bukti pengiriman</button><span class="tiny">Diunggah '+esc(x.proofUploadedBy||'Admin')+'</span></div><div id="withdrawal-proof-'+esc(x.id)+'"></div>'
-        :'<form class="formgrid admin-withdrawal-proof-form" id="admin-withdrawal-proof-'+esc(x.id)+'-form"><input type="hidden" name="withdrawalId" value="'+esc(x.id)+'"><div><label>Bukti pengiriman (JPG / PNG / WEBP)</label><input type="file" name="proof" accept="image/jpeg,image/png,image/webp" required></div><div><button type="submit">Unggah bukti payout</button></div></form>')
+        :'<form class="formgrid admin-withdrawal-proof-form" id="admin-withdrawal-proof-'+esc(x.id)+'-form"><input type="hidden" name="withdrawalId" value="'+esc(x.id)+'"><div><label>Bukti pengiriman (gambar; otomatis dikonversi ke JPEG, maksimal 2 MB)</label><input type="file" name="proof" accept="image/jpeg,image/png,image/webp" required></div><div><button type="submit">Unggah bukti payout</button></div></form>')
       :'';
     return '<div class="listrow"><b>'+esc(x.display_name)+' · Rp '+money(x.amount,0)+'</b><div class="tiny">'+esc(x.status)+' · '+esc(x.destination)+'</div>'+(x.status==='PENDING'?'<div class="actions"><button data-review="withdrawal:approve:'+esc(x.id)+'">Approve</button><button class="danger" data-review="withdrawal:reject:'+esc(x.id)+'">Reject</button></div>':'')+proofControl+'</div>';
   }).join('')||'<div class="empty">Tidak ada withdrawal.</div>')+'</section>';

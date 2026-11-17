@@ -84,7 +84,7 @@ function isValidDepositProof(value) {
   if (!match) return false;
   let binary;
   try { binary = atob(match[2]); } catch { return false; }
-  if (!binary.length || binary.length > 512 * 1024) return false;
+  if (!binary.length || binary.length > 2 * 1024 * 1024) return false;
   const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
   if (match[1] === 'jpeg') return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   if (match[1] === 'png') return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
@@ -628,7 +628,7 @@ async function routeApi(request, env, ctx) {
     const proofDataUrl = String(body.proofDataUrl || '');
     const note = String(body.referenceNote || '').trim().slice(0, 180);
     if (!method) return fail('Metode pembayaran wajib dipilih.');
-    if (proofDataUrl.length > 700000 || !isValidDepositProof(proofDataUrl)) return fail('Bukti transfer harus berupa file gambar JPG, PNG, atau WEBP valid maksimal 512 KB.');
+    if (proofDataUrl.length > 2850000 || !isValidDepositProof(proofDataUrl)) return fail('Bukti transfer harus berupa file gambar JPG, PNG, atau WEBP valid maksimal 2 MB setelah konversi.');
     const bank = String(body.bank || '').trim().slice(0, 60);
     const accountNumber = String(body.accountNumber || '').replace(/\s/g, '').slice(0, 40);
     const accountName = String(body.accountName || '').trim().slice(0, 80);
@@ -1079,7 +1079,7 @@ async function routeApi(request, env, ctx) {
       const id = adminWithdrawalProof[1];
       const body = await readJson(request);
       const proofDataUrl = String(body.proofDataUrl || '');
-      if (proofDataUrl.length > 700000 || !isValidDepositProof(proofDataUrl)) return fail('Bukti pengiriman harus berupa gambar JPG, PNG, atau WEBP valid maksimal 512 KB.', 400, 'INVALID_WITHDRAWAL_PROOF');
+      if (proofDataUrl.length > 700000 || !isValidDepositProof(proofDataUrl)) return fail('Bukti pengiriman harus berupa gambar JPG, PNG, atau WEBP valid maksimal 2 MB setelah konversi.', 400, 'INVALID_WITHDRAWAL_PROOF');
       const now = new Date().toISOString();
       const auditDetails = { proofAttached: true, request: auditRequestContext(request) };
       const batch = await env.DB.batch([

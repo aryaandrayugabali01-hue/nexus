@@ -141,10 +141,10 @@ test('valid WEBP proof is accepted by the actual deposit API and stored as a pen
   assert.ok(db.batches[0][1].args.includes(webp));
 });
 
-test('deposit rejects a correctly signed PNG larger than the 512 KiB decoded limit', async () => {
+test('deposit rejects a correctly signed PNG larger than the 2 MiB decoded limit', async () => {
   const db = new DepositD1();
   const signature = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
-  const image = Buffer.concat([signature, Buffer.alloc(512 * 1024 + 1 - signature.length)]);
+  const image = Buffer.concat([signature, Buffer.alloc(2 * 1024 * 1024 + 1 - signature.length)]);
   const proofDataUrl = 'data:image/png;base64,' + image.toString('base64');
   const response = await app.fetch(depositRequest(depositPayload({ proofDataUrl }), 'deposit-proof-too-large-01'), { DB: db }, {});
   assert.equal(response.status, 400);
@@ -164,4 +164,30 @@ test('subsequent deposits preserve the already-bound withdrawal account', async 
   assert.ok(!db.batches[0].some(statement => statement.sql.includes('UPDATE users SET bank=?')));
   assert.equal(db.accountRow.bank, 'BCA');
   assert.equal(db.accountRow.account_number, '1234567890');
+});
+
+
+test('deposit accepts a correctly signed PNG at the exact 2 MiB decoded limit', async () => {
+  const db = new DepositD1();
+  const signature = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
+  const image = Buffer.concat([signature, Buffer.alloc(2 * 1024 * 1024 - signature.length)]);
+  const proofDataUrl = 'data:image/png;base64,' + image.toString('base64');
+  const response = await app.fetch(depositRequest(depositPayload({ proofDataUrl }), 'deposit-proof-exact-2mb-01'), { DB: db }, {});
+  assert.equal(response.status, 201);
+  assert.equal((await response.json()).status, 'PENDING');
+  assert.ok(db.batches[0][1].args.includes(proofDataUrl));
+});
+
+test('deposit accepts a JPEG proof at 2 MiB and rejects a proof above that limit', async () => {
+  const db = new DepositD1();
+  const image = Buffer.concat([Buffer.from([0xff,0xd8,0xff]), Buffer.alloc(2 * 1024 * 1024 - 3)]);
+  const proofDataUrl = 'data:image/jpeg;base64,' + image.toString('base64');
+  const accepted = await app.fetch(depositRequest(depositPayload({ proofDataUrl }), 'deposit-jpeg-2mb-limit-01'), { DB: db }, {});
+  assert.equal(accepted.status, 201);
+  const oversizedDb = new DepositD1();
+  const oversizedImage = Buffer.concat([Buffer.from([0xff,0xd8,0xff]),Buffer.alloc(2 * 1024 * 1024 - 2)]);
+  const oversized = 'data:image/jpeg;base64,' + oversizedImage.toString('base64');
+  const rejected = await app.fetch(depositRequest(depositPayload({ proofDataUrl: oversized }), 'deposit-jpeg-over-2mb-01'), { DB: oversizedDb }, {});
+  assert.equal(rejected.status, 400);
+  assert.equal(oversizedDb.batches.length, 0);
 });

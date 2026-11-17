@@ -84,13 +84,13 @@ test('User destinations and existing User API paths remain present', () => {
 
 test('Deposit upload enforces the source-file MIME and size limits before compression', () => {
   const compressor = blockBetween(ui, 'async function compressDepositProof(file){', 'async function loadExchangeRate(){');
-  assert.match(compressor, /\['image\/jpeg','image\/png','image\/webp'\]/);
-  assert.match(compressor, /file\.size>8\*1024\*1024/);
-  assert.match(compressor, /const maxBytes=512\*1024/);
+  assert.match(compressor, /allowedExtensions=\['jpg','jpeg','png','webp','gif','bmp','avif','heic','heif','tif','tiff','svg'\]/);
+  assert.match(compressor, /file\.size>20\*1024\*1024/);
+  assert.match(compressor, /const maxBytes=2\*1024\*1024/);
   assert.match(compressor, /output\.size<=maxBytes/);
-  assert.match(compressor, /dataUrl\.length>700000/);
+  assert.match(compressor, /dataUrl\.length>2850000/);
   const deposit = blockBetween(ui, 'function txPanel(){', 'async function adminView(){');
-  assert.match(deposit, /name="proof" type="file" accept="image\/jpeg,image\/png,image\/webp" required/);
+  assert.match(deposit, /name="proof" type="file" accept="image\/\*,\.heic,\.heif,\.tif,\.tiff,\.avif,\.bmp,\.gif,\.svg" required/);
 });
 
 test('Deposit failure keeps the entered form and selected file; navigation occurs only after API success', () => {
@@ -101,4 +101,22 @@ test('Deposit failure keeps the entered form and selected file; navigation occur
   const submit = blockBetween(ui, "document.addEventListener('submit',async e=>", '\nboot();setInterval');
   assert.match(submit, /catch\(err\)\{toast\(err\.message\)\}finally\{/);
   assert.match(submit, /if\(state\.formSubmitBusy\)return/);
+});
+
+
+test('User and Admin uploads normalize supported image formats to JPEG within a 2 MiB output cap', () => {
+  const compressor = blockBetween(ui, 'async function compressDepositProof(file){', 'async function loadExchangeRate(){');
+  assert.match(compressor, /canvas\.toBlob\(resolve,'image\/jpeg',quality\)/);
+  assert.match(compressor, /const maxBytes=2\*1024\*1024/);
+  assert.match(compressor, /if\(file\.size>20\*1024\*1024\)/);
+  assert.match(compressor, /typeof createImageBitmap==='function'/);
+  assert.match(compressor, /new Image\(\)/);
+  assert.equal((ui.match(/type="file" accept="image\/\*\,\.heic,\.heif,\.tif,\.tiff,\.avif,\.bmp,\.gif,\.svg"/g)||[]).length,2);
+  assert.match(worker, /binary\.length > 2 \* 1024 \* 1024/);
+  assert.equal((worker.match(/proofDataUrl\.length > 2850000/g)||[]).length,2);
+});
+
+test('upload labels explain automatic JPEG conversion and the final 2 MiB limit', () => {
+  assert.match(ui, /Gambar otomatis dikonversi ke JPEG dan diperkecil hingga maksimal 2 MB/);
+  assert.match(ui, /otomatis dikonversi ke JPEG, maksimal 2 MB/);
 });
