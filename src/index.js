@@ -245,6 +245,18 @@ async function releaseIdempotency(env, userId, ticket) {
   await env.DB.prepare(`DELETE FROM idempotency_requests WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING'`)
     .bind(userId, ticket.operation, ticket.key).run();
 }
+async function runIdempotentBatch(env, userId, ticket, statements) {
+  try {
+    return await env.DB.batch(statements);
+  } catch (error) {
+    try {
+      await releaseIdempotency(env, userId, ticket);
+    } catch (cleanupError) {
+      console.error('NexusTrade could not release an idempotency ticket after a D1 batch failure', cleanupError?.stack || cleanupError);
+    }
+    throw error;
+  }
+}
 
 async function consumeTradeOpenRateLimit(env, userId) {
   const now = Date.now();
@@ -665,7 +677,7 @@ async function routeApi(request, env, ctx) {
     const now = new Date().toISOString();
     const result = { ok: true, id: id, status: 'PENDING', message: 'Penarikan IDR tercatat. Dana ditahan sampai keputusan admin.' };
     const auditDetails = { asset: asset, amount: formatAssetUnits(asset, amount), destination: destination, request: auditRequestContext(request) };
-    const batch = await env.DB.batch([
+    const batch = await runIdempotentBatch(env, user.id, ticket, [
       env.DB.prepare("UPDATE wallets SET available_units=available_units-?,locked_units=locked_units+?,updated_at=? WHERE user_id=? AND asset='IDR' AND available_units>=? AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation='withdrawal' AND idempotency_key=? AND status='PROCESSING')").bind(amount, amount, now, user.id, amount, user.id, ticket.key),
       env.DB.prepare("INSERT INTO withdrawal_requests(id,user_id,asset,amount_units,destination) SELECT ?,?,'IDR',?,? WHERE changes()=1").bind(id, user.id, amount, destination),
       env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'IDR','WITHDRAWAL_HOLD',?,?, 'WITHDRAWAL',?,?, 'Dana IDR ditahan menunggu persetujuan admin' WHERE changes()=1").bind(uuid(), user.id, -amount, amount, id, 'withdraw-hold-' + id),
@@ -713,7 +725,7 @@ async function routeApi(request, env, ctx) {
     };
     const auditDetails = { fromAsset, toAsset, from: result.from, to: result.to, fee: result.fee,
       exchangeRate: rateIdr, exchangeRateSource: rateSource, request: auditRequestContext(request) };
-    const batch = await env.DB.batch([
+    const batch = await runIdempotentBatch(env, user.id, ticket, [
       env.DB.prepare(`UPDATE wallets SET available_units=available_units-?,updated_at=? WHERE user_id=? AND asset=? AND available_units>=? AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation='exchange' AND idempotency_key=? AND status='PROCESSING')`).bind(fromUnits, now, user.id, fromAsset, fromUnits, user.id, ticket.key),
       env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND changes()=1`).bind(toUnits, now, user.id, toAsset),
       env.DB.prepare(`INSERT INTO exchange_trades(id,user_id,from_asset,to_asset,from_units,to_units,from_price_usdt,to_price_usdt,fee_units) SELECT ?,?,?,?,?,?,?,?,? WHERE changes()=1`).bind(id, user.id, fromAsset, toAsset, fromUnits, toUnits, fromPrice, toPrice, feeUnits),
@@ -1195,7 +1207,7 @@ async function routeApi(request, env, ctx) {
       const result = { ok: true };
       const ledgerKey = 'admin-adjust-' + ticket.key;
       const auditDetails = { asset, delta: formatAssetUnits(asset, delta), note, request: auditRequestContext(request) };
-      const batch = await env.DB.batch([
+      const batch = await runIdempotentBatch(env, user.id, ticket, [
         env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND available_units+?>=0 AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation='admin-wallet-adjust' AND idempotency_key=? AND status='PROCESSING')`)
           .bind(delta, now, targetId, asset, delta, user.id, ticket.key),
         env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
