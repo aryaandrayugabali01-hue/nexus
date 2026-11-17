@@ -268,6 +268,103 @@ body.trade-page-active .navbtn.active{background:transparent;color:#19d49a}
  .nx-trade-chart-panel,.nx-trade-book-panel{min-height:430px}
  .nx-trade-chart{height:370px;min-height:370px}
 }
+
+/* Owner console: readable audit cards on phones */
+.owner-console{display:grid;gap:14px;padding-bottom:24px}
+.owner-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.owner-page-head .title{margin:3px 0 4px;font-size:clamp(25px,5vw,32px)}
+.owner-page-head p,.owner-section-head p,.owner-help{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
+.owner-head-actions{display:flex;gap:7px;flex-shrink:0}
+.owner-head-actions button{padding:9px 11px;font-size:12px}
+.owner-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.owner-summary-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.owner-summary-card small,.owner-transaction-summary small,.owner-detail-grid small{display:block;color:var(--muted);font-size:10px;letter-spacing:.04em}
+.owner-summary-card strong{display:block;margin:7px 0 3px;font-size:27px;line-height:1.1}
+.owner-summary-card span{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.owner-approved-section,.owner-system-card,.owner-collapsible{min-width:0;padding:15px;border:1px solid var(--line);border-radius:17px;background:var(--card)}
+.owner-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;margin-bottom:12px}
+.owner-section-head h2{margin:0 0 4px;font-size:17px}
+.owner-count,.owner-inline-status{flex-shrink:0;padding:5px 8px;border-radius:999px;background:var(--soft);font-size:10px;font-weight:700}
+.owner-type-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px;margin-bottom:10px;border-radius:12px;background:var(--soft)}
+.owner-type-tabs button{min-width:0;padding:9px 6px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.owner-type-tabs button.active{background:var(--card);color:var(--text);box-shadow:0 1px 5px #00000012}
+.owner-filter{margin-bottom:12px;border:1px solid var(--line);border-radius:12px}
+.owner-filter>summary,.owner-collapsible>summary{cursor:pointer;padding:12px;font-size:12px;font-weight:700;list-style:none}
+.owner-filter>summary::-webkit-details-marker,.owner-collapsible>summary::-webkit-details-marker{display:none}
+.owner-filter>summary:after,.owner-collapsible>summary:after{content:'＋';float:right;color:var(--muted)}
+.owner-filter[open]>summary:after,.owner-collapsible[open]>summary:after{content:'−'}
+.owner-filter-form{display:grid;gap:10px;padding:0 12px 12px}
+.owner-filter-form label,.owner-system-form label{display:grid;gap:5px;color:var(--muted);font-size:11px}
+.owner-filter-form input,.owner-system-form input{width:100%;min-width:0}
+.owner-filter-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.owner-filter-actions{display:flex;gap:8px}
+.owner-filter-actions button{flex:1}
+.owner-transaction-list{display:grid;gap:10px}
+.owner-transaction-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.owner-transaction-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.owner-transaction-type{color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.1em}
+.owner-transaction-top h3{margin:4px 0;font-size:24px;line-height:1.2;overflow-wrap:anywhere}
+.owner-transaction-user{color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.owner-approved{flex-shrink:0;padding:6px 9px;border-radius:999px;background:#e9f8ef;color:#168348;font-size:9px;font-weight:800}
+.owner-transaction-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}
+.owner-transaction-summary b{display:block;margin-top:4px;font-size:12px;overflow-wrap:anywhere}
+.owner-transaction-details{margin-top:12px;border-top:1px solid var(--line)}
+.owner-transaction-details>summary{padding:11px 0 2px;cursor:pointer;font-size:12px;font-weight:700;list-style:none}
+.owner-transaction-details>summary::-webkit-details-marker{display:none}
+.owner-transaction-details>summary:after{content:'Lihat ＋';float:right;color:var(--muted);font-weight:600}
+.owner-transaction-details[open]>summary:after{content:'Tutup −'}
+.owner-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:12px 0}
+.owner-detail-grid>div{display:grid;align-content:start;gap:4px;min-width:0}
+.owner-detail-grid b,.owner-detail-grid code,.owner-detail-grid span{font-size:11px;overflow-wrap:anywhere;word-break:break-word}
+.owner-detail-grid code{color:var(--text);font-family:ui-monospace,monospace}
+.owner-detail-grid span{color:var(--muted)}
+.owner-proof-area{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.owner-proof-button{width:100%;padding:11px;border-radius:10px;background:var(--soft);color:var(--text);font-weight:700}
+.owner-proof-area img{display:block;width:100%;max-width:100%;max-height:360px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff}
+.owner-proof-note{display:grid;gap:4px;margin-top:8px;padding:11px;border-radius:10px;background:var(--soft);color:var(--muted);font-size:11px;line-height:1.5}
+.owner-proof-note b{color:var(--text)}
+.owner-proof-note span{overflow-wrap:anywhere}
+.owner-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;color:var(--muted);font-size:10px}
+.owner-pagination>div{display:flex;gap:6px}
+.owner-pagination button{padding:8px 10px;font-size:10px}
+.owner-empty{padding:22px 12px;text-align:center;color:var(--muted);font-size:12px}
+.owner-system-card{display:grid;gap:12px}
+.owner-system-head{display:flex;justify-content:space-between;gap:10px}
+.owner-system-head>div{display:grid;gap:4px}
+.owner-system-head small{color:var(--muted);font-size:9px;letter-spacing:.08em}
+.owner-system-head b{font-size:13px}
+.owner-system-head span:not(.owner-system-pill){color:var(--muted);font-size:11px}
+.owner-system-pill{height:max-content;padding:5px 8px;border-radius:999px;background:var(--soft);font-size:9px;font-weight:800}
+.owner-system-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.owner-system-form button{min-height:42px;white-space:nowrap}
+.owner-collapsible{padding:0}
+.owner-collapsible-body{padding:0 12px 12px;min-width:0}
+.owner-collapsible-body .overflow-x-auto{max-width:100%}
+.owner-audit-row{padding:11px 0;border-top:1px solid var(--line)}
+.owner-audit-row>div{display:flex;justify-content:space-between;gap:8px}
+.owner-audit-row b{font-size:11px}
+.owner-audit-row small,.owner-audit-row p{margin:4px 0 0;color:var(--muted);font-size:10px;overflow-wrap:anywhere}
+@media(max-width:520px){
+ .owner-console{gap:10px}
+ .owner-page-head{align-items:center}
+ .owner-page-head .title{font-size:25px}
+ .owner-page-head p{max-width:220px;font-size:10px}
+ .owner-head-actions{gap:4px}
+ .owner-head-actions button{padding:8px;font-size:10px}
+ .owner-summary-card{padding:12px}
+ .owner-summary-card strong{font-size:23px}
+ .owner-approved-section,.owner-system-card{padding:12px}
+ .owner-transaction-card{padding:12px}
+ .owner-transaction-top h3{font-size:21px}
+ .owner-transaction-summary{grid-template-columns:1fr 1fr}
+ .owner-detail-grid{grid-template-columns:1fr}
+ .owner-system-form{grid-template-columns:1fr}
+ .owner-system-form button{width:100%}
+ .owner-pagination{align-items:flex-start;flex-direction:column}
+ .owner-pagination>div{width:100%}
+ .owner-pagination button{flex:1}
+ .owner-audit-row>div{flex-direction:column;gap:2px}
+}
 </style></head>
 <body><header class="top"><div class="wrap topin"><div class="brand"><div class="brandmark">N</div><div>NEXUS<small>NEXUSTRADE</small></div></div><div class="row"><span id="live-status" class="status">SANDBOX</span><span id="whoami" class="pill">Guest</span></div></div></header><main id="app" class="wrap main"><div class="empty">Memuat NexusTrade…</div></main><nav id="bottom" class="bottom"><div class="bottomin"><button class="navbtn active" data-nav="home"><b>⌂</b>Home</button><button class="navbtn" data-nav="transactions"><b>⇄</b>Transaksi</button><button class="navbtn" data-nav="trade"><b>⌁</b>Trade</button><button class="navbtn" data-nav="profile"><b>◉</b>Profile</button></div></nav><div id="toast" class="toast hidden"></div>
 <script>
@@ -655,28 +752,58 @@ async function ownerView(){
     return String(x.asset).toUpperCase()==='IDR'?'Rp '+money(x.amount,0):money(x.amount,8)+' '+String(x.asset).toUpperCase();
   }).join(' · ')||'Belum ada withdrawal yang disetujui';
   const items=(data.items||[]).map(function(x){
-    const amount=String(x.asset).toUpperCase()==='IDR'?'Rp '+money(x.amount,0):money(x.amount,8)+' '+String(x.asset).toUpperCase();
-    const date=x.reviewedAt||x.createdAt;
-    const timestamp=date?new Date(date).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'Belum tercatat';
+    const deposit=x.type==='deposit';
+    const asset=String(x.asset||'').toUpperCase();
+    const amount=asset==='IDR'?'Rp '+money(x.amount,0):money(x.amount,asset==='USDT'?4:8)+' '+asset;
+    const approvedAt=x.reviewedAt?new Date(x.reviewedAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'Waktu approval belum tercatat';
+    const requestedAt=x.createdAt?new Date(x.createdAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'Waktu permintaan belum tercatat';
     const userLocation=[x.userCity,x.userRegion,x.userCountry].filter(Boolean).join(', ');
     const reviewerLocation=[x.reviewerCity,x.reviewerRegion,x.reviewerCountry].filter(Boolean).join(', ');
-    return '<tr><td class="px-3 py-3">'+(x.type==='deposit'?'Deposit':'Withdrawal')+'</td><td class="px-3 py-3"><b>'+amount+'</b></td><td class="px-3 py-3">'+esc(x.userPhone||'-')+'</td><td class="px-3 py-3">'+esc(x.bank||'-')+'<div class="tiny">'+esc(x.accountNumber||'-')+'</div></td><td class="px-3 py-3">'+esc(x.status)+'<div class="tiny">'+esc(x.reviewedBy||'-')+'</div></td><td class="px-3 py-3">'+esc(timestamp)+'</td><td class="px-3 py-3">'+esc(x.userIp||'Belum tercatat')+'<div class="tiny">'+esc(userLocation||'Lokasi belum tersedia')+'</div></td><td class="px-3 py-3">'+esc(x.reviewerIp||'Belum tercatat')+'<div class="tiny">'+esc(reviewerLocation||'Lokasi belum tersedia')+'</div></td><td class="px-3 py-3">'+(x.type==='deposit'&&x.proofAvailable?'<button type="button" class="secondary" data-owner-proof="'+esc(x.id)+'">Lihat bukti</button><div id="owner-proof-'+esc(x.id)+'"></div>':'Belum tersedia')+'</td></tr>';
+    const proof=deposit
+      ? (x.proofAvailable
+        ? '<div class="owner-proof-area"><button type="button" class="owner-proof-button" data-owner-proof="'+esc(x.id)+'">Lihat bukti transfer</button><div id="owner-proof-'+esc(x.id)+'"></div></div>'
+        : '<div class="owner-proof-note">Bukti transfer tidak tersimpan untuk transaksi ini.</div>')
+      : '<div class="owner-proof-note"><b>Bukti pengiriman eksternal belum tersedia.</b><span>Persetujuan withdrawal mencatat perubahan ledger internal. Pengiriman dana dilakukan manual di luar sistem.</span></div>';
+    return '<article class="owner-transaction-card">'+
+      '<div class="owner-transaction-top"><div><span class="owner-transaction-type">'+(deposit?'DEPOSIT':'WITHDRAWAL')+'</span><h3>'+amount+'</h3><div class="owner-transaction-user">'+esc(x.userName||'User')+' · '+esc(x.userPhone||'-')+'</div></div><span class="owner-approved">DISETUJUI</span></div>'+
+      '<div class="owner-transaction-summary"><div><small>Disetujui oleh</small><b>'+esc(x.reviewedBy||'Admin tidak tercatat')+'</b></div><div><small>Waktu persetujuan</small><b>'+esc(approvedAt)+'</b></div></div>'+
+      '<details class="owner-transaction-details"><summary>Lihat detail, IP, dan bukti</summary>'+
+        '<div class="owner-detail-grid">'+
+          '<div><small>ID Transaksi</small><code>'+esc(x.id)+'</code></div>'+
+          '<div><small>Waktu permintaan</small><b>'+esc(requestedAt)+'</b></div>'+
+          '<div><small>IP User</small><b>'+esc(x.userIp||'Belum tercatat')+'</b><span>'+esc(userLocation||'Lokasi tidak tersedia')+'</span></div>'+
+          '<div><small>IP Admin penyetuju</small><b>'+esc(x.reviewerIp||'Belum tercatat')+'</b><span>'+esc(reviewerLocation||'Lokasi tidak tersedia')+'</span></div>'+
+          '<div><small>Bank</small><b>'+esc(x.bank||'Belum tercatat')+'</b></div>'+
+          '<div><small>Nama rekening</small><b>'+esc(x.accountName||'Belum tercatat')+'</b></div>'+
+          '<div><small>Nomor rekening</small><b>'+esc(x.accountNumber||'Belum tercatat')+'</b></div>'+
+          '<div><small>Catatan Admin</small><b>'+esc(x.reviewNote||'Tidak ada catatan')+'</b></div>'+
+          '<div><small>Referensi ledger internal</small><code>'+esc(x.ledgerReference||'Tidak ditemukan')+'</code><span>'+esc(x.ledgerNote||'Jurnal ledger belum ditemukan')+'</span></div>'+
+        '</div>'+proof+
+      '</details>'+
+    '</article>';
   }).join('');
-  const filters='<form id="owner-activity-filter-form" class="formgrid"><div><label>Cari ID / nomor HP / bank / rekening</label><input name="search" maxlength="100" value="'+esc(state.ownerActivitySearch)+'" placeholder="Kata pencarian"></div><div><label>Dari tanggal</label><input type="date" name="from" value="'+esc(state.ownerActivityFrom)+'"></div><div><label>Sampai tanggal</label><input type="date" name="to" value="'+esc(state.ownerActivityTo)+'" min="'+esc(state.ownerActivityFrom)+'"></div><div><button type="submit">Terapkan Filter</button></div><div><button type="button" class="secondary" data-owner-reset>Reset</button></div></form>';
-  const typeButtons='<div class="actions"><button class="'+(state.ownerActivityType==='all'?'':'secondary')+'" data-owner-type="all">Semua</button><button class="'+(state.ownerActivityType==='deposit'?'':'secondary')+'" data-owner-type="deposit">Deposit</button><button class="'+(state.ownerActivityType==='withdraw'?'':'secondary')+'" data-owner-type="withdraw">Withdrawal</button></div>';
-  const pagination='<div class="row between"><span class="tiny">Menampilkan '+(data.total?state.ownerActivityOffset+1:0)+'–'+Math.min(state.ownerActivityOffset+50,Number(data.total||0))+' dari '+Number(data.total||0)+' transaksi</span><div class="actions"><button type="button" class="secondary" data-owner-page="prev" '+(state.ownerActivityOffset<=0?'disabled':'')+'>Sebelumnya</button><button type="button" class="secondary" data-owner-page="next" '+(state.ownerActivityOffset+50>=Number(data.total||0)?'disabled':'')+'>Berikutnya</button></div></div>';
+  const filters='<details class="owner-filter"><summary>Filter transaksi</summary><form id="owner-activity-filter-form" class="owner-filter-form"><label>Cari ID / nama / nomor HP / bank<input name="search" maxlength="100" value="'+esc(state.ownerActivitySearch)+'" placeholder="Ketik kata pencarian"></label><div class="owner-filter-dates"><label>Dari tanggal<input type="date" name="from" value="'+esc(state.ownerActivityFrom)+'"></label><label>Sampai tanggal<input type="date" name="to" value="'+esc(state.ownerActivityTo)+'" min="'+esc(state.ownerActivityFrom)+'"></label></div><div class="owner-filter-actions"><button type="submit">Terapkan</button><button type="button" class="secondary" data-owner-reset>Reset</button></div></form></details>';
+  const typeButtons='<div class="owner-type-tabs"><button type="button" class="'+(state.ownerActivityType==='all'?'active':'')+'" data-owner-type="all">Semua</button><button type="button" class="'+(state.ownerActivityType==='deposit'?'active':'')+'" data-owner-type="deposit">Deposit</button><button type="button" class="'+(state.ownerActivityType==='withdraw'?'active':'')+'" data-owner-type="withdraw">Withdrawal</button></div>';
+  const pagination='<div class="owner-pagination"><span>Menampilkan '+(data.total?state.ownerActivityOffset+1:0)+'–'+Math.min(state.ownerActivityOffset+50,Number(data.total||0))+' dari '+Number(data.total||0)+' transaksi</span><div><button type="button" class="secondary" data-owner-page="prev" '+(state.ownerActivityOffset<=0?'disabled':'')+'>Sebelumnya</button><button type="button" class="secondary" data-owner-page="next" '+(state.ownerActivityOffset+50>=Number(data.total||0)?'disabled':'')+'>Berikutnya</button></div></div>';
   const walletSummary=walletSnapshot.summary||{users:0,walletRows:0,discrepancies:0};
   const walletRows=(walletSnapshot.wallets||[]).map(function(x){
     const decimals=x.asset==='IDR'?0:x.asset==='USDT'?4:8;
     const fmt=v=>money(v,decimals)+' '+x.asset;
     return '<tr><td class="px-3 py-3"><b>'+esc(x.displayName)+'</b><div class="tiny">'+esc(maskPrivateValue(x.phone,false))+'</div></td><td class="px-3 py-3">'+esc(x.asset)+'</td><td class="px-3 py-3">'+fmt(x.available)+'</td><td class="px-3 py-3">'+fmt(x.locked)+'</td><td class="px-3 py-3">'+fmt(x.ledgerAvailable)+'</td><td class="px-3 py-3">'+fmt(x.ledgerLocked)+'</td><td class="px-3 py-3"><b>'+fmt(x.availableDiff)+'</b><div class="tiny">'+fmt(x.lockedDiff)+'</div></td><td class="px-3 py-3">'+Number(x.ledgerEntries||0)+'</td><td class="px-3 py-3">'+(x.synchronized?'<span class="tag">SINKRON</span>':'<span class="tag" style="color:#d94b55">SELISIH</span>')+'</td></tr>';
   }).join('');
-  const walletPanel='<section class="card span12"><div class="row between"><div><h3>Rekonsiliasi Saldo User</h3><div class="tiny">Wallet dibandingkan dengan total mutasi Wallet Ledger untuk setiap aset.</div></div><span class="pill">'+Number(walletSummary.discrepancies||0)+' SELISIH</span></div><div class="tiny">'+Number(walletSummary.users||0)+' User · '+Number(walletSummary.walletRows||0)+' wallet asset</div><div class="overflow-x-auto" style="margin-top:12px"><table class="w-full" style="min-width:1050px"><thead><tr><th class="px-3 py-3">User</th><th class="px-3 py-3">Aset</th><th class="px-3 py-3">Saldo tersedia</th><th class="px-3 py-3">Saldo terkunci</th><th class="px-3 py-3">Ledger tersedia</th><th class="px-3 py-3">Ledger terkunci</th><th class="px-3 py-3">Selisih (tersedia / terkunci)</th><th class="px-3 py-3">Mutasi</th><th class="px-3 py-3">Status</th></tr></thead><tbody>'+(walletRows||'<tr><td colspan="9" class="px-3 py-8 text-center">Belum ada data wallet User.</td></tr>')+'</tbody></table></div></section>';
-  const auditRows=(audit.logs||[]).slice(0,50).map(function(x){let meta={};try{meta=JSON.parse(x.metadata_json||'{}')}catch{}const req=meta.request||{};const place=[req.city,req.region,req.country].filter(Boolean).join(', ');return '<div class="listrow"><div class="row between"><b>'+esc(x.action)+'</b><span class="tiny">'+new Date(x.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+'</span></div><div class="tiny">'+esc(x.actor_email||'System')+' · '+esc(x.entity_type)+' '+esc(x.entity_id||'')+'</div><div class="tiny">IP: '+esc(req.ip||'Belum tercatat')+' · Lokasi: '+esc(place||'Belum tersedia')+'</div><div class="tiny">'+esc(JSON.stringify(meta))+'</div></div>';}).join('');
-  const systemPanel='<section class="card span12"><div class="row between"><div><h3>Kontrol Sistem</h3><div class="tiny">Status: <b>'+(state.systemPaused?'PAUSED':'ACTIVE')+'</b></div><div class="tiny">'+esc(state.systemPauseReason||'Aplikasi berjalan normal.')+'</div></div><span class="pill">OWNER ONLY</span></div><form id="owner-system-form" class="formgrid"><input type="hidden" name="paused" value="'+(state.systemPaused?'false':'true')+'"><div style="grid-column:1/-1"><label>Alasan / catatan</label><input name="reason" maxlength="180" placeholder="Contoh: pemeriksaan transaksi" '+(state.systemPaused?'':'required minlength="5"')+'></div><div style="grid-column:1/-1"><button type="submit" class="'+(state.systemPaused?'secondary':'danger')+'">'+(state.systemPaused?'Resume Aplikasi':'Pause Seluruh Aplikasi')+'</button></div></form><div class="tiny">Ketika dijeda, seluruh perubahan dan transaksi User serta Admin dihentikan. Login, pemantauan, dan Resume oleh Owner tetap tersedia.</div></section>';
-  return '<div class="kicker">NEXUS OWNER</div><div class="row between"><h1 class="title">Owner Console</h1><div class="actions" style="margin-top:0"><button class="ghost" data-refresh>Refresh</button><button type="button" class="ghost" id="logout">Keluar</button></div></div><div class="grid">' +systemPanel+walletPanel+'<section class="card span6"><div class="tiny">DEPOSIT DISETUJUI</div><div class="balance">'+Number(summary.deposits.count||0).toLocaleString('id-ID')+'</div><div class="muted">Total nominal: Rp '+money(summary.deposits.amount,0)+'</div></section><section class="card span6"><div class="tiny">WITHDRAWAL DISETUJUI</div><div class="balance">'+Number(summary.withdrawals.count||0).toLocaleString('id-ID')+'</div><div class="muted">Total nominal: '+esc(withdrawalTotal)+'</div></section><section class="card span12"><div class="row between"><div><h3>Aktivitas Transaksi</h3><div class="tiny">Data rekening dan nomor pengguna ditampilkan tersamarkan.</div></div></div>'+typeButtons+filters+'<div class="overflow-x-auto" style="margin-top:14px"><table class="w-full" style="min-width:1120px"><thead><tr><th class="px-3 py-3">Jenis</th><th class="px-3 py-3">Nominal</th><th class="px-3 py-3">Pengguna</th><th class="px-3 py-3">Rekening</th><th class="px-3 py-3">Status / Pemeriksa</th><th class="px-3 py-3">Waktu</th><th class="px-3 py-3">IP User / Lokasi</th><th class="px-3 py-3">IP Admin / Lokasi</th><th class="px-3 py-3">Bukti</th></tr></thead><tbody>'+(items||'<tr><td colspan="9" class="px-3 py-8 text-center">Belum ada transaksi.</td></tr>')+'</tbody></table></div>'+pagination+'</section><section class="card span12"><h3>Audit Log</h3>'+(auditRows||'<div class="empty">Belum ada aktivitas audit.</div>')+'</section></div>';
+  const walletPanel='<details class="owner-collapsible"><summary>Rekonsiliasi saldo User <span class="owner-inline-status">'+Number(walletSummary.discrepancies||0)+' selisih</span></summary><div class="owner-collapsible-body"><p class="owner-help">'+Number(walletSummary.users||0)+' User · '+Number(walletSummary.walletRows||0)+' aset wallet. Saldo wallet dibandingkan dengan total mutasi ledger.</p><div class="overflow-x-auto"><table class="w-full" style="min-width:950px"><thead><tr><th class="px-3 py-3">User</th><th class="px-3 py-3">Aset</th><th class="px-3 py-3">Tersedia</th><th class="px-3 py-3">Terkunci</th><th class="px-3 py-3">Ledger tersedia</th><th class="px-3 py-3">Ledger terkunci</th><th class="px-3 py-3">Selisih</th><th class="px-3 py-3">Mutasi</th><th class="px-3 py-3">Status</th></tr></thead><tbody>'+(walletRows||'<tr><td colspan="9" class="px-3 py-8 text-center">Belum ada data wallet User.</td></tr>')+'</tbody></table></div></div></details>';
+  const auditRows=(audit.logs||[]).slice(0,50).map(function(x){
+    let meta={};try{meta=JSON.parse(x.metadata_json||'{}')}catch{}
+    const req=meta.request||{},place=[req.city,req.region,req.country].filter(Boolean).join(', ');
+    return '<div class="owner-audit-row"><div><b>'+esc(x.action)+'</b><small>'+new Date(x.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+'</small></div><p>'+esc(x.actor_email||'System')+' · '+esc(x.entity_type)+' '+esc(x.entity_id||'')+'</p><small>IP '+esc(req.ip||'Belum tercatat')+' · '+esc(place||'Lokasi tidak tersedia')+'</small></div>';
+  }).join('');
+  const auditPanel='<details class="owner-collapsible"><summary>Riwayat audit Owner/Admin</summary><div class="owner-collapsible-body">'+(auditRows||'<div class="empty">Belum ada aktivitas audit.</div>')+'</div></details>';
+  const systemPanel='<section class="owner-system-card"><div class="owner-system-head"><div><small>KONTROL SISTEM</small><b>'+(state.systemPaused?'APLIKASI DIJEDA':'APLIKASI AKTIF')+'</b><span>'+esc(state.systemPauseReason||'Tidak ada catatan jeda.')+'</span></div><span class="owner-system-pill">OWNER</span></div><form id="owner-system-form" class="owner-system-form"><input type="hidden" name="paused" value="'+(state.systemPaused?'false':'true')+'"><label>Catatan '+(state.systemPaused?'resume':'pause')+'<input name="reason" maxlength="180" placeholder="Alasan singkat" '+(state.systemPaused?'':'required minlength="5"')+'></label><button type="submit" class="'+(state.systemPaused?'secondary':'danger')+'">'+(state.systemPaused?'Resume aplikasi':'Pause aplikasi')+'</button></form></section>';
+  return '<div class="owner-console"><header class="owner-page-head"><div><div class="kicker">NEXUS OWNER</div><h1 class="title">Owner Console</h1><p>Pantau transaksi yang sudah disetujui dan jejak auditnya.</p></div><div class="owner-head-actions"><button type="button" class="ghost" data-refresh>Refresh</button><button type="button" class="ghost" id="logout">Keluar</button></div></header>'+
+    '<div class="owner-summary-grid"><section class="owner-summary-card"><small>DEPOSIT DISETUJUI</small><strong>'+Number(summary.deposits.count||0).toLocaleString('id-ID')+'</strong><span>Total Rp '+money(summary.deposits.amount,0)+'</span></section><section class="owner-summary-card"><small>WITHDRAWAL DISETUJUI</small><strong>'+Number(summary.withdrawals.count||0).toLocaleString('id-ID')+'</strong><span>'+esc(withdrawalTotal)+'</span></section></div>'+
+    '<section class="owner-approved-section"><div class="owner-section-head"><div><h2>Transaksi disetujui</h2><p>Setiap transaksi menampilkan User, Admin penyetuju, IP, dan bukti yang tersedia.</p></div><span class="owner-count">'+Number(data.total||0)+' transaksi</span></div>'+typeButtons+filters+'<div class="owner-transaction-list">'+(items||'<div class="owner-empty">Belum ada deposit atau withdrawal yang disetujui untuk filter ini.</div>')+'</div>'+pagination+'</section>'+
+    systemPanel+walletPanel+auditPanel+'</div>';
 }
-
 function maskPrivateValue(value,show){
   const text=String(value||'');
   if(!text)return '-';

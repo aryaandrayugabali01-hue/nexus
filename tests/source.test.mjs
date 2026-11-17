@@ -401,3 +401,44 @@ test('Admin deposit and withdrawal decisions write their Owner-visible audit rec
   assert.ok(reviewRoutes.includes("INSERT INTO audit_logs"));
   assert.doesNotMatch(reviewRoutes, /await audit\(env, user, `DEPOSIT_|await audit\(env, user, `WITHDRAWAL_/);
 });
+
+
+test('Owner approved transaction view returns audit IPs, reviewer identity, bank details and ledger evidence', () => {
+  const start = worker.indexOf("if (path === '/api/owner/activity' && method === 'GET')");
+  const end = worker.indexOf("if (path === '/api/admin/trades' && method === 'GET')", start);
+  const route = worker.slice(start, end);
+  assert.ok(route.includes("completed.status='APPROVED'"));
+  assert.ok(route.includes("DEPOSIT_REQUESTED"));
+  assert.ok(route.includes("WITHDRAWAL_REQUESTED"));
+  assert.ok(route.includes("DEPOSIT_APPROVED"));
+  assert.ok(route.includes("WITHDRAWAL_APPROVED"));
+  assert.ok(route.includes("AS ledger_reference"));
+  assert.ok(route.includes("AS ledger_note"));
+  assert.ok(route.includes("userName: row.user_name"));
+  assert.ok(route.includes("reviewNote: row.review_note"));
+  assert.ok(route.includes("reviewerIp: row.reviewer_ip"));
+  assert.ok(route.includes("proofAvailable:Number(row.proof_available)===1"));
+  assert.match(worker, /path\.startsWith\('\/api\/owner\/deposits\/'\).*proof/);
+});
+
+test('Owner mobile console displays approved transactions as cards with User and approving Admin IPs and proof availability', () => {
+  assert.ok(APP_HTML.includes('owner-transaction-card'));
+  assert.ok(APP_HTML.includes('owner-detail-grid'));
+  assert.ok(APP_HTML.includes('IP User'));
+  assert.ok(APP_HTML.includes('IP Admin penyetuju'));
+  assert.ok(APP_HTML.includes('Lihat bukti transfer'));
+  assert.ok(APP_HTML.includes('Bukti pengiriman eksternal belum tersedia'));
+  assert.ok(APP_HTML.includes('@media(max-width:520px)'));
+  assert.ok(APP_HTML.includes('owner-collapsible'));
+  assert.ok(APP_HTML.includes("data-owner-proof"));
+});
+
+test('Owner activity screen shows approved requests only while Admin review UI and approval endpoints remain present', () => {
+  assert.ok(worker.includes("completed.status='APPROVED'"));
+  assert.ok(worker.includes("path === '/api/admin/deposits' && method === 'GET'"));
+  assert.ok(worker.includes("path === '/api/admin/withdrawals' && method === 'GET'"));
+  assert.ok(worker.includes("const depositAction = path.match"));
+  assert.ok(worker.includes("const withdrawalAction = path.match"));
+  assert.ok(APP_HTML.includes("function adminView()"));
+  assert.ok(APP_HTML.includes("data-review"));
+});

@@ -897,9 +897,11 @@ async function routeApi(request, env, ctx) {
       if (!validDate(dateFrom) || !validDate(dateTo) || (dateFrom && dateTo && dateFrom > dateTo)) return fail('Rentang tanggal tidak valid.', 400);
       if (search.length > 100) return fail('Kata pencarian maksimal 100 karakter.', 400);
       const cte = `WITH completed AS (
-        SELECT d.id,'deposit' AS type,d.asset,d.amount_units,d.status,d.created_at,d.reviewed_at,d.reviewed_by,
+        SELECT d.id,'deposit' AS type,d.asset,d.amount_units,d.status,d.created_at,d.reviewed_at,d.reviewed_by,d.review_note,
           CASE WHEN d.proof_data_url IS NOT NULL AND length(d.proof_data_url)>0 THEN 1 ELSE 0 END AS proof_available,
-          u.bank,u.account_number,u.phone AS user_phone,
+          u.display_name AS user_name,u.bank,u.account_number,u.account_name,u.phone AS user_phone,
+          (SELECT l.id FROM ledger l WHERE l.reference_type='DEPOSIT' AND l.reference_id=d.id AND l.event_type='DEPOSIT_CREDIT' ORDER BY l.created_at DESC LIMIT 1) AS ledger_reference,
+          (SELECT l.note FROM ledger l WHERE l.reference_type='DEPOSIT' AND l.reference_id=d.id AND l.event_type='DEPOSIT_CREDIT' ORDER BY l.created_at DESC LIMIT 1) AS ledger_note,
           (SELECT json_extract(a.metadata_json,'$.request.ip') FROM audit_logs a WHERE a.entity_id=d.id AND a.action='DEPOSIT_REQUESTED' ORDER BY a.created_at DESC LIMIT 1) AS user_ip,
           (SELECT json_extract(a.metadata_json,'$.request.city') FROM audit_logs a WHERE a.entity_id=d.id AND a.action='DEPOSIT_REQUESTED' ORDER BY a.created_at DESC LIMIT 1) AS user_city,
           (SELECT json_extract(a.metadata_json,'$.request.region') FROM audit_logs a WHERE a.entity_id=d.id AND a.action='DEPOSIT_REQUESTED' ORDER BY a.created_at DESC LIMIT 1) AS user_region,
@@ -910,8 +912,10 @@ async function routeApi(request, env, ctx) {
           (SELECT json_extract(a.metadata_json,'$.request.country') FROM audit_logs a WHERE a.entity_id=d.id AND a.action IN ('DEPOSIT_APPROVED','DEPOSIT_REJECTED') ORDER BY a.created_at DESC LIMIT 1) AS reviewer_country
         FROM deposit_requests d JOIN users u ON u.id=d.user_id
         UNION ALL
-        SELECT w.id,'withdraw' AS type,w.asset,w.amount_units,w.status,w.created_at,w.reviewed_at,w.reviewed_by,
-          0 AS proof_available,u.bank,u.account_number,u.phone AS user_phone,
+        SELECT w.id,'withdraw' AS type,w.asset,w.amount_units,w.status,w.created_at,w.reviewed_at,w.reviewed_by,w.review_note,
+          0 AS proof_available,u.display_name AS user_name,u.bank,u.account_number,u.account_name,u.phone AS user_phone,
+          (SELECT l.id FROM ledger l WHERE l.reference_type='WITHDRAWAL' AND l.reference_id=w.id AND l.event_type='WITHDRAWAL_SETTLED' ORDER BY l.created_at DESC LIMIT 1) AS ledger_reference,
+          (SELECT l.note FROM ledger l WHERE l.reference_type='WITHDRAWAL' AND l.reference_id=w.id AND l.event_type='WITHDRAWAL_SETTLED' ORDER BY l.created_at DESC LIMIT 1) AS ledger_note,
           (SELECT json_extract(a.metadata_json,'$.request.ip') FROM audit_logs a WHERE a.entity_id=w.id AND a.action='WITHDRAWAL_REQUESTED' ORDER BY a.created_at DESC LIMIT 1) AS user_ip,
           (SELECT json_extract(a.metadata_json,'$.request.city') FROM audit_logs a WHERE a.entity_id=w.id AND a.action='WITHDRAWAL_REQUESTED' ORDER BY a.created_at DESC LIMIT 1) AS user_city,
           (SELECT json_extract(a.metadata_json,'$.request.region') FROM audit_logs a WHERE a.entity_id=w.id AND a.action='WITHDRAWAL_REQUESTED' ORDER BY a.created_at DESC LIMIT 1) AS user_region,
@@ -922,7 +926,8 @@ async function routeApi(request, env, ctx) {
           (SELECT json_extract(a.metadata_json,'$.request.country') FROM audit_logs a WHERE a.entity_id=w.id AND a.action IN ('WITHDRAWAL_APPROVED','WITHDRAWAL_REJECTED') ORDER BY a.created_at DESC LIMIT 1) AS reviewer_country
         FROM withdrawal_requests w JOIN users u ON u.id=w.user_id
       )`;
-      const where = ` WHERE (?='all' OR completed.type=?)
+      const where = ` WHERE completed.status='APPROVED'
+        AND (?='all' OR completed.type=?)
         AND (?='' OR substr(COALESCE(completed.reviewed_at,completed.created_at),1,10)>=?)
         AND (?='' OR substr(COALESCE(completed.reviewed_at,completed.created_at),1,10)<=?)
         AND (?='' OR instr(lower(completed.id),lower(?))>0 OR instr(lower(COALESCE(completed.user_phone,'')),lower(?))>0 OR instr(lower(COALESCE(completed.bank,'')),lower(?))>0 OR instr(lower(COALESCE(completed.account_number,'')),lower(?))>0)`;
@@ -940,9 +945,11 @@ async function routeApi(request, env, ctx) {
         const account = String(row.account_number || '');
         return {
           id: row.id, type: row.type, amount: formatAssetUnits(row.asset,row.amount_units),
-          status: row.status, asset: row.asset, bank: row.bank || null, proofAvailable:Number(row.proof_available)===1,
+          status: row.status, asset: row.asset, bank: row.bank || null, accountName: row.account_name || null,
+          proofAvailable:Number(row.proof_available)===1, userName: row.user_name || null,
           accountNumber: account ? (account.length <= 4 ? '••••' : '••••••' + account.slice(-4)) : null,
-          reviewedBy: row.reviewer_name || null, reviewedAt: row.reviewed_at || null, createdAt: row.created_at,
+          reviewedBy: row.reviewer_name || null, reviewedAt: row.reviewed_at || null, reviewNote: row.review_note || null,
+          createdAt: row.created_at, ledgerReference: row.ledger_reference || null, ledgerNote: row.ledger_note || null,
           userPhone: phone ? (phone.length <= 4 ? '••••' : '••••••' + phone.slice(-4)) : null,
           userIp: row.user_ip || null, userCity: row.user_city || null, userRegion: row.user_region || null, userCountry: row.user_country || null,
           reviewerIp: row.reviewer_ip || null, reviewerCity: row.reviewer_city || null, reviewerRegion: row.reviewer_region || null, reviewerCountry: row.reviewer_country || null
