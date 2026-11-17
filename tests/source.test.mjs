@@ -397,7 +397,12 @@ test('Deposit, withdrawal and exchange journal, idempotency response and audit r
   const withdrawalRoute = worker.slice(withdrawalStart, exchangeStart);
   const exchangeRoute = worker.slice(exchangeStart, positionsStart);
   for (const [name, route] of [['deposit',depositRoute],['withdrawal',withdrawalRoute],['exchange',exchangeRoute]]) {
-    assert.ok(route.includes('await env.DB.batch(statements)') || route.includes('await env.DB.batch(['), name + ' uses D1 batch');
+    assert.ok(
+      route.includes('await env.DB.batch(statements)') ||
+      route.includes('await env.DB.batch([') ||
+      route.includes('await runIdempotentBatch(env, user.id, ticket, ['),
+      name + ' uses an atomic D1 batch with failure cleanup'
+    );
     assert.ok(route.includes("UPDATE idempotency_requests SET status='COMPLETED'"), name + ' completes idempotency in batch');
     assert.ok(route.includes('INSERT INTO audit_logs'), name + ' logs audit in batch');
     assert.doesNotMatch(route, /await completeIdempotency|await audit\(/, name + ' has no post-commit completion/audit');
