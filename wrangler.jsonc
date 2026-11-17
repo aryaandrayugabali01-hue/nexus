@@ -3,6 +3,9 @@
   "name": "nexus",
   "account_id": "67d2069a9ae076d3ce63a9aca629ea8b",
   "main": "src/index.js",
+  "assets": {
+    "directory": "./public"
+  },
   "compatibility_date": "2026-11-16",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
