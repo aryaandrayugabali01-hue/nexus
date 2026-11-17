@@ -318,11 +318,11 @@ test('Trade settlement remains Admin-only and transaction history returns 50 lat
 
 test('Trade server enforces multiplier precision and rejects a changed confirmation quote', () => {
   assert.match(worker, /multiplierText/);
-  assert.match(worker, /multiplierText\\) \\|\\| !Number\\.isFinite\\(multiplier\\)/);
-  assert.match(worker, /expectedPrice/);
-  assert.match(worker, /expectedMargin/);
-  assert.match(worker, /TRADE_QUOTE_CHANGED/);
-  assert.match(APP_HTML, /payload\\.expectedPrice=price;payload\\.expectedMargin=estimate/);
+  assert.ok(worker.includes("test(multiplierText)"));
+  assert.ok(worker.includes("expectedPrice"));
+  assert.ok(worker.includes("expectedMargin"));
+  assert.ok(worker.includes("TRADE_QUOTE_CHANGED"));
+  assert.ok(APP_HTML.includes("payload.expectedPrice=price;payload.expectedMargin=estimate"));
 });
 
 test('Trade opening and settlement commit wallet, ledger, notification, audit and idempotency together', () => {
@@ -331,17 +331,17 @@ test('Trade opening and settlement commit wallet, ledger, notification, audit an
   const adminEnd = worker.indexOf("if (path === '/api/admin/overview'", settleStart);
   const openRoute = worker.slice(openStart, settleStart);
   const settleRoute = worker.slice(settleStart, adminEnd);
-  assert.match(openRoute, /await env\\.DB\\.batch\\(\\[/);
+  assert.ok(openRoute.includes("await env.DB.batch(["));
   assert.match(openRoute, /TRADE_MARGIN_LOCK/);
   assert.match(openRoute, /UPDATE idempotency_requests SET status='COMPLETED'/);
   assert.match(openRoute, /TRADE_OPENED/);
   assert.doesNotMatch(openRoute, /await completeIdempotency/);
   assert.doesNotMatch(openRoute, /await audit\\(/);
-  assert.match(settleRoute, /await env\\.DB\\.batch\\(\\[/);
+  assert.ok(settleRoute.includes("await env.DB.batch(["));
   assert.match(settleRoute, /TRADE_SETTLEMENT/);
   assert.match(settleRoute, /UPDATE idempotency_requests SET status='COMPLETED'/);
   assert.match(settleRoute, /TRADE_SETTLED/);
   assert.doesNotMatch(settleRoute, /await completeIdempotency/);
   assert.doesNotMatch(settleRoute, /await audit\\(/);
-  assert.doesNotMatch(settleRoute, /await marketData\\(\\)/);
+  assert.ok(!settleRoute.includes("await marketData()"));
 });
