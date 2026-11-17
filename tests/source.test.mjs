@@ -468,3 +468,39 @@ test('Approved withdrawal payout proof is attachable by Admin and viewable by Ow
   assert.ok(APP_HTML.includes("data-owner-withdrawal-proof"));
   assert.ok(worker.includes("path.startsWith('/api/owner/withdrawals/')"));
 });
+
+test('User login stays on the existing WhatsApp/password and registration flow without simulation disclaimers', () => {
+  const authStart = APP_HTML.indexOf('function authView(){');
+  const authEnd = APP_HTML.indexOf('function coinLogo(', authStart);
+  const auth = APP_HTML.slice(authStart, authEnd);
+  assert.ok(authStart >= 0 && authEnd > authStart);
+  assert.match(auth, /id="auth-form"/);
+  assert.match(auth, /name="phone"/);
+  assert.match(auth, /name="password"/);
+  assert.match(auth, /data-tab="login"/);
+  assert.match(auth, /data-tab="register"/);
+  assert.doesNotMatch(auth, /MODE SIMULASI|saldo simulasi|trading simulasi|sandbox/i);
+  assert.doesNotMatch(APP_HTML, /MODE SIMULASI:\s*transaksi hanya berjalan pada saldo simulasi/i);
+});
+
+test('Landing and boot splash provide a clear animated loading cue and the splash is dismissible', () => {
+  assert.match(APP_HTML, /id="nx-boot-splash"/);
+  assert.match(APP_HTML, /class="nx-boot-progress"/);
+  assert.match(APP_HTML, /Menyiapkan ruang kerja/);
+  assert.match(APP_HTML, /nx-boot-progress/);
+  assert.match(APP_HTML, /is-hidden/);
+});
+
+test('User portal applies subtle 3D motion and honors reduced-motion preferences', () => {
+  assert.match(APP_HTML, /user-portal-active/);
+  assert.match(APP_HTML, /nx-user-float/);
+  assert.match(APP_HTML, /nx-user-glint/);
+  assert.match(APP_HTML, /perspective\(1200px\)/);
+  assert.match(APP_HTML, /prefers-reduced-motion:reduce/);
+});
+
+test('legacy transaction notes are normalized so historical mode labels do not appear in User history', () => {
+  assert.match(APP_HTML, /cleanVisibleNote/);
+  assert.match(APP_HTML, /settlementNote=cleanVisibleNote/);
+  assert.doesNotMatch(worker, /Posisi trading simulasi|Biaya pembukaan posisi sandbox/);
+});
