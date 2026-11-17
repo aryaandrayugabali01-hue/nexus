@@ -21,11 +21,12 @@ test('all five owner-issued invite codes match the production migration hashes',
   assert.deepEqual(invitationCodes.map(code => createHash('sha256').update(code).digest('base64')), hashes);
 });
 
-test('invite codes are consumed exactly once, atomically with account creation', () => {
-  assert.ok(worker.includes('WHERE code_hash=? AND is_active=1 AND use_count=0 LIMIT 1'));
-  assert.ok(worker.includes('WHERE code_hash=? AND is_active=1 AND use_count=0'));
+test('active invite codes are reusable and each successful registration increments usage atomically', () => {
+  assert.ok(worker.includes('WHERE code_hash=? AND is_active=1 LIMIT 1'));
+  assert.ok(worker.includes('UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1'));
   assert.ok(worker.includes("registrationBatch[1]?.meta?.changes > 0"));
   assert.ok(worker.includes('await rateLimitAuth(env, registrationKey, true)'));
+  assert.ok(ui.includes('Kode dapat digunakan berulang kali'));
 });
 
 test('Owner activity query binds every SQL placeholder', () => {
