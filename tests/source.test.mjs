@@ -64,7 +64,8 @@ test('mobile Trade follows ShariaEarn two-panel market and amount controls', () 
   assert.match(APP_HTML, /nx-trade-book-panel/);
   assert.match(APP_HTML, /nx-trade-action-footer/);
   assert.match(APP_HTML, /data-trade-confirm/);
-  assert.match(APP_HTML, /TRANSAKSI SEDANG DI PROSES/);
+  assert.match(APP_HTML, /Pengajuan Trade Diterima/);
+  assert.match(APP_HTML, /TRANSAKSI SEDANG DIPROSES/);
   assert.equal((APP_HTML.match(/function tradeView\(/g)||[]).length,1);
   assert.doesNotMatch(APP_HTML,/id="margin-input"/);
   assert.match(APP_HTML, /Home/);
@@ -288,9 +289,8 @@ test('Trade opened and settled events create deduplicated persistent User notifi
 
 
 test('Trade audit parity: Home asset selection, pending confirmation, order book order and 15-second refresh', () => {
-  assert.match(APP_HTML, /data-page="trade" data-symbol="PAXG"/);
-  assert.match(APP_HTML, /data-page="trade" data-symbol="BTC"/);
-  assert.match(APP_HTML, /data-page="trade" data-symbol="ETH"/);
+  assert.match(APP_HTML, /const canTrade=\['PAXG','BTC','ETH'\]\.includes\(symbol\)/);
+  assert.match(APP_HTML, /data-page="trade" data-symbol=/);
   assert.match(APP_HTML, /Pengajuan Trade Diterima/);
   assert.match(APP_HTML, /TRANSAKSI SEDANG DIPROSES/);
   assert.match(APP_HTML, /tradeMarketRequestId/);
