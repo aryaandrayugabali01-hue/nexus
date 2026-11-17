@@ -76,7 +76,7 @@ async function getBinanceSnapshot(symbol, interval) {
       }
       return {
         symbol, source: 'Binance Spot', price, change, high24h, low24h, volume24h,
-        candles, asks: validOrderRows(depth.asks, 'Binance', true),
+        candles, asks: validOrderRows(depth.asks, 'Binance'),
         bids: validOrderRows(depth.bids, 'Binance'),
         updatedAt: new Date().toISOString(), stale: false
       };
@@ -121,7 +121,7 @@ async function getKrakenSnapshot(symbol, interval) {
   return {
     symbol, source: 'Kraken', price, change, high24h, low24h, volume24h,
     candles,
-    asks: validOrderRows(book.asks, 'Kraken', true),
+    asks: validOrderRows(book.asks, 'Kraken'),
     bids: validOrderRows(book.bids, 'Kraken'),
     updatedAt: new Date().toISOString(), stale: false
   };
