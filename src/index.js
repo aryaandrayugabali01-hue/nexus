@@ -347,7 +347,8 @@ async function authBlocked(env, key) {
 }
 async function routeApi(request, env, ctx) {
   const url = new URL(request.url);
-  const path = url.pathname;
+  let path = url.pathname;
+  if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
 
   if (path === '/api/health' && method === 'GET') {
@@ -729,26 +730,16 @@ async function routeApi(request, env, ctx) {
   }
   if (path === '/api/trading/positions' && method === 'GET') {
     const rows = await env.DB.prepare("SELECT * FROM positions WHERE user_id=? ORDER BY opened_at DESC LIMIT 100").bind(user.id).all();
-    const positions = await Promise.all((rows.results || []).map(async p => {
-      const closed = p.status === 'CLOSED';
-      let mark = closed ? Number(p.exit_price || p.entry_price) : Number(p.entry_price);
-      let marketSource = p.market_source || 'ENTRY_PRICE_FALLBACK';
-      let marketUpdatedAt = p.market_updated_at || null;
-      if (!closed) {
-        try {
-          const tradeSymbol = String(p.symbol || '').replace(/USDT$/i, '');
-          const snapshot = await getLiveTradeMarketData(tradeSymbol, '1m');
-          if (!snapshot.stale && Number.isFinite(snapshot.price) && snapshot.price > 0) {
-            mark = snapshot.price; marketSource = snapshot.source; marketUpdatedAt = snapshot.updatedAt;
-          }
-        } catch {}
-      }
-      const diff = (mark - Number(p.entry_price)) * (Number(p.quantity_units) / UNIT) * (p.side === 'LONG' ? 1 : -1);
-      const pnlUnits = closed ? Number(p.pnl_units || 0) : Math.round(diff * UNIT);
-      return { ...p, margin: formatUnits(p.margin_units), quantity: formatUnits(p.quantity_units),
-        hands: formatUnits(p.hands_units || 0), multiplier: Number(p.multiplier_x || p.leverage || 1),
-        pnl: formatUnits(pnlUnits), markPrice: mark, marketSource, marketUpdatedAt,
-        pnlPercent: p.margin_units ? pnlUnits / p.margin_units * 100 : 0 };
+    const positions = (rows.results || []).map(p => ({
+      ...p,
+      margin: formatUnits(p.margin_units),
+      quantity: formatUnits(p.quantity_units),
+      hands: formatUnits(p.hands_units || 0),
+      multiplier: Number(p.multiplier_x || p.leverage || 1),
+      direction: String(p.side || '').toLowerCase(),
+      statusLabel: p.status === 'OPEN' ? 'pending' : 'settled',
+      pnl: formatUnits(p.pnl_units || 0),
+      returnedBalance: formatUnits(Number(p.margin_units || 0) + Number(p.pnl_units || 0))
     }));
     return json({ ok: true, positions });
   }
