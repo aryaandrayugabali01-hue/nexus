@@ -504,3 +504,25 @@ test('legacy transaction notes are normalized so historical mode labels do not a
   assert.match(APP_HTML, /settlementNote=cleanVisibleNote/);
   assert.doesNotMatch(worker, /Posisi trading simulasi|Biaya pembukaan posisi sandbox/);
 });
+
+test('NEXUS favicon, brand mark and PWA icon use the same artwork', async () => {
+  const favicon = await readFile(new URL('../public/favicon.svg', import.meta.url), 'utf8');
+  const workerFavicon = worker.match(/const FAVICON = \x60([\\s\\S]*?)\x60;/);
+  assert.ok(workerFavicon, 'Worker fallback favicon must exist');
+  assert.equal(workerFavicon[1], favicon.trim());
+  assert.match(APP_HTML, /<symbol id="nx-logo-mark"/);
+  assert.match(favicon, /#42f5be/);
+  assert.match(favicon, /#20c9cf/);
+  assert.match(favicon, /#3978f5/);
+  assert.match(favicon, /#20dfbb/);
+  assert.match(worker, /icons: \[\{ src: '\/favicon\\.svg', sizes: 'any', type: 'image\/svg\\+xml' \}\]/);
+});
+
+test('Cloudflare Worker deploys public coin logos and favicon as static assets', async () => {
+  const config = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
+  assert.equal(config.assets.directory, './public');
+  for (const symbol of ['bnb','btc','eth','paxg','sol','xrp','usdt']) {
+    const asset = await readFile(new URL('../public/coins/' + symbol + '.svg', import.meta.url), 'utf8');
+    assert.match(asset, /<svg[\\s>]/i, symbol + ' public logo exists');
+  }
+});
