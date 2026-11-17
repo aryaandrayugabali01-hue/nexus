@@ -953,6 +953,44 @@ body.auth-screen .top{display:none}
  .nx-trade-symbol-logo{width:27px;height:27px}
 }
 
+
+/* Owner transaction ledger and proof viewer */
+.owner-activity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.owner-activity-item{min-width:0;padding:11px;border:1px solid rgba(111,164,199,.16);border-radius:11px;background:rgba(5,19,34,.42)}
+.owner-activity-item small{display:block;color:#9fb8cd;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.owner-activity-item b{display:block;margin-top:5px;color:#f1f7ff;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.owner-activity-item span{display:block;margin-top:3px;color:#9fb8cd;font-size:10px;overflow-wrap:anywhere}
+.owner-transaction-actions{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-top:11px}
+.owner-proof-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding:10px 14px;border:1px solid rgba(45,217,176,.3);border-radius:11px;background:rgba(18,157,120,.16);color:#86f0d0;font-size:11px;font-weight:800}
+.owner-proof-button span{font-size:14px}
+.owner-proof-note{display:inline-flex;padding:10px 12px;border-radius:10px;font-size:10px}
+.owner-live-alert,.admin-transaction-alert{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid rgba(74,193,173,.24);border-radius:15px;background:linear-gradient(120deg,rgba(15,92,83,.24),rgba(13,41,63,.6))}
+.owner-live-alert.has-activity,.admin-transaction-alert.is-pending{border-color:rgba(240,183,76,.36);background:linear-gradient(120deg,rgba(105,70,18,.25),rgba(18,44,67,.72))}
+.owner-live-alert-icon,.admin-transaction-alert-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:rgba(33,195,161,.14);color:#66e4c6;font-size:17px;font-weight:900}
+.owner-live-alert.has-activity .owner-live-alert-icon,.admin-transaction-alert.is-pending .admin-transaction-alert-icon{background:rgba(238,185,76,.16);color:#f6cb77}
+.owner-live-alert>div,.admin-transaction-alert>div{display:grid;gap:2px;min-width:0;flex:1}
+.owner-live-alert small,.admin-transaction-alert small{color:#9dc5d6;font-size:9px;font-weight:900;letter-spacing:.13em}
+.owner-live-alert b,.admin-transaction-alert b{color:#f2f8ff;font-size:12px;line-height:1.35}
+.owner-live-alert>div>span,.admin-transaction-alert>div>span{color:#9bb4c8;font-size:10px}
+.owner-live-alert-state,.admin-transaction-alert-state{flex:0 0 auto;color:#71e5c4;font-size:9px;font-weight:900;letter-spacing:.08em}
+.owner-live-alert.has-activity .owner-live-alert-state,.admin-transaction-alert.is-pending .admin-transaction-alert-state{color:#f5c66d}
+.owner-proof-modal-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:20px;background:rgba(1,8,17,.82);backdrop-filter:blur(9px)}
+.owner-proof-modal{width:min(680px,100%);max-height:min(88vh,900px);display:flex;flex-direction:column;gap:12px;padding:15px;border:1px solid rgba(110,178,207,.28);border-radius:18px;background:linear-gradient(145deg,#102b43,#07192b);box-shadow:0 24px 80px rgba(0,0,0,.55)}
+.owner-proof-modal header{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#f2f8ff;font-size:13px}
+.owner-proof-modal header button{width:36px;height:36px;padding:0;border:1px solid rgba(145,180,206,.2);border-radius:10px;background:rgba(255,255,255,.07);color:#fff;font-size:21px}
+.owner-proof-modal img{display:block;width:100%;max-height:calc(88vh - 95px);object-fit:contain;border-radius:11px;background:#fff}
+.admin-transaction-alert{margin:12px 0 2px}
+.admin-transaction-alert.is-clear{border-color:rgba(73,189,151,.18);background:rgba(15,77,67,.13)}
+@media(max-width:560px){
+ .owner-activity-grid{grid-template-columns:1fr 1fr;gap:7px}
+ .owner-activity-item{padding:9px}
+ .owner-activity-item b{font-size:11px}
+ .owner-live-alert,.admin-transaction-alert{align-items:flex-start;padding:11px;gap:9px}
+ .owner-live-alert-state,.admin-transaction-alert-state{font-size:8px;margin-top:3px}
+ .owner-transaction-actions .owner-proof-button{width:100%}
+ .owner-proof-modal-backdrop{padding:12px}
+ .owner-proof-modal{padding:11px}
+}
 </style></head>
 <body><svg class="nx-svg-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
  <defs>
@@ -988,7 +1026,7 @@ body.auth-screen .top{display:none}
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 function portalFromPath(pathname,search){const path=String(pathname||'/').replace(/\\/+$/,'')||'/';const params=new URLSearchParams(search||'');if(path==='/admin'||path==='/admin/login'||params.has('admin'))return 'admin';if(path==='/owner'||path==='/owner/login'||params.has('owner'))return 'owner';return 'user';}
-const state={user:null,page:'home',systemPaused:false,systemPauseReason:'',wallet:[],walletTotalIdr:null,market:[],marketLive:false,marketStale:false,marketSource:'',marketUpdatedAt:'',positions:[],transactions:[],txTab:'deposit',txSearch:'',txFilter:'all',showPhone:false,showBankAccount:false,tab:'login',portal:portalFromPath(location.pathname,location.search),registerStep:'phone',registerPhone:'',ownerActivityType:'all',ownerActivityOffset:0,ownerActivitySearch:'',ownerActivityFrom:'',ownerActivityTo:'',margin:'10',symbol:'PAXG',side:'LONG',leverage:5,tradeQuantity:'',tradeMultiplier:0.01,tradeManualMultiplier:'0,01',tradePeriod:'1m',tradeMarket:null,tradeMarketError:'',tradeMarketLoading:false,tradeMarketKey:'',tradeMarketRequestId:0,tradeMarketTimer:null,tradeConfirm:null,tradeResult:null,tradeBusy:false,exchangeFrom:'IDR',exchangeAmount:'',exchangeUseAll:false,exchangeRate:null,exchangeRateSource:'',exchangeRateUpdatedAt:'',admin:{},adminInviteCode:'',notifications:[],notificationsUnread:0,notificationsError:'',notificationsOpen:false,busy:false,formSubmitBusy:false};
+const state={user:null,page:'home',systemPaused:false,systemPauseReason:'',wallet:[],walletTotalIdr:null,market:[],marketLive:false,marketStale:false,marketSource:'',marketUpdatedAt:'',positions:[],transactions:[],txTab:'deposit',txSearch:'',txFilter:'all',showPhone:false,showBankAccount:false,tab:'login',portal:portalFromPath(location.pathname,location.search),registerStep:'phone',registerPhone:'',ownerActivityType:'all',ownerActivityOffset:0,ownerActivitySearch:'',ownerActivityFrom:'',ownerActivityTo:'',ownerNotificationCount:null,adminPendingTransactionCount:null,margin:'10',symbol:'PAXG',side:'LONG',leverage:5,tradeQuantity:'',tradeMultiplier:0.01,tradeManualMultiplier:'0,01',tradePeriod:'1m',tradeMarket:null,tradeMarketError:'',tradeMarketLoading:false,tradeMarketKey:'',tradeMarketRequestId:0,tradeMarketTimer:null,tradeConfirm:null,tradeResult:null,tradeBusy:false,exchangeFrom:'IDR',exchangeAmount:'',exchangeUseAll:false,exchangeRate:null,exchangeRateSource:'',exchangeRateUpdatedAt:'',admin:{},adminInviteCode:'',notifications:[],notificationsUnread:0,notificationsError:'',notificationsOpen:false,busy:false,formSubmitBusy:false};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=(n,d=2)=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
 const key=()=>crypto.randomUUID();
@@ -1010,6 +1048,7 @@ async function loadTradeMarket(force=false){
  const requestId=Number(state.tradeMarketRequestId||0)+1;
  state.tradeMarketRequestId=requestId;
  const sameMarket=state.tradeMarketKey===key&&Boolean(state.tradeMarket);
+ const backgroundUpdate=Boolean(force&&sameMarket);
  state.tradeMarketKey=key;
  if(!sameMarket)state.tradeMarket=null;
  state.tradeMarketError='';state.tradeMarketLoading=true;
@@ -1018,7 +1057,7 @@ async function loadTradeMarket(force=false){
   if(state.page==='trade'&&state.symbol===symbol&&state.tradePeriod===period){if(!state.tradeMarketLoading)loadTradeMarket(true)}
   else{clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null}
  },15000);
- render();
+ if(!backgroundUpdate)render();
  try{
   const result=await api('/api/market?symbol='+encodeURIComponent(symbol)+'&interval='+encodeURIComponent(period));
   if(requestId!==state.tradeMarketRequestId||state.page!=='trade'||state.symbol!==symbol||state.tradePeriod!==period)return;
@@ -1034,7 +1073,7 @@ async function loadTradeMarket(force=false){
  }finally{
   if(requestId===state.tradeMarketRequestId){
    state.tradeMarketLoading=false;
-   if(state.page==='trade')render();
+   if(state.page==='trade'){if(backgroundUpdate)updateTradeMarketElements();else render();}
   }
  }
 }
@@ -1358,7 +1397,10 @@ function txPanel(){
 async function adminView(){
   const [o,d,w,u,p,t,a,ac,inv]=await Promise.all([api('/api/admin/overview'),api('/api/admin/deposits'),api('/api/admin/withdrawals'),api('/api/admin/users'),api('/api/admin/positions'),api('/api/admin/trades'),api('/api/admin/audit'),api('/api/admin/accounts'),api('/api/admin/invites')]);
   const stats=o.stats||{};
+  const pendingDepositCount=Number(stats.pendingDeposits||0),pendingWithdrawalCount=Number(stats.pendingWithdrawals||0);
+  state.adminPendingTransactionCount=pendingDepositCount+pendingWithdrawalCount;
   let html='<div class="nx-admin-console"><div class="kicker">CONTROL CENTER</div><div class="row between"><h1 class="title">Admin Console</h1><div class="actions" style="margin-top:0"><button class="ghost" data-refresh>Refresh</button><button type="button" class="ghost" id="logout">Keluar</button></div></div><nav class="tabs admin-tabs" aria-label="Navigasi Admin">'+[['dashboard','Ringkasan'],['deposits','Deposit'],['withdrawals','Withdrawal'],['trading','Trading'],['wallet','Saldo'],['users','Pengguna'],['accounts','Rekening'],['invites','Undangan'],['audit','Audit']].map(function(x){return '<button type="button" class="'+(x[0]===(state.adminTab||'dashboard')?'active':'secondary')+'" data-admin-tab="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</nav><div class="grid">';
+  html=html.replace('<nav class="tabs admin-tabs"',adminTransactionNoticeMarkup(pendingDepositCount,pendingWithdrawalCount)+'<nav class="tabs admin-tabs"');
   const statLabels={users:'Total User',verifiedUsers:'Terverifikasi',unverifiedUsers:'Belum Terverifikasi',frozenUsers:'Akun Dibekukan',openPositions:'Trade Pending',settledTrades:'Trade Selesai',pendingDeposits:'Deposit Pending',approvedDeposits:'Deposit Disetujui',approvedDepositIdr:'Total Deposit IDR',pendingWithdrawals:'Withdrawal Pending',approvedWithdrawals:'Withdrawal Disetujui',approvedWithdrawalIdr:'Total Withdrawal IDR',ledgerEntries:'Ledger Entries',walletUsdt:'Total Wallet USDT',walletIdr:'Total Wallet IDR'};
   html+='<div data-admin-panel="dashboard" class="span12"><div class="grid">';html+=Object.entries(stats).map(function(pair){const k=pair[0],v=Number(pair[1]||0);const label=statLabels[k]||k;const value=k==='approvedDepositIdr'||k==='approvedWithdrawalIdr'||k==='walletIdr'?'Rp '+money(v,0):k==='walletUsdt'?money(v,2)+' USDT':String(pair[1]);return '<section class="card span4"><div class="tiny">'+esc(label)+'</div><div class="balance" style="font-size:28px">'+esc(value)+'</div></section>';}).join('');html+='</div></div>';
   html+='<section data-admin-panel="deposits" class="card span12"><h3>Deposit IDR · Bukti Transfer</h3>'+((d.deposits||[]).map(function(x){
@@ -1404,6 +1446,9 @@ async function ownerView(){
   state.systemPauseReason=system.system&&system.system.reason||'';
   const data=activity.data||{};
   const summary=data.summary||{deposits:{count:0,amount:0},withdrawals:{count:0,byAsset:[]}};
+  const totalApprovedTransactions=Number(summary.deposits.count||0)+Number(summary.withdrawals.count||0);
+  if(state.ownerNotificationCount===null)state.ownerNotificationCount=totalApprovedTransactions;
+  const ownerNotice=ownerTransactionNoticeMarkup(totalApprovedTransactions);
   const withdrawalTotal=(summary.withdrawals.byAsset||[]).map(function(x){
     return String(x.asset).toUpperCase()==='IDR'?'Rp '+money(x.amount,0):money(x.amount,8)+' '+String(x.asset).toUpperCase();
   }).join(' · ')||'Belum ada withdrawal yang disetujui';
@@ -1411,33 +1456,40 @@ async function ownerView(){
     const deposit=x.type==='deposit';
     const asset=String(x.asset||'').toUpperCase();
     const amount=asset==='IDR'?'Rp '+money(x.amount,0):money(x.amount,asset==='USDT'?4:8)+' '+asset;
-    const approvedAt=x.reviewedAt?new Date(x.reviewedAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'Waktu approval belum tercatat';
-    const requestedAt=x.createdAt?new Date(x.createdAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'Waktu permintaan belum tercatat';
-    const userLocation=[x.userCity,x.userRegion,x.userCountry].filter(Boolean).join(', ');
-    const reviewerLocation=[x.reviewerCity,x.reviewerRegion,x.reviewerCountry].filter(Boolean).join(', ');
+    const approvedAt=x.reviewedAt?new Date(x.reviewedAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'';
+    const requestedAt=x.createdAt?new Date(x.createdAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'';
+    const transactionDate=approvedAt||requestedAt||'—';
+    const userIp=String(x.userIp||'').trim();
+    const reviewerIp=String(x.reviewerIp||'').trim();
+    const ipDetails=(userIp?'<div class="owner-activity-item"><small>IP User</small><b dir="ltr">'+esc(userIp)+'</b></div>':'')+
+      (reviewerIp?'<div class="owner-activity-item"><small>IP Admin penyetuju</small><b dir="ltr">'+esc(reviewerIp)+'</b></div>':'');
     const proof=deposit
       ? (x.proofAvailable
-        ? '<div class="owner-proof-area"><button type="button" class="owner-proof-button" data-owner-proof="'+esc(x.id)+'">Lihat bukti transfer</button><div id="owner-proof-'+esc(x.id)+'"></div></div>'
-        : '<div class="owner-proof-note">Bukti transfer tidak tersimpan untuk transaksi ini.</div>')
+        ? '<button type="button" class="owner-proof-button" data-owner-proof="'+esc(x.id)+'">Lihat bukti transfer <span aria-hidden="true">↗</span></button>'
+        : '<span class="owner-proof-note">Bukti transfer tidak tersedia</span>')
       : (x.proofAvailable
-        ? '<div class="owner-proof-area"><button type="button" class="owner-proof-button" data-owner-withdrawal-proof="'+esc(x.id)+'">Lihat bukti pengiriman</button><div id="owner-withdrawal-proof-'+esc(x.id)+'"></div></div>'
-        : '<div class="owner-proof-note"><b>Bukti pengiriman belum diunggah Admin.</b><span>Persetujuan withdrawal sudah tercatat di ledger internal, tetapi bukti transfer eksternal belum tersedia.</span></div>');
+        ? '<button type="button" class="owner-proof-button" data-owner-withdrawal-proof="'+esc(x.id)+'">Lihat bukti pengiriman <span aria-hidden="true">↗</span></button>'
+        : '<span class="owner-proof-note">Bukti pengiriman belum diunggah Admin</span>');
     return '<article class="owner-transaction-card">'+
       '<div class="owner-transaction-top"><div><span class="owner-transaction-type">'+(deposit?'DEPOSIT':'WITHDRAWAL')+'</span><h3>'+amount+'</h3><div class="owner-transaction-user">'+esc(x.userName||'User')+' · '+esc(x.userPhone||'-')+'</div></div><span class="owner-approved">DISETUJUI</span></div>'+
-      '<div class="owner-transaction-summary"><div><small>Disetujui oleh</small><b>'+esc(x.reviewedBy||'Admin tidak tercatat')+'</b></div><div><small>Waktu persetujuan</small><b>'+esc(approvedAt)+'</b></div></div>'+
-      '<details class="owner-transaction-details"><summary>Lihat detail, IP, dan bukti</summary>'+
+      '<div class="owner-activity-grid">'+
+        '<div class="owner-activity-item"><small>Tanggal transaksi</small><b>'+esc(transactionDate)+'</b></div>'+
+        '<div class="owner-activity-item"><small>User</small><b>'+esc(x.userName||'User')+'</b><span>'+esc(x.userPhone||'-')+'</span></div>'+
+        '<div class="owner-activity-item"><small>Admin</small><b>'+esc(x.reviewedBy||'Admin')+'</b></div>'+
+        ipDetails+
+      '</div>'+
+      '<div class="owner-transaction-actions">'+proof+'</div>'+
+      '<details class="owner-transaction-details"><summary>Detail transaksi</summary>'+
         '<div class="owner-detail-grid">'+
           '<div><small>ID Transaksi</small><code>'+esc(x.id)+'</code></div>'+
-          '<div><small>Waktu permintaan</small><b>'+esc(requestedAt)+'</b></div>'+
-          '<div><small>IP User / Lokasi</small><b>'+esc(x.userIp||'Belum tercatat')+'</b><span>'+esc(userLocation||'Lokasi tidak tersedia')+'</span></div>'+
-          '<div><small>IP Admin penyetuju / Lokasi</small><b>'+esc(x.reviewerIp||'Belum tercatat')+'</b><span>'+esc(reviewerLocation||'Lokasi tidak tersedia')+'</span></div>'+
-          '<div><small>Bank</small><b>'+esc(x.bank||'Belum tercatat')+'</b></div>'+
-          '<div><small>Nama rekening</small><b>'+esc(x.accountName||'Belum tercatat')+'</b></div>'+
-          '<div><small>Nomor rekening</small><b>'+esc(x.accountNumber||'Belum tercatat')+'</b></div>'+
-          '<div><small>Tujuan withdrawal</small><b>'+esc(x.destination||'Tidak tercatat')+'</b></div>'+
-          '<div><small>Catatan Admin</small><b>'+esc(x.reviewNote||'Tidak ada catatan')+'</b></div>'+
-          '<div><small>Referensi ledger internal</small><code>'+esc(x.ledgerReference||'Tidak ditemukan')+'</code><span>'+esc(x.ledgerNote||'Jurnal ledger belum ditemukan')+'</span></div>'+
-        '</div>'+proof+
+          '<div><small>Waktu permintaan</small><b>'+esc(requestedAt||'—')+'</b></div>'+
+          '<div><small>Bank</small><b>'+esc(x.bank||'—')+'</b></div>'+
+          '<div><small>Nama rekening</small><b>'+esc(x.accountName||'—')+'</b></div>'+
+          '<div><small>Nomor rekening</small><b>'+esc(x.accountNumber||'—')+'</b></div>'+
+          '<div><small>Tujuan withdrawal</small><b>'+esc(x.destination||'—')+'</b></div>'+
+          '<div><small>Catatan Admin</small><b>'+esc(x.reviewNote||'—')+'</b></div>'+
+          '<div><small>Referensi ledger internal</small><code>'+esc(x.ledgerReference||'—')+'</code><span>'+esc(x.ledgerNote||'')+'</span></div>'+
+        '</div>'+
       '</details>'+
     '</article>';
   }).join('');
@@ -1453,12 +1505,12 @@ async function ownerView(){
   const walletPanel='<details class="owner-collapsible"><summary>Rekonsiliasi saldo User <span class="owner-inline-status">'+Number(walletSummary.discrepancies||0)+' selisih</span></summary><div class="owner-collapsible-body"><p class="owner-help">'+Number(walletSummary.users||0)+' User · '+Number(walletSummary.walletRows||0)+' aset wallet. Saldo wallet dibandingkan dengan total mutasi ledger.</p><div class="overflow-x-auto"><table class="w-full" style="min-width:950px"><thead><tr><th class="px-3 py-3">User</th><th class="px-3 py-3">Aset</th><th class="px-3 py-3">Tersedia</th><th class="px-3 py-3">Terkunci</th><th class="px-3 py-3">Ledger tersedia</th><th class="px-3 py-3">Ledger terkunci</th><th class="px-3 py-3">Selisih</th><th class="px-3 py-3">Mutasi</th><th class="px-3 py-3">Status</th></tr></thead><tbody>'+(walletRows||'<tr><td colspan="9" class="px-3 py-8 text-center">Belum ada data wallet User.</td></tr>')+'</tbody></table></div></div></details>';
   const auditRows=(audit.logs||[]).slice(0,50).map(function(x){
     let meta={};try{meta=JSON.parse(x.metadata_json||'{}')}catch{}
-    const req=meta.request||{},place=[req.city,req.region,req.country].filter(Boolean).join(', ');
-    return '<div class="owner-audit-row"><div><b>'+esc(x.action)+'</b><small>'+new Date(x.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+'</small></div><p>'+esc(x.actor_email||'System')+' · '+esc(x.entity_type)+' '+esc(x.entity_id||'')+'</p><small>IP: '+esc(req.ip||'Belum tercatat')+' · '+esc(place||'Lokasi tidak tersedia')+'</small></div>';
+    const req=meta.request||{};
+    return '<div class="owner-audit-row"><div><b>'+esc(x.action)+'</b><small>'+new Date(x.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+'</small></div><p>'+esc(x.actor_email||'System')+' · '+esc(x.entity_type)+' '+esc(x.entity_id||'')+'</p>'+(req.ip?'<small dir="ltr">'+esc(req.ip)+'</small>':'')+'</div>';
   }).join('');
   const auditPanel='<details class="owner-collapsible"><summary>Riwayat audit Owner/Admin</summary><div class="owner-collapsible-body">'+(auditRows||'<div class="empty">Belum ada aktivitas audit.</div>')+'</div></details>';
   const systemPanel='<section class="owner-system-card"><div class="owner-system-head"><div><small>KONTROL SISTEM</small><b>'+(state.systemPaused?'APLIKASI DIJEDA':'APLIKASI AKTIF')+'</b><span>'+esc(state.systemPauseReason||'Tidak ada catatan jeda.')+'</span></div><span class="owner-system-pill">OWNER</span></div><form id="owner-system-form" class="owner-system-form"><input type="hidden" name="paused" value="'+(state.systemPaused?'false':'true')+'"><label>Catatan '+(state.systemPaused?'resume':'pause')+'<input name="reason" maxlength="180" placeholder="Alasan singkat" '+(state.systemPaused?'':'required minlength="5"')+'></label><button type="submit" class="'+(state.systemPaused?'secondary':'danger')+'">'+(state.systemPaused?'Resume aplikasi':'Pause aplikasi (seluruh sistem)')+'</button></form></section>';
-  return '<div class="owner-console"><header class="owner-page-head"><div><div class="kicker">NEXUS OWNER</div><h1 class="title">Owner Console</h1><p>Pantau transaksi yang sudah disetujui dan jejak auditnya.</p></div><div class="owner-head-actions"><button type="button" class="ghost" data-refresh>Refresh</button><button type="button" class="ghost" id="logout">Keluar</button></div></header>'+
+  return '<div class="owner-console"><header class="owner-page-head"><div><div class="kicker">NEXUS OWNER</div><h1 class="title">Owner Console</h1><p>Pantau transaksi yang sudah disetujui dan jejak auditnya.</p></div><div class="owner-head-actions"><button type="button" class="ghost" data-refresh>Refresh</button><button type="button" class="ghost" id="logout">Keluar</button></div></header>'+ownerNotice+
     '<div class="owner-summary-grid"><section class="owner-summary-card"><small>DEPOSIT DISETUJUI</small><strong>'+Number(summary.deposits.count||0).toLocaleString('id-ID')+'</strong><span>Total Rp '+money(summary.deposits.amount,0)+'</span></section><section class="owner-summary-card"><small>WITHDRAWAL DISETUJUI</small><strong>'+Number(summary.withdrawals.count||0).toLocaleString('id-ID')+'</strong><span>'+esc(withdrawalTotal)+'</span></section></div>'+
     '<section class="owner-approved-section"><div class="owner-section-head"><div><h2>Aktivitas Transaksi disetujui</h2><p>Setiap transaksi menampilkan User, Admin penyetuju, IP, dan bukti yang tersedia.</p></div><span class="owner-count">'+Number(data.total||0)+' transaksi</span></div>'+typeButtons+filters+'<div class="owner-transaction-list">'+(items||'<div class="owner-empty">Belum ada deposit atau withdrawal yang disetujui untuk filter ini.</div>')+'</div>'+pagination+'</section>'+
     systemPanel+walletPanel+auditPanel+'</div>';
@@ -1509,6 +1561,76 @@ function profileView(){
  '<section class="nx-security"><span>♢</span><div><b>Keamanan Akun</b><small>Jaga kerahasiaan kata sandi dan kode verifikasi. Nomor rekening ditampilkan tersamarkan sampai Anda memilih untuk melihatnya.</small></div></section>'+
  '<button type="button" id="logout" class="nx-logout">⇥ Keluar dari Akun</button></div>';
 }
+function showOwnerProofModal(proofDataUrl,title){
+  const source=String(proofDataUrl||'');
+  if(!/^data:image\\/(?:jpeg|png|webp|gif|avif);base64,/i.test(source))throw new Error('Format bukti gambar tidak valid.');
+  const current=document.querySelector('.owner-proof-modal-backdrop');
+  if(current)current.remove();
+  const overlay=document.createElement('div');
+  overlay.className='owner-proof-modal-backdrop';
+  overlay.innerHTML='<section class="owner-proof-modal" role="dialog" aria-modal="true" aria-label="Bukti transaksi"><header><b></b><button type="button" data-owner-proof-close aria-label="Tutup bukti">×</button></header><img alt="Bukti transaksi"></section>';
+  overlay.querySelector('header b').textContent=String(title||'Bukti transaksi');
+  const image=overlay.querySelector('img');image.src=source;image.alt=String(title||'Bukti transaksi');
+  overlay.addEventListener('click',event=>{if(event.target===overlay||event.target.closest('[data-owner-proof-close]'))overlay.remove()});
+  overlay.addEventListener('keydown',event=>{if(event.key==='Escape')overlay.remove()});
+  document.body.appendChild(overlay);
+  const close=overlay.querySelector('[data-owner-proof-close]');if(close)close.focus();
+}
+function adminTransactionNoticeMarkup(depositCount,withdrawalCount){
+  const deposits=Math.max(0,Number(depositCount)||0),withdrawals=Math.max(0,Number(withdrawalCount)||0),total=deposits+withdrawals;
+  return '<section id="admin-transaction-alert" class="admin-transaction-alert '+(total?'is-pending':'is-clear')+'" role="status" aria-live="polite"><span class="admin-transaction-alert-icon">'+(total?'!':'✓')+'</span><div><small>PEMBARUAN TRANSAKSI</small><b>'+(total?'Ada '+total+' transaksi menunggu pemeriksaan':'Tidak ada transaksi yang menunggu pemeriksaan')+'</b><span>Deposit '+deposits+' · Withdrawal '+withdrawals+'</span></div><span class="admin-transaction-alert-state">'+(total?'PERLU TINDAKAN':'TERKENDALI')+'</span></section>';
+}
+function ownerTransactionNoticeMarkup(totalCount){
+  const total=Math.max(0,Number(totalCount)||0);
+  return '<section id="owner-transaction-alert" class="owner-live-alert '+(total?'has-activity':'is-empty')+'" role="status" aria-live="polite"><span class="owner-live-alert-icon">'+(total?'↗':'○')+'</span><div><small>MONITORING TRANSAKSI</small><b>'+(total?total+' transaksi telah disetujui':'Belum ada transaksi yang disetujui')+'</b><span>Data transaksi terbaru diperbarui tanpa memuat ulang halaman</span></div><span class="owner-live-alert-state">LIVE</span></section>';
+}
+function updateAdminTransactionNotice(depositCount,withdrawalCount){
+  const deposits=Math.max(0,Number(depositCount)||0),withdrawals=Math.max(0,Number(withdrawalCount)||0),total=deposits+withdrawals;
+  const target=document.getElementById('admin-transaction-alert');if(!target)return;
+  target.classList.toggle('is-pending',total>0);target.classList.toggle('is-clear',total===0);
+  target.innerHTML='<span class="admin-transaction-alert-icon">'+(total?'!':'✓')+'</span><div><small>PEMBARUAN TRANSAKSI</small><b>'+(total?'Ada '+total+' transaksi menunggu pemeriksaan':'Tidak ada transaksi yang menunggu pemeriksaan')+'</b><span>Deposit '+deposits+' · Withdrawal '+withdrawals+'</span></div><span class="admin-transaction-alert-state">'+(total?'PERLU TINDAKAN':'TERKENDALI')+'</span>';
+}
+function updateOwnerTransactionNotice(totalCount,isNew){
+  const total=Math.max(0,Number(totalCount)||0),target=document.getElementById('owner-transaction-alert');if(!target)return;
+  target.classList.toggle('has-activity',total>0);target.classList.toggle('is-empty',total===0);
+  target.innerHTML='<span class="owner-live-alert-icon">'+(total?'↗':'○')+'</span><div><small>MONITORING TRANSAKSI</small><b>'+(isNew?'Ada '+isNew+' transaksi baru disetujui':total+' transaksi telah disetujui')+'</b><span>Data transaksi terbaru diperbarui tanpa memuat ulang halaman</span></div><span class="owner-live-alert-state">LIVE</span>';
+}
+async function pollAdminTransactionNotifications(){
+  if(!state.user||state.user.role!=='admin'||state.page!=='admin')return;
+  const response=await api('/api/admin/overview'),stats=response.stats||{};
+  const deposits=Number(stats.pendingDeposits||0),withdrawals=Number(stats.pendingWithdrawals||0),total=deposits+withdrawals;
+  const previous=state.adminPendingTransactionCount;
+  state.adminPendingTransactionCount=total;
+  updateAdminTransactionNotice(deposits,withdrawals);
+  if(previous!==null&&total>previous)toast('Ada '+(total-previous)+' transaksi baru menunggu pemeriksaan Admin.');
+}
+async function pollOwnerTransactionNotifications(){
+  if(!state.user||state.user.role!=='owner'||state.page!=='owner')return;
+  const response=await api('/api/owner/activity?type=all&limit=1&offset=0');
+  const summary=response.data&&response.data.summary||{},total=Number(summary.deposits&&summary.deposits.count||0)+Number(summary.withdrawals&&summary.withdrawals.count||0);
+  const previous=state.ownerNotificationCount;
+  state.ownerNotificationCount=total;
+  updateOwnerTransactionNotice(total,previous!==null&&total>previous?total-previous:0);
+  if(previous!==null&&total>previous)toast('Ada '+(total-previous)+' transaksi baru disetujui.');
+}
+function updateTradeMarketElements(){
+  if(state.page!=='trade')return;
+  const market=state.tradeMarket,price=Number(market&&market.price||0),change=Number(market&&market.change||0);
+  const priceNode=document.querySelector('.nx-trade-price'),changeNode=document.querySelector('.nx-trade-change'),sourceNode=document.querySelector('.nx-trade-source');
+  if(priceNode){priceNode.textContent=price>0?money(price,4):'—';priceNode.classList.toggle('up',change>=0);priceNode.classList.toggle('down',change<0)}
+  if(changeNode){changeNode.textContent=market?(change>=0?'+':'')+money(change,2)+'%':'Harga belum tersedia';changeNode.classList.toggle('up',change>=0);changeNode.classList.toggle('down',change<0)}
+  if(sourceNode)sourceNode.textContent=market?(String(market.source||'')+' · '+(market.updatedAt?new Date(market.updatedAt).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'LIVE')):state.tradeMarketLoading?'Memuat data pasar…':'Offline';
+  const chart=document.querySelector('.nx-trade-chart');if(chart)chart.innerHTML=state.tradeMarketError?'<div class="empty">'+esc(state.tradeMarketError)+'</div>':tradeCandleSvg(market&&market.candles,price);
+  const bookStatus=document.querySelector('.nx-trade-book-head small');if(bookStatus)bookStatus.textContent=market?(market.stale?'STALE':'LIVE'):'OFFLINE';
+  const renderRows=(rows,side)=>(rows||[]).slice(0,4).map(function(x){const pct=Math.max(4,Math.min(100,Number(x.pct)||0));return '<div class="nx-book-row '+(side==='ask'?'is-ask':'is-bid')+'"><i style="width:'+pct+'%"></i><span>'+money(x.price,4)+'</span><span>'+money(x.qty,4)+'</span></div>'}).join('');
+  const bookRows=document.querySelectorAll('.nx-book-rows');if(bookRows[0])bookRows[0].innerHTML=market?renderRows(market.asks,'ask'):'<div class="empty">Tidak tersedia</div>';if(bookRows[1])bookRows[1].innerHTML=market?renderRows(market.bids,'bid'):'<div class="empty">Tidak tersedia</div>';
+  const bookPrice=document.querySelector('.nx-book-last b');if(bookPrice)bookPrice.textContent=price>0?money(price,4):'—';
+  const quantity=tradeNumber(state.tradeQuantity),multiplier=state.tradeMultiplier===-1?tradeNumber(state.tradeManualMultiplier):Number(state.tradeMultiplier),size=tradeTanganSize(state.symbol),balance=tradeBalance();
+  const required=quantity>0&&multiplier>=.01&&price>0?Math.round((quantity*size*price/multiplier+Number.EPSILON)*10000)/10000:0;
+  const enough=Number.isFinite(quantity)&&quantity>0&&quantity<=1000000&&Number.isFinite(multiplier)&&multiplier>=.01&&multiplier<=1000000&&balance>=5&&required>0&&required<=balance&&Boolean(market&&!market.stale);
+  const requiredNode=document.getElementById('trade-required');if(requiredNode)requiredNode.textContent='Required: '+(required>0?money(required,4)+' USDT':'— USDT');
+  const openButton=document.getElementById('open-trade');if(openButton)openButton.disabled=!enough;
+}
 function applyAdminTab(){const active=state.adminTab||'dashboard';$$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});}
 function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&state.page==='trade'));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';$('#live-status').textContent=state.user?(state.marketLive?(state.marketStale?'MARKET STALE':'LIVE TICKER'):'MARKET UNAVAILABLE'):state.portal==='admin'?'ADMIN PORTAL':state.portal==='owner'?'OWNER PORTAL':'SANDBOX';document.title=state.user?'NexusTrade | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | NexusTrade':state.portal==='owner'?'Owner Login | NexusTrade':'NexusTrade | NEXUS';if(!state.user){$('#bottom').style.display='none';app.innerHTML=authView();return}$('#bottom').style.display=userArea?'block':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
 async function boot(){
@@ -1520,8 +1642,8 @@ async function boot(){
   }catch{state.user=null}
   try{await refresh()}catch(e){toast(e.message);render()}
 }
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{if(b.hasAttribute('data-notifications-toggle')){state.notificationsOpen=!state.notificationsOpen;render();return}if(b.hasAttribute('data-notifications-read-all')){await api('/api/notifications',{method:'POST',body:{markAllRead:true}});state.notificationsOpen=true;await refresh();render();return}if(b.dataset.notificationRead){await api('/api/notifications',{method:'POST',body:{notificationId:b.dataset.notificationRead}});state.notificationsOpen=true;await refresh();render();return}if(b.dataset.tab){state.portal='user';history.replaceState(null,'','/');state.tab=b.dataset.tab;state.registerStep='phone';state.registerPhone='';render()}if(b.hasAttribute('data-register-back')){state.registerStep='phone';render()}if(b.hasAttribute('data-reveal-phone')){state.showPhone=!state.showPhone;render()}if(b.hasAttribute('data-reveal-bank')){state.showBankAccount=!state.showBankAccount;render()}if(b.dataset.copyValue){try{await navigator.clipboard.writeText(b.dataset.copyValue);toast('Data berhasil disalin.')}catch(copyError){toast('Clipboard tidak tersedia pada browser ini.')}}if(b.dataset.nav){state.page=b.dataset.nav;if(state.page==='transactions')state.txTab='history';render()}if(b.dataset.adminTab){state.adminTab=b.dataset.adminTab;applyAdminTab()}if(b.dataset.page){state.page=b.dataset.page;if(b.dataset.txTab)state.txTab=b.dataset.txTab;else if(state.page==='transactions')state.txTab='history';if(b.dataset.symbol){state.symbol=b.dataset.symbol;if(state.page==='trade')state.side='LONG';}if(state.page==='exchange'){state.exchangeFrom='IDR';state.exchangeAmount='';state.exchangeUseAll=false;}render()}if(b.dataset.tx){state.txTab=b.dataset.tx;render()}if(b.hasAttribute('data-exchange-switch')){state.exchangeFrom=(state.exchangeFrom||'IDR')==='IDR'?'USDT':'IDR';state.exchangeAmount='';state.exchangeUseAll=false;render()}if(b.dataset.txFilter){state.txFilter=b.dataset.txFilter;const host=$('#tx-results');if(host)host.innerHTML=transactionHistoryRows();$('[data-tx-filter]').forEach(function(button){button.classList.toggle('active',button.dataset.txFilter===state.txFilter)})}if(b.dataset.ownerType){state.ownerActivityType=b.dataset.ownerType;state.ownerActivityOffset=0;render()}if(b.dataset.ownerPage){state.ownerActivityOffset=Math.max(0,state.ownerActivityOffset+(b.dataset.ownerPage==='next'?50:-50));render()}if(b.hasAttribute('data-owner-reset')){state.ownerActivityType='all';state.ownerActivityOffset=0;state.ownerActivitySearch='';state.ownerActivityFrom='';state.ownerActivityTo='';render()}if(b.dataset.depositPreset){const amountField=b.closest('#deposit-form')?.querySelector('input[name="amount"]');if(amountField)amountField.value=b.dataset.depositPreset;}if(b.dataset.proof){const proofData=await api('/api/admin/deposits/'+encodeURIComponent(b.dataset.proof)+'/proof');const host=document.getElementById('proof-'+b.dataset.proof);if(host)host.innerHTML='<img src="'+esc(proofData.proofDataUrl)+'" alt="Bukti transfer" style="display:block;width:min(100%,360px);max-height:260px;object-fit:contain;border:1px solid var(--line);border-radius:12px;margin:10px 0">';b.textContent='Bukti ditampilkan';}if(b.dataset.ownerProof){const proofData=await api('/api/owner/deposits/'+encodeURIComponent(b.dataset.ownerProof)+'/proof');const host=document.getElementById('owner-proof-'+b.dataset.ownerProof);if(host)host.innerHTML='<img src="'+esc(proofData.proofDataUrl)+'" alt="Bukti deposit" style="display:block;width:100%;max-width:100%;max-height:360px;object-fit:contain;border:1px solid var(--line);border-radius:12px;margin:10px 0">';b.textContent='Bukti ditampilkan';}
-if(b.dataset.ownerWithdrawalProof){const proofData=await api('/api/owner/withdrawals/'+encodeURIComponent(b.dataset.ownerWithdrawalProof)+'/proof');const host=document.getElementById('owner-withdrawal-proof-'+b.dataset.ownerWithdrawalProof);if(host)host.innerHTML='<img src="'+esc(proofData.proofDataUrl)+'" alt="Bukti pengiriman withdrawal" style="display:block;width:100%;max-width:100%;max-height:360px;object-fit:contain;border:1px solid var(--line);border-radius:12px;margin:10px 0">';b.textContent='Bukti ditampilkan';}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{if(b.hasAttribute('data-notifications-toggle')){state.notificationsOpen=!state.notificationsOpen;render();return}if(b.hasAttribute('data-notifications-read-all')){await api('/api/notifications',{method:'POST',body:{markAllRead:true}});state.notificationsOpen=true;await refresh();render();return}if(b.dataset.notificationRead){await api('/api/notifications',{method:'POST',body:{notificationId:b.dataset.notificationRead}});state.notificationsOpen=true;await refresh();render();return}if(b.dataset.tab){state.portal='user';history.replaceState(null,'','/');state.tab=b.dataset.tab;state.registerStep='phone';state.registerPhone='';render()}if(b.hasAttribute('data-register-back')){state.registerStep='phone';render()}if(b.hasAttribute('data-reveal-phone')){state.showPhone=!state.showPhone;render()}if(b.hasAttribute('data-reveal-bank')){state.showBankAccount=!state.showBankAccount;render()}if(b.dataset.copyValue){try{await navigator.clipboard.writeText(b.dataset.copyValue);toast('Data berhasil disalin.')}catch(copyError){toast('Clipboard tidak tersedia pada browser ini.')}}if(b.dataset.nav){state.page=b.dataset.nav;if(state.page==='transactions')state.txTab='history';render()}if(b.dataset.adminTab){state.adminTab=b.dataset.adminTab;applyAdminTab()}if(b.dataset.page){state.page=b.dataset.page;if(b.dataset.txTab)state.txTab=b.dataset.txTab;else if(state.page==='transactions')state.txTab='history';if(b.dataset.symbol){state.symbol=b.dataset.symbol;if(state.page==='trade')state.side='LONG';}if(state.page==='exchange'){state.exchangeFrom='IDR';state.exchangeAmount='';state.exchangeUseAll=false;}render()}if(b.dataset.tx){state.txTab=b.dataset.tx;render()}if(b.hasAttribute('data-exchange-switch')){state.exchangeFrom=(state.exchangeFrom||'IDR')==='IDR'?'USDT':'IDR';state.exchangeAmount='';state.exchangeUseAll=false;render()}if(b.dataset.txFilter){state.txFilter=b.dataset.txFilter;const host=$('#tx-results');if(host)host.innerHTML=transactionHistoryRows();$('[data-tx-filter]').forEach(function(button){button.classList.toggle('active',button.dataset.txFilter===state.txFilter)})}if(b.dataset.ownerType){state.ownerActivityType=b.dataset.ownerType;state.ownerActivityOffset=0;render()}if(b.dataset.ownerPage){state.ownerActivityOffset=Math.max(0,state.ownerActivityOffset+(b.dataset.ownerPage==='next'?50:-50));render()}if(b.hasAttribute('data-owner-reset')){state.ownerActivityType='all';state.ownerActivityOffset=0;state.ownerActivitySearch='';state.ownerActivityFrom='';state.ownerActivityTo='';render()}if(b.dataset.depositPreset){const amountField=b.closest('#deposit-form')?.querySelector('input[name="amount"]');if(amountField)amountField.value=b.dataset.depositPreset;}if(b.dataset.proof){const proofData=await api('/api/admin/deposits/'+encodeURIComponent(b.dataset.proof)+'/proof');const host=document.getElementById('proof-'+b.dataset.proof);if(host)host.innerHTML='<img src="'+esc(proofData.proofDataUrl)+'" alt="Bukti transfer" style="display:block;width:min(100%,360px);max-height:260px;object-fit:contain;border:1px solid var(--line);border-radius:12px;margin:10px 0">';b.textContent='Bukti ditampilkan';}if(b.dataset.ownerProof){const proofData=await api('/api/owner/deposits/'+encodeURIComponent(b.dataset.ownerProof)+'/proof');showOwnerProofModal(proofData.proofDataUrl,'Bukti transfer deposit');}
+if(b.dataset.ownerWithdrawalProof){const proofData=await api('/api/owner/withdrawals/'+encodeURIComponent(b.dataset.ownerWithdrawalProof)+'/proof');showOwnerProofModal(proofData.proofDataUrl,'Bukti pengiriman withdrawal');}
 if(b.dataset.withdrawalProof){const proofData=await api('/api/admin/withdrawals/'+encodeURIComponent(b.dataset.withdrawalProof)+'/proof');const host=document.getElementById('withdrawal-proof-'+b.dataset.withdrawalProof);if(host)host.innerHTML='<img src="'+esc(proofData.proofDataUrl)+'" alt="Bukti pengiriman withdrawal" style="display:block;width:min(100%,360px);max-height:260px;object-fit:contain;border:1px solid var(--line);border-radius:12px;margin:10px 0">';b.textContent='Bukti ditampilkan';}if(b.dataset.userStatus){const parts=b.dataset.userStatus.split('|');await api('/api/admin/users/'+encodeURIComponent(parts[0])+'/status',{method:'POST',body:{status:parts[1]}});toast('Status akun User diperbarui.');await refresh();state.page='admin';render()}if(b.dataset.side){state.side=b.dataset.side;render()}if(b.dataset.tradePeriod){state.tradePeriod=b.dataset.tradePeriod;state.tradeMarketKey='';loadTradeMarket(true)}if(b.dataset.tradeMultiplier){state.tradeMultiplier=b.dataset.tradeMultiplier==='manual'?-1:Number(b.dataset.tradeMultiplier);if(state.tradeMultiplier!==-1)state.tradeManualMultiplier=String(state.tradeMultiplier).replace('.',',');render()}if(b.dataset.tradeQtyStep){const n=Math.max(0,Math.min(1000000,tradeNumber(state.tradeQuantity)+(b.dataset.tradeQtyStep==='+'?0.01:-0.01)));state.tradeQuantity=n?String(Number(n.toFixed(8))).replace('.',','):'';render()}if(b.dataset.margin){state.margin=b.dataset.margin;render()}if(b.dataset.lev){state.leverage=Number(b.dataset.lev);render()}if(b.dataset.step){state.margin=String(Math.max(.01,amount()+(b.dataset.step==='+' ? 0.01 : -0.01)).toFixed(2));render()}if(b.hasAttribute('data-refresh')){if(state.page==='admin'||state.page==='owner')render();else{await refresh();if(state.page==='trade')await loadTradeMarket(true)}}if(b.dataset.close){const idemId='trade-close:'+b.dataset.close;const payload={};const idemKey=idemFor(idemId,payload);await api('/api/trading/positions/'+b.dataset.close+'/close',{method:'POST',body:payload,idem:true,idemKey});clearIdem(idemId);toast('Posisi simulasi ditutup.');await refresh()}if(b.dataset.review){const [kind,action,id]=b.dataset.review.split(':');await api('/api/admin/'+(kind==='deposit'?'deposits':'withdrawals')+'/'+id+'/'+action,{method:'POST',body:{note:'Diproses melalui NexusTrade Admin'}});toast('Permintaan '+action+' berhasil.');await refresh();state.page='admin';render()}if(b.id==='logout'){const exitPortal=state.portal;const endpoint=state.user.role==='owner'?'/api/owner/logout':state.user.role==='admin'?'/api/admin/logout':'/api/auth/logout';await api(endpoint,{method:'POST'});state.user=null;state.page='home';state.portal=exitPortal;const nextPath=exitPortal==='admin'?'/admin':exitPortal==='owner'?'/owner':'/';history.replaceState(null,'',nextPath);render()}if(b.id==='open-trade'){
  const multiplier=state.tradeMultiplier===-1?tradeNumber(state.tradeManualMultiplier):Number(state.tradeMultiplier);
  const payload={symbol:state.symbol,side:state.side,direction:state.side.toLowerCase(),quantity:tradeNumber(state.tradeQuantity),multiplier};
@@ -1596,5 +1718,5 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.id.endsWith(
   await api('/api/withdrawals',{method:'POST',body:{asset:'IDR',amount:data.amount},...idemOpt});
   clearIdem(f.id);toast('Permintaan withdrawal IDR tercatat.');f.reset();await refresh();
 }if(f.id==='exchange-form'){const exchanged=await api('/api/exchange',{method:'POST',body:data,...idemOpt});clearIdem(f.id);state.exchangeAmount='';state.exchangeUseAll=false;toast('Berhasil menukar '+exchanged.from+' '+exchanged.fromAsset+' → '+exchanged.to+' '+exchanged.toAsset+'.');await refresh();render()}if(f.id.startsWith('admin-trade-settle-')){const payload={profitLoss:data.profitLoss,note:data.note||''};await api('/api/admin/trades/'+data.positionId+'/settle',{method:'POST',body:payload,...idemOpt});clearIdem(f.id);toast('Trade berhasil diselesaikan dan margin dikembalikan.');await refresh();state.page='admin';render()}if(f.id==='owner-activity-filter-form'){state.ownerActivitySearch=String(data.search||'').trim();state.ownerActivityFrom=String(data.from||'');state.ownerActivityTo=String(data.to||'');state.ownerActivityOffset=0;state.page='owner';render()}if(f.id==='profile-form'){await api('/api/profile',{method:'PATCH',body:data});const me=await api('/api/auth/me');state.user=me.user;toast('Profil diperbarui.');render()}if(f.id==='password-form'){await api('/api/profile/password',{method:'POST',body:{currentPassword:data.currentPassword,newPassword:data.newPassword}});f.reset();toast('Password berhasil diperbarui.');await refresh()}if(f.id==='admin-invite-form'){const created=await api('/api/admin/invites',{method:'POST',body:{}});state.adminInviteCode=created.code;toast('Kode undangan berhasil dibuat dan dapat digunakan berulang kali.');state.page='admin';state.adminTab='invites';render()}if(f.id==='admin-adjust-form'){await api('/api/admin/wallet/adjust',{method:'POST',body:data,...idemOpt});clearIdem(f.id);toast('Penyesuaian saldo simulasi tercatat di ledger.');await refresh();state.page='admin';render()}if(f.id.startsWith('admin-withdrawal-proof-')){const proofFile=f.querySelector('[name="proof"]')?.files?.[0];const proofDataUrl=await compressDepositProof(proofFile);await api('/api/admin/withdrawals/'+encodeURIComponent(data.withdrawalId)+'/proof',{method:'POST',body:{proofDataUrl}});toast('Bukti pengiriman withdrawal berhasil disimpan.');state.page='admin';render()}if(f.id==='owner-system-form'){const paused=String(data.paused)==='true';const res=await api('/api/owner/system',{method:'POST',body:{paused,reason:data.reason||''}});state.systemPaused=Boolean(res.system&&res.system.paused);state.systemPauseReason=res.system&&res.system.reason||'';toast(state.systemPaused?'Aktivitas transaksi User dijeda.':'Aplikasi dilanjutkan.');state.page='owner';render()}}catch(err){toast(err.message)}finally{state.formSubmitBusy=false;if(submitButton&&submitButton.isConnected)submitButton.disabled=false;}});
-boot();setInterval(()=>{if(state.user)refresh({background:true}).catch(()=>{})},30000);
+boot();window.setInterval(()=>{if(!state.user)return;if(state.page==='admin'&&state.user.role==='admin')pollAdminTransactionNotifications().catch(()=>{});else if(state.page==='owner'&&state.user.role==='owner')pollOwnerTransactionNotifications().catch(()=>{})},30000);
 </script></body></html>`;

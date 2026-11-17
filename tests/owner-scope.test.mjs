@@ -72,3 +72,26 @@ test('Global pause blocks User and Admin mutations, while Owner can resume', () 
     assert.ok(worker.includes("'" + authPath + "'"));
   }
 });
+
+test('Owner transaction cards show compact date and raw IP values, with image proof in a modal', () => {
+  assert.match(ui, /owner-activity-grid/);
+  assert.match(ui, /Tanggal transaksi/);
+  assert.match(ui, /IP User/);
+  assert.match(ui, /IP Admin penyetuju/);
+  assert.match(ui, /esc\(userIp\)/);
+  assert.match(ui, /esc\(reviewerIp\)/);
+  assert.match(ui, /showOwnerProofModal\(proofData\.proofDataUrl/);
+  assert.match(ui, /owner-proof-modal-backdrop/);
+  assert.match(ui, /data-owner-proof-close/);
+  assert.doesNotMatch(ui, /userIp\|\|'Belum tercatat'/);
+  assert.doesNotMatch(ui, /reviewerIp\|\|'Belum tercatat'/);
+});
+
+test('Owner and Admin transaction notifications poll counts without rerendering the full page', () => {
+  assert.match(ui, /admin-transaction-alert/);
+  assert.match(ui, /owner-transaction-alert/);
+  assert.match(ui, /pollAdminTransactionNotifications/);
+  assert.match(ui, /pollOwnerTransactionNotifications/);
+  assert.doesNotMatch(ui, /setInterval\(\(\)=>\{if\(state\.user\)refresh\(\{background:true\}\)/);
+  assert.match(ui, /updateTradeMarketElements/);
+});
