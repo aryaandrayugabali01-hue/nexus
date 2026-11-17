@@ -649,6 +649,430 @@ th{color:#9fb0c4;font-weight:750;letter-spacing:.035em}
  .nx-boot-loader{animation-duration:4s}
 }
 
+
+/* Image 1 visual specification: dark NEXUS phone UI, turquoise actions, blue asset cards */
+:root{
+ --bg:#071423;
+ --panel:#0c1c2f;
+ --panel2:#132945;
+ --line:rgba(110,157,190,.2);
+ --text:#f3f8ff;
+ --muted:#94abc1;
+ --gold:#2dd8d0;
+ --green:#28d7a0;
+ --red:#ff6578;
+ --blue:#328df5;
+ --card:linear-gradient(155deg,rgba(15,35,57,.98),rgba(9,24,42,.98));
+}
+body{
+ background:
+  radial-gradient(ellipse at 14% -12%,rgba(10,99,124,.25),transparent 36%),
+  radial-gradient(ellipse at 94% 45%,rgba(27,65,122,.2),transparent 38%),
+  linear-gradient(180deg,#061421 0%,#0a1930 62%,#07182a 100%);
+}
+.top{
+ background:rgba(5,17,30,.91);
+ border-bottom:1px solid rgba(75,139,180,.23);
+ box-shadow:0 8px 28px rgba(0,0,0,.2);
+}
+.topin{height:68px;min-height:68px}
+.nx-logo-lockup{width:clamp(168px,18vw,210px)}
+.brand{min-width:0}
+.status{background:rgba(16,183,173,.12);border:1px solid rgba(45,216,208,.2);color:#6de9e1}
+.pill{background:rgba(12,31,51,.9);border-color:var(--line);color:#c6d8e9}
+button{
+ min-height:42px;
+ border-radius:12px;
+ background:linear-gradient(105deg,#16d8be 0%,#12bde4 55%,#267ff1 100%);
+ color:#f8ffff;
+ box-shadow:0 6px 18px rgba(0,183,203,.17);
+}
+button:hover{filter:brightness(1.07);box-shadow:0 8px 22px rgba(0,183,203,.22)}
+button:active{transform:translateY(1px)}
+button.secondary{
+ background:linear-gradient(145deg,#203b58,#172d47);
+ border:1px solid rgba(105,157,193,.22);
+ color:#e5f0fb;box-shadow:none
+}
+button.ghost{
+ background:rgba(16,37,59,.55);
+ border:1px solid rgba(105,157,193,.23);
+ color:#b8cce0;box-shadow:none
+}
+button.danger{background:linear-gradient(110deg,#a8324d,#df4b5d);color:white}
+input,select,textarea{
+ min-height:45px;
+ background:linear-gradient(145deg,rgba(19,42,67,.98),rgba(12,29,49,.98));
+ border:1px solid rgba(103,151,188,.25);
+ border-radius:13px;color:#f4f8ff;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
+}
+input:focus,select:focus,textarea:focus{border-color:#22d8d0;box-shadow:0 0 0 3px rgba(34,216,208,.12)}
+input::placeholder,textarea::placeholder{color:#7f98b1}
+label{color:#b4c9dc;font-size:11px;font-weight:700;letter-spacing:.01em}
+.main{padding-top:22px;padding-bottom:32px}
+.grid{gap:15px}
+.card,.owner-summary-card,.owner-approved-section,.owner-system-card,.owner-collapsible{
+ background:var(--card);
+ border:1px solid rgba(103,151,188,.19);
+ border-radius:18px;
+ box-shadow:0 13px 34px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.card{padding:19px}
+.kicker{color:#51e4d6;letter-spacing:.15em}
+.title{font-weight:850;letter-spacing:-.035em}
+.muted,.tiny{color:var(--muted)}
+.tabs{
+ gap:6px;padding:4px;border:1px solid rgba(95,145,181,.16);
+ border-radius:13px;background:rgba(6,19,33,.62)
+}
+.tabs button{background:#19324e;color:#a9bfd5;box-shadow:none;border-radius:10px;min-height:38px}
+.tabs button.active,.admin-tabs button.active{
+ background:linear-gradient(105deg,#10d6ba,#148fde);color:white;border:0;
+}
+.admin-tabs{
+ padding:6px;gap:6px;border:1px solid rgba(95,145,181,.18);
+ border-radius:15px;background:rgba(5,18,32,.74);
+}
+.admin-tabs button{min-height:39px;border-radius:10px}
+.notice{
+ background:rgba(16,125,145,.13);
+ border:1px solid rgba(39,190,198,.25);
+ color:#a8e8ec;border-radius:13px;
+}
+.toast{
+ background:rgba(8,28,47,.97);
+ border:1px solid rgba(43,201,205,.3);
+ border-radius:14px;box-shadow:0 16px 42px rgba(0,0,0,.42)
+}
+table{font-size:12px}
+td,th{padding:11px 9px;border-bottom:1px solid rgba(102,151,188,.14)}
+th{color:#9bb5cd;font-weight:750}
+.tag{background:rgba(74,123,164,.15);border:1px solid rgba(115,164,199,.16);color:#cce0f2}
+.up{color:#2cdda4}.down{color:#ff7587}
+
+/* Splash / login / registration */
+.nx-boot-splash{
+ background:
+  radial-gradient(ellipse at 50% -6%,rgba(0,151,158,.19),transparent 42%),
+  radial-gradient(ellipse at 50% 110%,rgba(30,80,156,.21),transparent 48%),
+  linear-gradient(180deg,#061421 0%,#0a1830 100%);
+ gap:43px;
+}
+.nx-boot-logo{width:min(76vw,520px)}
+.nx-boot-loader{width:82px;height:82px}
+.nx-boot-caption{margin-top:-25px;color:#a9bfce;font-size:12px;letter-spacing:.015em}
+body.auth-screen{padding-bottom:24px}
+body.auth-screen .top{display:none}
+.auth-screen #app{
+ min-height:100svh;display:flex;align-items:center;justify-content:center;
+ padding-top:28px;padding-bottom:32px;
+}
+.auth{
+ width:min(440px,100%);max-width:440px;
+ margin:0 auto 24px;padding:26px;
+ border-radius:24px;
+ background:linear-gradient(158deg,rgba(11,32,53,.98),rgba(7,23,41,.98));
+ border:1px solid rgba(100,159,198,.23);
+ box-shadow:0 24px 65px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.nx-auth-brand{display:flex;justify-content:center;align-items:center;margin:2px auto 24px}
+.nx-auth-brand svg{width:min(76%,300px);height:auto;display:block}
+.auth .kicker{text-align:center}
+.auth .title{text-align:center;font-size:27px;margin:8px 0}
+.auth>p{text-align:center;font-size:12px;line-height:1.6;margin:0 auto 22px;max-width:310px}
+.auth .tabs{margin:18px 0}
+.auth form{margin-top:16px}
+.auth form label{margin:12px 0 6px}
+.auth form input{min-height:48px;padding:13px 15px}
+.auth form button[type=submit]{width:100%;min-height:49px;margin-top:19px!important;font-weight:850}
+.auth .notice{line-height:1.55;margin-top:18px;font-size:11px}
+
+/* User home and wallet surfaces */
+.nx-home{max-width:720px;gap:15px;padding-bottom:24px}
+.nx-home-header{height:60px;padding:1px 3px 11px;border-bottom-color:rgba(111,164,197,.18)}
+.nx-home-logo{
+ width:40px;height:40px;border:0;border-radius:0;padding:2px;
+ background:transparent;color:transparent;font-size:0;
+}
+.nx-home-brand{gap:10px}
+.nx-home-brand b{color:#f4f9ff;font-size:14px;font-weight:850;letter-spacing:.14em}
+.nx-home-brand b i{color:#39ded2}
+.nx-home-brand small{color:#91abc0;font-size:10px}
+.nx-home-notification{
+ background:linear-gradient(145deg,#173956,#102a46);
+ border:1px solid rgba(112,166,204,.22);color:#dff4ff;
+}
+.nx-home-portfolio{
+ padding:20px;
+ border:1px solid rgba(40,198,210,.36);
+ border-radius:21px;
+ background:
+  radial-gradient(ellipse at 87% 12%,rgba(20,167,205,.35),transparent 49%),
+  linear-gradient(135deg,#075a69 0%,#103d65 52%,#132d61 100%);
+ box-shadow:0 16px 35px rgba(0,0,0,.25);
+}
+.nx-home-eyebrow{color:#7dece3}
+.nx-home-portfolio>small{color:#b7d6e4}
+.nx-home-portfolio>strong{font-size:clamp(28px,7vw,35px);color:#fff}
+.nx-home-balances{color:#b8d1e1;gap:16px}
+.nx-home-balances b{color:#fff}
+.nx-home-status{border-top-color:rgba(222,248,255,.15);color:#b6d1df}
+.nx-home-status i{background:#30e5ba;box-shadow:0 0 10px rgba(48,229,186,.75)}
+.nx-home-section{gap:10px}
+.nx-home-section-title b{font-size:14px;color:#eff7ff}
+.nx-home-section-title small{color:#8faac2}
+.nx-home-actions{gap:8px}
+.nx-home-actions button{
+ min-height:96px;padding:10px 4px;
+ background:linear-gradient(155deg,#173b5b,#102944);
+ border:1px solid rgba(114,172,207,.19);
+ border-radius:15px;color:#eff9ff;box-shadow:none;
+}
+.nx-home-actions i{
+ width:35px;height:35px;border-radius:11px;
+ background:linear-gradient(140deg,rgba(20,213,190,.22),rgba(41,130,216,.2));
+ border:1px solid rgba(53,214,208,.25);color:#55e6dc;
+}
+.nx-home-actions small{color:#91afc7}
+.nx-home-start-trade{
+ background:linear-gradient(115deg,#0e3c5b,#142d58);
+ border:1px solid rgba(44,206,201,.25);border-radius:16px;
+}
+.nx-home-start-trade>span:first-child{background:rgba(29,208,198,.15);color:#59e9dd}
+.nx-home-start-trade small{color:#72e5dc}
+.nx-home-banner{
+ border-color:rgba(55,172,198,.23);
+ background:
+  radial-gradient(circle at 90% 65%,rgba(18,123,189,.28),transparent 43%),
+  linear-gradient(110deg,#0d253d,#102f50 68%,#102642);
+}
+.nx-home-banner>div{max-width:82%}
+.nx-home-banner b{color:#f5fbff}
+.nx-home-banner p{color:#aec4d7}
+.nx-home-ticker{border-color:rgba(103,151,188,.15)}
+.nx-home-ticker>small{color:#60dcd5}
+.nx-ticker-item{color:#dbeaf7}
+.nx-market-list{border:1px solid rgba(100,151,188,.17);border-radius:16px;background:rgba(8,25,43,.7);padding:0 12px}
+.nx-market-row{
+ border-color:rgba(100,151,188,.14);background:transparent;color:#e9f3fc;
+}
+.nx-market-row.is-tradable{border-radius:12px;background:rgba(24,63,93,.18)}
+.nx-token{background:linear-gradient(145deg,#1e5b78,#142d56);border:1px solid rgba(102,186,206,.2);color:#e6fbff}
+.nx-market-name b{color:#eff8ff}
+.nx-market-name small,.nx-market-price small{color:#92abc0}
+.nx-market-price b{color:#f3f8ff}
+
+/* Deposit, withdrawal, transfer, wallet and transaction history */
+.nx-page{max-width:720px;margin:0 auto;padding:8px 0 24px}
+.nx-page-title{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ margin:0 0 15px;padding:2px 2px 13px;
+ border-bottom:1px solid rgba(104,153,190,.17);
+}
+.nx-page-title>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nx-page-title>span small{color:#62ded7;font-size:9px;font-weight:850;letter-spacing:.15em}
+.nx-page-title>span b{color:#f2f7ff;font-size:19px;letter-spacing:-.025em}
+.nx-page-title>strong{color:#a7bfd3;font-size:11px}
+.nx-page-title>button{width:40px;min-width:40px;height:40px;padding:0;background:#173653;color:#eaf7ff}
+.nx-exchange-page{max-width:560px}
+.nx-exchange-heading{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 0 16px;
+}
+.nx-exchange-heading h2{font-size:18px}
+.nx-exchange-heading>span{font-size:10px;color:#66ddd6;letter-spacing:.1em}
+.nx-exchange-card{
+ padding:17px;border-radius:17px;border:1px solid rgba(105,159,198,.21);
+ background:linear-gradient(150deg,#102b47,#0b1e34);margin:12px 0;
+}
+.nx-exchange-card-head{display:flex;justify-content:space-between;gap:10px;color:#a9bfd3;font-size:11px}
+.nx-exchange-input-row input{background:#07182a;border-color:rgba(94,151,190,.26)}
+.nx-exchange-asset{border-radius:11px;background:#183b5a;color:#def7ff}
+.nx-exchange-submit{background:linear-gradient(100deg,#11d6ba,#138fe9);color:#fff}
+.nx-exchange-switch{border-radius:50%;background:#153c5e;color:#69e5df}
+.nx-history-tools{
+ padding:14px;border:1px solid rgba(100,151,188,.18);border-radius:16px;
+ background:rgba(10,28,47,.78);margin-bottom:13px;
+}
+.nx-search input{background:#071a2c}
+.nx-history-filters{gap:6px;overflow-x:auto}
+.nx-history-filters button{
+ min-height:34px;padding:7px 12px;white-space:nowrap;
+ background:#1a3551;color:#b7cadd;border:1px solid rgba(102,157,197,.2);
+ box-shadow:none;
+}
+.nx-history-filters button.active{
+ background:linear-gradient(100deg,#11cdb9,#147dd9);border-color:transparent;color:#fff;
+}
+.nx-history-list{display:grid;gap:10px}
+.nx-history-card{
+ border:1px solid rgba(96,147,188,.18);border-radius:15px;
+ background:linear-gradient(145deg,#102a45,#0a1c30);
+}
+.nx-history-card .nx-history-head{border-color:rgba(108,158,196,.14)}
+.nx-history-amount{color:#f1f7ff}
+.nx-tx-details{color:#bdd0e0}
+
+/* Profile and account settings */
+.nx-profile-hero{
+ border:1px solid rgba(36,190,201,.28);border-radius:19px;
+ background:linear-gradient(140deg,#0d4960,#103b63 68%,#182f62);
+}
+.nx-profile-logo{width:43px;height:43px;border:0;border-radius:0;background:transparent;color:transparent;font-size:0;padding:2px}
+.nx-profile-total{color:#eff9ff}
+.nx-profile-panel,.nx-menu-panel{
+ border:1px solid rgba(99,150,188,.18);
+ border-radius:17px;background:linear-gradient(150deg,#102943,#0b1d32);
+}
+.nx-panel-heading{border-color:rgba(111,159,196,.14)}
+.nx-panel-heading b{color:#ecf5ff}
+.nx-profile-row{border-color:rgba(111,159,196,.13)}
+.nx-profile-actions button{
+ background:linear-gradient(145deg,#173b5b,#102943);
+ border:1px solid rgba(104,160,199,.2);color:#eaf7ff;
+}
+.nx-profile-actions i{color:#59e5dc}
+.nx-menu-panel>button{border-color:rgba(106,157,194,.14);color:#e6f2fc}
+.nx-menu-panel>button>span:first-child{background:#173c5c;color:#64e3db}
+.nx-security{background:rgba(9,25,42,.6);border-color:rgba(102,151,188,.17)}
+.nx-security>span{color:#65e4dc}
+.nx-logout{background:rgba(157,46,69,.13);border:1px solid rgba(225,74,97,.25);color:#ff8999}
+
+/* Trading terminal */
+.nx-trade-page{max-width:900px;padding-top:7px;color:#f0f7ff}
+.nx-trade-header{height:62px;border-bottom-color:rgba(104,158,194,.16)}
+.nx-trade-brandmark{
+ width:41px;height:41px;border:0;border-radius:0;
+ background:transparent;color:transparent;font-size:0;padding:2px;
+}
+.nx-trade-brandcopy b{color:#f4f9ff;font-size:14px;letter-spacing:.13em}
+.nx-trade-brandcopy b i{color:#4edfd7}
+.nx-trade-brandcopy small{color:#91abc1}
+.nx-trade-bell{background:#14324e;border-color:rgba(112,164,202,.2);color:#e8f5ff}
+.nx-trade-quote{
+ border:1px solid rgba(101,153,192,.16);border-radius:16px;
+ background:linear-gradient(145deg,#102a46,#0b1d34);padding:14px;margin:12px 0;
+}
+.nx-trade-market-grid{gap:11px}
+.nx-trade-panel,.nx-trade-chart-panel,.nx-trade-book-panel{
+ background:linear-gradient(150deg,#0e2944,#091b30);
+ border:1px solid rgba(100,155,195,.2);border-radius:16px;
+}
+.nx-trade-periods button{
+ min-height:31px;padding:6px 9px;border-radius:8px;
+ background:#193956;color:#a8c3d9;border:1px solid rgba(109,164,205,.16);box-shadow:none;
+}
+.nx-trade-periods button.active{background:#13bcae;color:#06202b;border-color:#13bcae}
+.nx-trade-side-grid{gap:9px}
+.nx-trade-side{min-height:47px;border-radius:12px;background:#193653;color:#dceaf6}
+.nx-trade-side.is-long{background:linear-gradient(105deg,#12c991,#0eaa80);color:#fff}
+.nx-trade-side.is-short{background:linear-gradient(105deg,#ee5368,#c83453);color:#fff}
+.nx-trade-multipliers button{
+ min-height:37px;background:#1a3652;color:#c0d3e3;border:1px solid rgba(104,156,194,.17);box-shadow:none
+}
+.nx-trade-multipliers button.active{background:linear-gradient(100deg,#12cab4,#148bde);color:#fff;border-color:transparent}
+.nx-trade-quantity input{background:#081a2d}
+.nx-trade-estimate{border:1px solid rgba(103,154,192,.16);background:rgba(7,22,38,.65);border-radius:14px}
+.nx-trade-positions{border:1px solid rgba(103,154,192,.17);border-radius:16px;background:rgba(9,27,46,.7)}
+.nx-trade-action-footer{
+ background:rgba(5,17,30,.95);border:1px solid rgba(93,154,194,.22);
+ border-radius:18px;box-shadow:0 12px 34px rgba(0,0,0,.38);backdrop-filter:blur(18px);
+}
+.nx-trade-open.is-long{background:linear-gradient(105deg,#10c991,#08a980);color:#fff}
+.nx-trade-open.is-short{background:linear-gradient(105deg,#ee5268,#c73553);color:#fff}
+.nx-trade-modal{border:1px solid rgba(107,161,201,.22);background:linear-gradient(145deg,#14314f,#0a1e34);border-radius:19px}
+.nx-trade-result-box{background:#0d2741;border-color:rgba(102,158,199,.18)}
+.nx-trade-modal-backdrop{backdrop-filter:blur(8px)}
+
+/* Admin and Owner panels */
+.admin-tabs{
+ display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;
+ scrollbar-width:thin;
+}
+.admin-tabs button{flex:0 0 auto}
+[data-admin-panel]{
+ border:1px solid rgba(104,157,194,.18);
+ border-radius:18px;background:linear-gradient(150deg,#102944,#0a1c30);
+}
+[data-admin-panel]>.card,[data-admin-panel].card{box-shadow:none}
+.owner-console{gap:15px}
+.owner-page-head .title{color:#f3f8ff}
+.owner-page-head p{color:#9eb4c8}
+.owner-summary-card{
+ background:linear-gradient(145deg,#103b5c,#102846);
+ border-color:rgba(48,191,202,.2);
+}
+.owner-summary-card strong{color:#f7fbff}
+.owner-summary-card span{color:#b0c8da}
+.owner-approved-section,.owner-system-card,.owner-collapsible{
+ background:linear-gradient(145deg,#102943,#0a1d32);
+ border-color:rgba(104,157,194,.18);
+}
+.owner-transaction-card{
+ background:linear-gradient(145deg,#143654,#0e253d);
+ border-color:rgba(105,159,199,.18);border-radius:15px;
+}
+.owner-approved,.owner-system-pill{
+ background:rgba(25,200,159,.12);border:1px solid rgba(45,217,176,.2);color:#6ce4c3;
+}
+.owner-detail-grid>div,.owner-transaction-summary>div{background:rgba(6,20,35,.46);border-color:rgba(110,159,194,.13)}
+.owner-collapsible>summary{color:#dbeafa}
+.owner-proof-button{background:linear-gradient(100deg,#11cbb7,#168ee7);color:#fff}
+
+/* Bottom navigation mirrors compact phone navigation from reference */
+.bottom{
+ background:rgba(5,17,30,.96);
+ border-top:1px solid rgba(99,153,193,.19);
+ box-shadow:0 -10px 30px rgba(0,0,0,.3);
+ backdrop-filter:blur(20px);
+ padding:8px 9px calc(8px + env(safe-area-inset-bottom));
+}
+.bottomin{max-width:620px;gap:5px}
+.navbtn{
+ min-height:53px;padding:7px 2px;background:transparent;box-shadow:none;
+ border:1px solid transparent;color:#94aec5;border-radius:13px;font-size:10px;
+}
+.navbtn.active{
+ color:#5fe8dc;background:rgba(20,192,188,.13);
+ border-color:rgba(48,213,209,.2);box-shadow:none;
+}
+.navbtn b{font-size:18px}
+@media(max-width:760px){
+ .wrap{padding-left:13px;padding-right:13px}
+ .topin{height:60px;min-height:60px}
+ .nx-logo-lockup{width:clamp(150px,48vw,184px)}
+ .main{padding-top:15px;padding-bottom:24px}
+ .card{padding:16px;border-radius:16px}
+ .auth-screen #app{min-height:100svh;padding-top:20px;padding-bottom:22px}
+ .auth{margin:0 auto 22px;padding:22px 19px}
+ .nx-auth-brand{margin-bottom:20px}
+ .nx-home{gap:13px}
+ .nx-home-portfolio{padding:18px;border-radius:18px}
+ .nx-home-actions{gap:7px}
+ .nx-home-actions button{min-height:88px}
+ .nx-page{padding-top:5px}
+ .nx-trade-page{padding-top:4px}
+ .nx-trade-action-footer{bottom:calc(6px + env(safe-area-inset-bottom))}
+ .owner-page-head{align-items:flex-start}
+ .owner-summary-grid{gap:9px}
+ .bottomin{padding:0 2px}
+ .navbtn{min-height:51px;font-size:9px}
+}
+@media(max-width:390px){
+ .nx-home-header{height:55px}
+ .nx-home-brand b{font-size:12px;letter-spacing:.11em}
+ .nx-home-portfolio>strong{font-size:27px}
+ .nx-home-actions button{min-height:83px}
+ .auth{padding:20px 16px}
+ .nx-auth-brand svg{width:84%}
+ .owner-page-head .title{font-size:23px}
+ .owner-head-actions button{padding:8px 9px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}
+ .nx-boot-loader{animation-duration:4s}
+}
+
 </style></head>
 <body>
 <svg class="nx-svg-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -679,6 +1103,7 @@ th{color:#9fb0c4;font-weight:750;letter-spacing:.035em}
    <circle cx="17.4" cy="17.4" r="7.5" opacity=".76"/>
   </g>
  </svg>
+ <span class="nx-boot-caption">Memuat Aplikasi...</span>
 </div>
 <header class="top"><div class="wrap topin"><div class="brand"><svg class="nx-logo-lockup" viewBox="0 0 560 88" role="img" aria-label="NEXUS"><use href="#nx-logo-lockup"/></svg></div><div class="row"><span id="live-status" class="status">SANDBOX</span><span id="whoami" class="pill">Guest</span></div></div></header><main id="app" class="wrap main"><div class="empty">Memuat NexusTrade…</div></main><nav id="bottom" class="bottom"><div class="bottomin"><button class="navbtn active" data-nav="home"><b>⌂</b>Home</button><button class="navbtn" data-nav="transactions"><b>⇄</b>Transaksi</button><button class="navbtn" data-nav="trade"><b>⌁</b>Trade</button><button class="navbtn" data-nav="profile"><b>◉</b>Profile</button></div></nav><div id="toast" class="toast hidden"></div>
 <script>
@@ -844,7 +1269,7 @@ function authView(){
   const tabs=isControl?'':'<div class="tabs"><button class="'+(isLogin?'active':'')+'" data-tab="login">Login</button><button class="'+(!isLogin?'active':'')+'" data-tab="register">Registrasi</button></div>';
   const portalKicker=state.portal==='owner'?'NEXUS OWNER PORTAL':isControl?'NEXUS ADMIN PORTAL':'NEXUS ACCOUNT';
   const notice=isControl?'<div class="notice">Akses terbatas. Gunakan kredensial yang disimpan pada Cloudflare Secrets.</div>':'<div class="notice">MODE SIMULASI: transaksi hanya berjalan pada saldo simulasi dan tidak memproses uang nyata.</div>';
-  return '<div class="auth card"><div class="kicker">'+portalKicker+'</div><h1 class="title">'+title+'</h1><p class="muted">'+(state.portal==='owner'?'Masuk ke ruang kendali Owner NexusTrade.':state.portal==='admin'?'Masuk ke ruang operasional Admin NexusTrade.':'Akses wallet dan terminal trading simulasi.')+'</p>'+tabs+form+notice+'</div>';
+  return '<div class="auth card"><div class="nx-auth-brand"><svg viewBox="0 0 560 88" role="img" aria-label="NEXUS"><use href="#nx-logo-lockup"/></svg></div><div class="kicker">'+portalKicker+'</div><h1 class="title">'+title+'</h1><p class="muted">'+(state.portal==='owner'?'Masuk ke ruang kendali Owner NexusTrade.':state.portal==='admin'?'Masuk ke ruang operasional Admin NexusTrade.':'Akses wallet dan terminal trading simulasi.')+'</p>'+tabs+form+notice+'</div>';
 }
 function marketCard(m){return \`<div class="market"><div><b>\${esc(m.base)}/USDT</b><div class="tiny">\${esc(m.name)}</div></div><div style="text-align:right"><b>\${money(m.price, m.price<1?4:2)}</b><div class="\${Number(m.change24h)>=0?'up':'down'} tiny">\${Number(m.change24h)>=0?'+':''}\${money(m.change24h,2)}%</div></div></div>\`}
 function walletValue(){return state.wallet.reduce((sum,w)=>sum+(Number(w.available||0)+Number(w.locked||0))*(w.asset==='USDT'?1:Number(w.price_usdt||0)),0)}
