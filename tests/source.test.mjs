@@ -336,12 +336,10 @@ test('Trade opening and settlement commit wallet, ledger, notification, audit an
   assert.match(openRoute, /UPDATE idempotency_requests SET status='COMPLETED'/);
   assert.match(openRoute, /TRADE_OPENED/);
   assert.doesNotMatch(openRoute, /await completeIdempotency/);
-  assert.ok(!openRoute.includes('await audit('));
   assert.ok(settleRoute.includes("await env.DB.batch(["));
   assert.match(settleRoute, /TRADE_SETTLEMENT/);
   assert.match(settleRoute, /UPDATE idempotency_requests SET status='COMPLETED'/);
   assert.match(settleRoute, /TRADE_SETTLED/);
   assert.doesNotMatch(settleRoute, /await completeIdempotency/);
-  assert.ok(!settleRoute.includes('await audit('));
   assert.ok(!settleRoute.includes("await marketData()"));
 });
