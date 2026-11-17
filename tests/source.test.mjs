@@ -428,7 +428,7 @@ test('Owner mobile console displays approved transactions as cards with User and
   assert.ok(APP_HTML.includes('IP User'));
   assert.ok(APP_HTML.includes('IP Admin penyetuju'));
   assert.ok(APP_HTML.includes('Lihat bukti transfer'));
-  assert.ok(APP_HTML.includes('Bukti pengiriman eksternal belum tersedia'));
+  assert.ok(APP_HTML.includes('Bukti pengiriman belum diunggah Admin'));
   assert.ok(APP_HTML.includes('@media(max-width:520px)'));
   assert.ok(APP_HTML.includes('owner-collapsible'));
   assert.ok(APP_HTML.includes("data-owner-proof"));

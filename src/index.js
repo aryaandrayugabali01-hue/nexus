@@ -1083,7 +1083,7 @@ async function routeApi(request, env, ctx) {
         ORDER BY CASE w.status WHEN 'PENDING' THEN 0 ELSE 1 END,w.created_at DESC LIMIT 200`).all();
       return json({ ok: true, withdrawals: (rows.results || []).map(r => ({ ...r, proofAvailable:Number(r.proofAvailable)===1, amount: formatAssetUnits(r.asset, r.amount_units) })) });
     }
-    const adminWithdrawalProof = path.match(/^\\/api\\/admin\\/withdrawals\\/([0-9a-f-]+)\\/proof$/i);
+    const adminWithdrawalProof = path.match(/^\/api\/admin\/withdrawals\/([0-9a-f-]+)\/proof$/i);
     if (adminWithdrawalProof && method === 'POST') {
       const id = adminWithdrawalProof[1];
       const body = await readJson(request);
