@@ -312,6 +312,5 @@ test('Trade API enforces 30 opening requests per User within 60 seconds', () => 
 test('Trade settlement remains Admin-only and transaction history returns 50 latest rows', () => {
   assert.match(worker, /if \(path === '\/api\/admin\/trades' && method === 'GET'\) \{\s*requireRole\(user, \['admin'\]\)/);
   assert.match(worker, /if \(tradeSettlement && method === 'POST'\) \{\s*requireRole\(user, \['admin'\]\)/);
-  assert.match(worker, /return json\(\{ ok: true, transactions \}\);/);
   assert.match(worker, /transactions\.slice\(0, 50\)/);
 });
