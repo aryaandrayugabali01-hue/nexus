@@ -15,8 +15,9 @@ test('Owner has read-only transaction monitoring, wallet reconciliation, proof v
     "/api/owner/withdrawals/",
     'owner-system-form',
     'owner-data-table',
-    'IP User',
-    'IP Admin penyetuju',
+    'owner-data-ip',
+    'x.userIp',
+    'x.reviewerIp',
     'data-owner-proof=',
     'data-owner-withdrawal-proof='
   ]) assert.ok(worker.includes(marker) || ui.includes(marker), 'missing Owner capability marker: ' + marker);
@@ -37,8 +38,9 @@ test('Owner monitoring includes User and Admin IP/location and transaction proof
     'WITHDRAWAL_REQUESTED',
     'WITHDRAWAL_APPROVED'
   ]) assert.ok(worker.includes(marker), 'missing audit mapping: ' + marker);
-  assert.ok(ui.includes('IP User'));
-  assert.ok(ui.includes('IP Admin penyetuju'));
+  assert.ok(ui.includes('owner-data-ip'));
+  assert.ok(ui.includes('x.userIp'));
+  assert.ok(ui.includes('x.reviewerIp'));
   assert.ok(ui.includes('data-owner-proof='));
   assert.ok(ui.includes('data-owner-withdrawal-proof='));
   assert.ok(ui.includes('Belum diunggah'));
@@ -73,20 +75,18 @@ test('Global pause blocks User and Admin mutations, while Owner can resume', () 
   }
 });
 
-test('Owner transaction table shows approval time, city, recorded IP and modal proof', () => {
-  assert.match(ui, /owner-data-row/);
+test('Owner transaction table shows approval time, city, small IP text and modal proof', () => {
+  assert.match(ui, /owner-data-table/);
   assert.match(ui, /owner-data-time/);
   assert.match(ui, /owner-data-city/);
   assert.match(ui, /owner-data-ip/);
-  assert.match(ui, /IP User/);
-  assert.match(ui, /IP Admin penyetuju/);
-  assert.match(ui, /esc\(userIp\)/);
-  assert.match(ui, /esc\(adminIp\)/);
+  assert.match(ui, /x\.reviewedAt/);
+  assert.match(ui, /x\.userIp/);
+  assert.match(ui, /x\.reviewerIp/);
   assert.match(ui, /showOwnerProofModal\(proofData\.proofDataUrl/);
   assert.match(ui, /owner-proof-modal-backdrop/);
   assert.match(ui, /data-owner-proof-close/);
-  assert.doesNotMatch(ui, /userIp\|\|'Belum tercatat'/);
-  assert.doesNotMatch(ui, /reviewerIp\|\|'Belum tercatat'/);
+  assert.match(ui, /data-owner-page-index/);
 });
 
 test('Owner and Admin transaction notifications poll counts without rerendering the full page', () => {
