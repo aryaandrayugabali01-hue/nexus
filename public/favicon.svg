@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#0e1729"/><path d="M17 45V19h7l16 17V19h7v26h-7L24 28v17z" fill="#f5a524"/><circle cx="49" cy="46" r="5" fill="#50d6ac"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NEXUS">
+ <defs>
+  <linearGradient id="nx-blue" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#42f5be"/><stop offset="52%" stop-color="#20c9cf"/><stop offset="100%" stop-color="#3978f5"/></linearGradient>
+  <linearGradient id="nx-teal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#42f5be"/><stop offset="55%" stop-color="#20dfbb"/><stop offset="100%" stop-color="#28a5d8"/></linearGradient>
+ </defs>
+ <rect width="64" height="64" rx="18" fill="#081827"/>
+ <path d="M9 12h15l15 20L24 52H9l15-20Z" fill="url(#nx-blue)"/>
+ <path d="M55 12H40L25 32l15 20h15L40 32Z" fill="url(#nx-teal)"/>
+</svg>
