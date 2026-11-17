@@ -40,7 +40,7 @@ The Deposit page error and form-state loss were traced to two frontend lifecycle
 ## Deposit business rules retained
 
 - Deposit is IDR only, minimum Rp2.000.000, whole Rupiah.
-- Accepted proof types are JPG, PNG and WEBP; backend checks actual image signatures and maximum decoded size of 512 KiB. Source files are limited to 8 MiB before compression.
+- Accepted proof inputs are browser-supported images (JPG, PNG, WEBP, GIF, BMP, AVIF, HEIC/HEIF, TIFF, SVG and other decodable image types); browser converts images to JPEG. Source files are limited to 20 MiB and normalized output to 1,350,000 bytes to respect D1 row constraints.
 - The first Deposit binds bank, account number and account name. The account remains unverified until Admin approves the first Deposit.
 - Successful Deposit creates a PENDING request; it does not immediately credit IDR.
 - Withdrawal remains blocked until the bound account is verified by Admin.

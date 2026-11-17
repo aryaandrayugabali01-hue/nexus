@@ -51,7 +51,7 @@ test('deposit idempotency persists only a hashed payload fingerprint', () => {
 
 test('backend deposit idempotency binds the first-deposit account fields and validates proof', () => {
   assert.match(worker, /beginIdempotency\(env, user\.id, 'deposit', request, \{ asset: asset, amount: amount, method: method, note: note, bank: bank, accountNumber: accountNumber, accountName: accountName, proofHash: await digest\(proofDataUrl\) \}\)/);
-  assert.match(worker, /proofDataUrl\.length > 700000 \|\| !isValidDepositProof\(proofDataUrl\)/);
+  assert.match(worker, /proofDataUrl\.length > 1850000 \|\| !isValidDepositProof\(proofDataUrl\)/);
 });
 
 test('User form submissions are locked against duplicate submit and unlock on failure', () => {
@@ -86,9 +86,9 @@ test('Deposit upload enforces the source-file MIME and size limits before compre
   const compressor = blockBetween(ui, 'async function compressDepositProof(file){', 'async function loadExchangeRate(){');
   assert.match(compressor, /allowedExtensions=\['jpg','jpeg','png','webp','gif','bmp','avif','heic','heif','tif','tiff','svg'\]/);
   assert.match(compressor, /file\.size>20\*1024\*1024/);
-  assert.match(compressor, /const maxBytes=2\*1024\*1024/);
+  assert.match(compressor, /const maxBytes=1350000/);
   assert.match(compressor, /output\.size<=maxBytes/);
-  assert.match(compressor, /dataUrl\.length>2850000/);
+  assert.match(compressor, /dataUrl\.length>1850000/);
   const deposit = blockBetween(ui, 'function txPanel(){', 'async function adminView(){');
   assert.match(deposit, /name="proof" type="file" accept="image\/\*,\.heic,\.heif,\.tif,\.tiff,\.avif,\.bmp,\.gif,\.svg" required/);
 });
