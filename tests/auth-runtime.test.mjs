@@ -45,9 +45,9 @@ class FakeD1 {
       return { blocked_until: this.authAttempts.get(args[0])?.blocked_until || 0 };
     }
     if (sql.includes('SELECT code_hash FROM invite_codes')) {
-      const issued = this.invites.find(row => row.code_hash === args[0] && row.is_active === 1 && row.use_count === 0);
-      if (issued) return { code_hash: issued.code_hash };
-      return args[0] === INVITE_HASH && this.inviteUses === 0 ? { code_hash: INVITE_HASH } : null;
+      const issued = this.invites.find(row => row.code_hash === args[0]);
+      if (issued) return issued.is_active === 1 ? { code_hash: issued.code_hash } : null;
+      return args[0] === INVITE_HASH ? { code_hash: INVITE_HASH } : null;
     }
     if (sql.includes('SELECT id FROM users WHERE phone=? LIMIT 1')) {
       const user = this.users.find(row => row.phone === args[0]);
@@ -122,9 +122,10 @@ class FakeD1 {
     for (const statement of statements) {
       const { sql, args } = statement;
       if (sql.startsWith('UPDATE invite_codes')) {
-        const issued = this.invites.find(row => row.code_hash === args[1] && row.is_active === 1 && row.use_count === 0);
-        if (issued) { issued.use_count += 1; issued.last_used_at = args[0]; lastChanges = 1; }
-        else { lastChanges = this.inviteUses === 0 && args[1] === INVITE_HASH ? 1 : 0; if (lastChanges) this.inviteUses += 1; }
+        const issued = this.invites.find(row => row.code_hash === args[1]);
+        if (issued && issued.is_active === 1) { issued.use_count += 1; issued.last_used_at = args[0]; lastChanges = 1; }
+        else if (!issued && args[1] === INVITE_HASH) { this.inviteUses += 1; lastChanges = 1; }
+        else lastChanges = 0;
       } else if (sql.startsWith('INSERT INTO users')) {
         if (lastChanges === 1) {
           const [id,email,phone,invite_code_used,display_name,password_hash] = args;
@@ -204,7 +205,7 @@ test('registration creates an account, wallet, ledger, session, and a reusable l
   assert.equal(DB.sessions.length, 2);
 });
 
-test('an invitation code cannot create a second account', async () => {
+test('an active invitation code can create multiple distinct accounts', async () => {
   const DB = new FakeD1();
   const env = { DB };
   const first = await app.fetch(request('/api/auth/register', {
@@ -214,9 +215,10 @@ test('an invitation code cannot create a second account', async () => {
   const second = await app.fetch(request('/api/auth/register', {
     phone:'081234567891', password:'NexusTest!2026', inviteCode:INVITE
   }), env, {});
-  assert.equal(second.status, 403);
-  assert.equal((await second.json()).error.code, 'INVALID_INVITE_CODE');
-  assert.equal(DB.users.length, 1);
+  assert.equal(second.status, 201);
+  assert.equal(DB.inviteUses, 2);
+  assert.equal(DB.users.length, 2);
+  assert.equal(DB.wallets.length, 12);
 });
 
 test('Admin and Owner credentials establish separate role-validated sessions', async () => {
@@ -255,7 +257,7 @@ test('Admin and Owner credentials establish separate role-validated sessions', a
 });
 
 
-test('Admin can issue a single-use invitation and the code is stored only as a hash', async () => {
+test('Admin can issue a reusable invitation and the code is stored only as a hash', async () => {
   const DB = new FakeD1();
   const env = {
     DB,
@@ -297,8 +299,16 @@ test('Admin can issue a single-use invitation and the code is stored only as a h
   const reused = await app.fetch(request('/api/auth/register', {
     phone:'089999900002', password:'NexusQA!2026', inviteCode:issued.code
   }), env, {});
-  assert.equal(reused.status, 403);
-  assert.equal((await reused.json()).error.code, 'INVALID_INVITE_CODE');
+  assert.equal(reused.status, 201);
+  assert.equal(DB.invites[0].use_count, 2);
+
+  DB.invites[0].is_active = 0;
+  const disabled = await app.fetch(request('/api/auth/register', {
+    phone:'089999900003', password:'NexusQA!2026', inviteCode:issued.code
+  }), env, {});
+  assert.equal(disabled.status, 403);
+  assert.equal((await disabled.json()).error.code, 'INVALID_INVITE_CODE');
+  assert.equal(DB.invites[0].use_count, 2);
 
   const ownerLogin = await app.fetch(request('/api/owner/login', {
     username:env.OWNER_USERNAME, password:env.OWNER_PASSWORD
