@@ -19,6 +19,7 @@ test('generated browser application script parses before deployment', () => {
 test('Owner console retains finance summary and transaction activity panels', () => {
   assert.match(APP_HTML, /DEPOSIT DISETUJUI/);
   assert.match(APP_HTML, /WITHDRAWAL DISETUJUI/);
-  assert.match(APP_HTML, /Aktivitas Transaksi/);
+  assert.match(APP_HTML, /Transaksi disetujui/);
+  assert.match(APP_HTML, /owner-transaction-card/);
   assert.match(APP_HTML, /owner-system-form/);
 });

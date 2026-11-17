@@ -33,9 +33,11 @@ test('Admin can freeze only User accounts and records the action', () => {
 
 test('Owner-only proof access and audit routes are present', () => {
   assert.match(worker, /api\/owner\/deposits/);
+  assert.match(worker, /api\/owner\/withdrawals/);
   assert.match(worker, /requireRole\(user,\['owner'\]\)/);
   assert.match(worker, /api\/admin\/audit/);
   assert.match(ui, /data-owner-proof=/);
+  assert.match(ui, /data-owner-withdrawal-proof=/);
 });
 
 test('Owner pause/resume is backed by an additive singleton migration', () => {
@@ -46,8 +48,8 @@ test('Owner pause/resume is backed by an additive singleton migration', () => {
   assert.match(worker, /pauseExemptPaths=.*api\/admin\/login.*api\/owner\/login/);
   assert.match(worker, /ownerResume=path===['\"]\/api\/owner\/system['\"]&&method===['\"]POST['\"]/);
   assert.match(ui, /owner-system-form/);
-  assert.match(ui, /Pause Seluruh Aplikasi/);
-  assert.match(ui, /Resume Aplikasi/);
+  assert.match(ui, /Pause aplikasi/);
+  assert.match(ui, /Resume aplikasi/);
 });
 
 test('new audit records include request IP and Cloudflare location metadata', () => {
@@ -56,8 +58,8 @@ test('new audit records include request IP and Cloudflare location metadata', ()
   assert.match(worker, /city:cf\.city/);
   assert.match(worker, /region:cf\.region/);
   assert.match(worker, /country:cf\.country/);
-  assert.match(ui, /IP:/);
-  assert.match(ui, /Lokasi:/);
+  assert.match(ui, /IP User/);
+  assert.match(ui, /IP Admin penyetuju/);
 });
 
 test('real execution and real payouts remain disabled', () => {
@@ -86,6 +88,8 @@ test('Owner transaction activity shows separate user and reviewer IP/location fr
   ]) assert.ok(worker.includes(marker), 'missing audit field ' + marker);
   assert.match(worker, /userIp: row\.user_ip/);
   assert.match(worker, /reviewerIp: row\.reviewer_ip/);
-  assert.match(ui, /IP User \/ Lokasi/);
-  assert.match(ui, /IP Admin \/ Lokasi/);
+  assert.match(ui, /IP User/);
+  assert.match(ui, /IP Admin penyetuju/);
+  assert.match(worker, /WITHDRAWAL_PAYOUT_PROOF_ATTACHED/);
+  assert.match(worker, /payout_proof_data_url/);
 });
