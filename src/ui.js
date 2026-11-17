@@ -1529,13 +1529,13 @@ async function ownerView(){
     const approvedAt=x.reviewedAt?new Date(x.reviewedAt):null;
     const transactionTime=approvedAt&&!Number.isNaN(approvedAt.getTime())?approvedAt.toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Jakarta'}):'Waktu persetujuan tidak tercatat';
     const userCity=String(x.userCity||'').trim()||'Belum tercatat',adminCity=String(x.reviewerCity||'').trim()||'Belum tercatat';
-    const userIp=String(x.userIp||'').trim()||'IP tidak tercatat',adminIp=String(x.reviewerIp||'').trim()||'IP tidak tercatat';
+    const userIp=String(x.userIp||'').trim(),adminIp=String(x.reviewerIp||'').trim();
     const proof=deposit?(x.proofAvailable?'<button type="button" class="owner-table-proof" data-owner-proof="'+esc(x.id)+'">▧ &nbsp; Lihat Bukti</button>':'<span class="owner-proof-note">Tidak tersedia</span>'):(x.proofAvailable?'<button type="button" class="owner-table-proof" data-owner-withdrawal-proof="'+esc(x.id)+'">▧ &nbsp; Lihat Bukti</button>':'<span class="owner-proof-note">Belum diunggah</span>');
     return '<tr><td class="owner-data-no">'+(state.ownerActivityOffset+index+1)+'</td>'+
       '<td><b class="owner-data-time">'+esc(transactionTime)+'</b><br><span class="owner-data-kind '+(deposit?'is-deposit':'is-withdrawal')+'">'+(deposit?'↓ Deposit':'↑ Withdrawal')+'</span></td>'+
       '<td><b class="owner-data-amount '+(deposit?'is-deposit':'is-withdrawal')+'">'+amount+'</b></td>'+
-      '<td><span class="owner-data-city">'+esc(userCity)+'</span><small class="owner-data-ip" dir="ltr">'+esc(userIp)+'</small></td>'+
-      '<td><span class="owner-data-city">'+esc(adminCity)+'</span><small class="owner-data-ip" dir="ltr">'+esc(adminIp)+'</small></td>'+
+      '<td><span class="owner-data-city">'+esc(userCity)+'</span>'+(userIp?'<small class="owner-data-ip" aria-label="IP User" dir="ltr">'+esc(userIp)+'</small>':'')+'</td>'+
+      '<td><span class="owner-data-city">'+esc(adminCity)+'</span>'+(adminIp?'<small class="owner-data-ip" aria-label="IP Admin penyetuju" dir="ltr">'+esc(adminIp)+'</small>':'')+'</td>'+
       '<td class="owner-data-proof-cell">'+proof+'</td></tr>';
   }).join('');
   const typeButtons='<div class="owner-type-tabs owner-data-tabs"><button type="button" class="'+(state.ownerActivityType==='all'?'active':'')+'" data-owner-type="all">▱ &nbsp; Semua</button><button type="button" class="'+(state.ownerActivityType==='deposit'?'active':'')+'" data-owner-type="deposit">↓ &nbsp; Deposit</button><button type="button" class="'+(state.ownerActivityType==='withdraw'?'active':'')+'" data-owner-type="withdraw">↑ &nbsp; Withdrawal</button></div>';
