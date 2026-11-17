@@ -17,7 +17,7 @@ ShariaEarn++ runs separately on Neon PostgreSQL under a different owner, provide
 
 This release is a **sandbox trading application**. It supports registration, login/session, profile, multi-asset wallet, immutable ledger, deposit/withdrawal approval queue, asset exchange, Long/Short trade simulation, server-calculated P&L/settlement, admin controls, owner tools and audit logs.
 
-- New accounts receive a clearly labelled 10,000 USDT sandbox balance. It has no cash value and cannot be withdrawn.
+- New accounts start with zero available balance. Wallet rows are created at registration, but balances increase only through recorded ledger operations such as an approved deposit or an authorized Admin adjustment.
 - Market ticker prices use live Kraken, Binance Spot (including `data-api.binance.vision`), then CoinGecko in that order. The Worker caches validated snapshots for 5 seconds and can display the last validated snapshot for up to 60 seconds when providers are unavailable. No sample/demo price is returned as a live market quote.
 - Wallet balances are read directly from Cloudflare D1 and are independent from market-data providers. The User Home and other account pages render even when all public market providers are offline; only market valuation/trading actions that require a current quote are restricted.
 - Long/Short orders are simulated and are not sent to a broker or exchange.
