@@ -246,6 +246,19 @@ async function releaseIdempotency(env, userId, ticket) {
     .bind(userId, ticket.operation, ticket.key).run();
 }
 
+async function consumeTradeOpenRateLimit(env, userId) {
+  const now = Date.now();
+  const row = await env.DB.prepare(`INSERT INTO trade_open_rate_limits(user_id,window_started_at,hits)
+    VALUES(?,?,1)
+    ON CONFLICT(user_id) DO UPDATE SET
+      window_started_at=CASE WHEN ? - trade_open_rate_limits.window_started_at >= 60000 THEN ? ELSE trade_open_rate_limits.window_started_at END,
+      hits=CASE WHEN ? - trade_open_rate_limits.window_started_at >= 60000 THEN 1 ELSE trade_open_rate_limits.hits+1 END
+    RETURNING hits,window_started_at`).bind(userId, now, now, now, now).first();
+  const hits = Number(row?.hits || 0);
+  const resetAt = Number(row?.window_started_at || now) + 60000;
+  return { allowed: hits <= 30, hits, retryAfter: Math.max(1, Math.ceil((resetAt - now) / 1000)) };
+}
+
 async function walletRows(env, userId) {
   return await env.DB.prepare(`SELECT asset, available_units, locked_units, updated_at
     FROM wallets WHERE user_id=? ORDER BY CASE asset WHEN 'USDT' THEN 0 WHEN 'BTC' THEN 1 WHEN 'ETH' THEN 2 ELSE 3 END, asset`)
@@ -572,7 +585,7 @@ async function routeApi(request, env, ctx) {
       transactions.push({ ...row, type, status: 'completed', amount: formatAssetUnits(row.asset, Math.abs(Number(row.available_delta || 0))), available: formatAssetUnits(row.asset, row.available_delta), locked: formatAssetUnits(row.asset, row.locked_delta) });
     }
     transactions.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
-    return json({ ok: true, transactions: transactions.slice(0, 100) });
+    return json({ ok: true, transactions: transactions.slice(0, 50) });
   }
   if (path === '/api/notifications' && method === 'GET') {
     const url = new URL(request.url);
@@ -737,6 +750,8 @@ async function routeApi(request, env, ctx) {
     return json({ ok: true, positions });
   }
   if (path === '/api/trading/open' && method === 'POST') {
+    const rate = await consumeTradeOpenRateLimit(env, user.id);
+    if (!rate.allowed) return fail('Maksimal 30 pengajuan Trade dalam 60 detik. Coba lagi setelah jendela pembatasan berakhir.', 429, 'TRADE_RATE_LIMITED');
     const body = await readJson(request);
     const symbol = String(body.symbol || '').trim().toUpperCase();
     const side = String(body.side || body.direction || '').trim().toUpperCase();
@@ -903,13 +918,13 @@ async function routeApi(request, env, ctx) {
     }
     
     if (path === '/api/admin/trades' && method === 'GET') {
-      requireRole(user, ['admin', 'owner']);
+      requireRole(user, ['admin']);
       const rows = await env.DB.prepare("SELECT p.*,u.phone,u.display_name FROM positions p JOIN users u ON u.id=p.user_id WHERE p.status='OPEN' ORDER BY p.opened_at ASC LIMIT 300").all();
       return json({ ok: true, trades: (rows.results || []).map(function(p) { return { ...p, margin: formatUnits(p.margin_units), quantity: formatUnits(p.quantity_units) }; }) });
     }
     const tradeSettlement = path.match(/^\/api\/admin\/trades\/([0-9a-f-]+)\/settle$/i);
     if (tradeSettlement && method === 'POST') {
-      requireRole(user, ['admin', 'owner']);
+      requireRole(user, ['admin']);
       const id = tradeSettlement[1];
       const body = await readJson(request);
       const pnlText = String(body.profitLoss === undefined ? '' : body.profitLoss).trim().replace(',', '.');
