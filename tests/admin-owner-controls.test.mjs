@@ -58,8 +58,9 @@ test('new audit records include request IP and Cloudflare location metadata', ()
   assert.match(worker, /city:cf\.city/);
   assert.match(worker, /region:cf\.region/);
   assert.match(worker, /country:cf\.country/);
-  assert.match(ui, /IP User/);
-  assert.match(ui, /IP Admin penyetuju/);
+  assert.match(ui, /owner-data-ip/);
+  assert.match(ui, /x\.userIp/);
+  assert.match(ui, /x\.reviewerIp/);
 });
 
 test('real execution and real payouts remain disabled', () => {
@@ -88,8 +89,9 @@ test('Owner transaction activity shows separate user and reviewer IP/location fr
   ]) assert.ok(worker.includes(marker), 'missing audit field ' + marker);
   assert.match(worker, /userIp: row\.user_ip/);
   assert.match(worker, /reviewerIp: row\.reviewer_ip/);
-  assert.match(ui, /IP User/);
-  assert.match(ui, /IP Admin penyetuju/);
+  assert.match(ui, /owner-data-ip/);
+  assert.match(ui, /x\.userIp/);
+  assert.match(ui, /x\.reviewerIp/);
   assert.match(worker, /WITHDRAWAL_PAYOUT_PROOF_ATTACHED/);
   assert.match(worker, /payout_proof_data_url/);
 });
