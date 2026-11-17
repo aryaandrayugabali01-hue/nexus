@@ -21,9 +21,9 @@ test('Owner proof actions open a modal image and do not inject images into trans
 
 test('Owner IP address fields display only recorded IP values and omit missing-value prose', () => {
   assert.match(ui, /esc\(userIp\)/);
-  assert.match(ui, /esc\(reviewerIp\)/);
-  assert.doesNotMatch(ui, /userIp\|\|'Belum tercatat'/);
-  assert.doesNotMatch(ui, /reviewerIp\|\|'Belum tercatat'/);
+  assert.match(ui, /esc\(adminIp\)/);
+  assert.doesNotMatch(ui, /userIp\|\|'IP tidak tercatat'/);
+  assert.doesNotMatch(ui, /adminIp\|\|'IP tidak tercatat'/);
 });
 
 test('Trade market polling updates market components without rerendering the full page', () => {
