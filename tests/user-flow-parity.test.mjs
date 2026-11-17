@@ -6,7 +6,7 @@ import { APP_HTML } from '../src/ui.js';
 const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
 const ui = APP_HTML;
 
-test('User registration follows ShariaEarn phone entry, direct confirmation to password, and one-use invitation', () => {
+test('User registration follows ShariaEarn phone entry and accepts reusable invitations', () => {
   assert.ok(ui.includes("state.registerStep==='phone'"));
   assert.ok(ui.includes("state.registerStep='password'"));
   assert.ok(ui.includes("state.registerPhone=normalizedPhone"));
@@ -15,7 +15,9 @@ test('User registration follows ShariaEarn phone entry, direct confirmation to p
   assert.ok(!ui.includes('data-register-confirm'));
   assert.ok(!ui.includes("state.registerStep='confirm'"));
   assert.ok(!ui.includes('confirmStep'));
-  assert.ok(worker.includes("WHERE code_hash=? AND is_active=1 AND use_count=0 LIMIT 1"));
+  assert.ok(worker.includes("WHERE code_hash=? AND is_active=1 LIMIT 1"));
+  assert.ok(worker.includes("UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1"));
+  assert.ok(ui.includes("Kode undangan yang masih aktif dapat digunakan berulang kali"));
   assert.ok(worker.includes("UPDATE invite_codes SET use_count=use_count+1"));
   assert.ok(worker.includes('const passwordHash = await hashPassword(password)'));
 });
