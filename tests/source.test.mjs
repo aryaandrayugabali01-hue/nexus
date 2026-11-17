@@ -346,3 +346,57 @@ test('Trade opening and settlement commit wallet, ledger, notification, audit an
   assert.doesNotMatch(settleRoute, /await completeIdempotency/);
   assert.ok(!settleRoute.includes("await marketData()"));
 });
+
+
+test('Admin wallet adjustment uses the exact backend asset set and atomically updates wallet, ledger, idempotency and Owner audit', () => {
+  const adjustStart = worker.indexOf("if (path === '/api/admin/wallet/adjust' && method === 'POST')");
+  const adjustEnd = worker.indexOf("if(path.startsWith('/api/owner/deposits/')", adjustStart);
+  const adjustRoute = worker.slice(adjustStart, adjustEnd);
+  assert.ok(adjustRoute.includes("UPDATE idempotency_requests SET status='COMPLETED'"));
+  assert.ok(adjustRoute.includes("event_type='ADMIN_ADJUSTMENT'"));
+  assert.ok(adjustRoute.includes("'WALLET_ADJUSTED'"));
+  assert.ok(adjustRoute.includes("operation='admin-wallet-adjust'"));
+  assert.doesNotMatch(adjustRoute, /await completeIdempotency|await audit\(/);
+  assert.ok(APP_HTML.includes("['IDR','USDT','BTC','ETH','HT','TEST']"));
+  assert.doesNotMatch(APP_HTML, /\['IDR','USDT','BTC','ETH','BNB','SOL','XRP','DOGE'\]/);
+});
+
+test('Owner has read-only per-User wallet versus ledger reconciliation while Admin alone retains wallet mutation', () => {
+  assert.ok(worker.includes("path === '/api/owner/wallets' && method === 'GET'"));
+  assert.match(worker, /requireRole\(user, path\.startsWith\('\/api\/admin\/'\) \? \['admin'\] : \['owner'\]\)/);
+  assert.ok(worker.includes("WHERE u.role='user'"));
+  assert.ok(worker.includes('ledgerAvailable'));
+  assert.ok(worker.includes('availableDiff'));
+  assert.ok(worker.includes('lockedDiff'));
+  assert.ok(APP_HTML.includes("api('/api/owner/wallets')"));
+  assert.ok(APP_HTML.includes('Rekonsiliasi Saldo User'));
+  assert.match(worker, /if \(path === '\/api\/admin\/wallet\/adjust' && method === 'POST'\)/);
+});
+
+test('Deposit, withdrawal and exchange journal, idempotency response and audit record commit in the same D1 batch', () => {
+  const depositStart = worker.indexOf("if (path === '/api/deposits' && method === 'POST')");
+  const withdrawalStart = worker.indexOf("if (path === '/api/withdrawals' && method === 'POST')");
+  const exchangeStart = worker.indexOf("if (path === '/api/exchange' && method === 'POST')");
+  const positionsStart = worker.indexOf("if (path === '/api/trading/positions' && method === 'GET')");
+  const depositRoute = worker.slice(depositStart, withdrawalStart);
+  const withdrawalRoute = worker.slice(withdrawalStart, exchangeStart);
+  const exchangeRoute = worker.slice(exchangeStart, positionsStart);
+  for (const [name, route] of [['deposit',depositRoute],['withdrawal',withdrawalRoute],['exchange',exchangeRoute]]) {
+    assert.ok(route.includes('await env.DB.batch(['), name + ' uses D1 batch');
+    assert.ok(route.includes("UPDATE idempotency_requests SET status='COMPLETED'"), name + ' completes idempotency in batch');
+    assert.ok(route.includes('INSERT INTO audit_logs'), name + ' logs audit in batch');
+    assert.doesNotMatch(route, /await completeIdempotency|await audit\(/, name + ' has no post-commit completion/audit');
+  }
+});
+
+test('Admin deposit and withdrawal decisions write their Owner-visible audit records in the same journal batch', () => {
+  const adminStart = worker.indexOf("if (path === '/api/admin/deposits' && method === 'GET')");
+  const overviewStart = worker.indexOf("if (path === '/api/admin/overview' && method === 'GET')");
+  const reviewRoutes = worker.slice(adminStart, overviewStart);
+  assert.ok(reviewRoutes.includes("'DEPOSIT_APPROVED'"));
+  assert.ok(reviewRoutes.includes("'DEPOSIT_REJECTED'"));
+  assert.ok(reviewRoutes.includes("'WITHDRAWAL_APPROVED'"));
+  assert.ok(reviewRoutes.includes("'WITHDRAWAL_REJECTED'"));
+  assert.ok(reviewRoutes.includes("INSERT INTO audit_logs"));
+  assert.doesNotMatch(reviewRoutes, /await audit\(env, user, `DEPOSIT_|await audit\(env, user, `WITHDRAWAL_/);
+});

@@ -638,13 +638,16 @@ async function routeApi(request, env, ctx) {
     if (ticket.response) return ticket.response;
     const id = uuid();
     try {
-      const statements = [];
-      if (firstBinding) statements.push(env.DB.prepare("UPDATE users SET bank=?,account_number=?,account_name=?,is_verified=0,updated_at=? WHERE id=? AND (account_number IS NULL OR account_number='')").bind(bank, accountNumber, accountName, new Date().toISOString(), user.id));
-      statements.push(env.DB.prepare("INSERT INTO deposit_requests(id,user_id,asset,amount_units,reference_note,method,proof_data_url) VALUES(?,?,'IDR',?,?,?,?)").bind(id, user.id, amount, note, method, proofDataUrl));
-      await env.DB.batch(statements);
       const result = { ok: true, id: id, status: 'PENDING', message: 'Deposit IDR tercatat. Admin akan memeriksa bukti transfer sebelum saldo ditambahkan.', accountBound: Boolean(firstBinding) };
-      await completeIdempotency(env, user.id, ticket, result);
-      await audit(env, user, 'DEPOSIT_REQUESTED', 'DEPOSIT', id, { asset: asset, amount: formatAssetUnits(asset, amount), method: method, proofSubmitted: true, firstBankBinding: Boolean(firstBinding) }, request);
+      const now = new Date().toISOString();
+      const auditDetails = { asset: asset, amount: formatAssetUnits(asset, amount), method: method, proofSubmitted: true, firstBankBinding: Boolean(firstBinding), request: auditRequestContext(request) };
+      const statements = [];
+      if (firstBinding) statements.push(env.DB.prepare("UPDATE users SET bank=?,account_number=?,account_name=?,is_verified=0,updated_at=? WHERE id=? AND (account_number IS NULL OR account_number='')").bind(bank, accountNumber, accountName, now, user.id));
+      statements.push(env.DB.prepare("INSERT INTO deposit_requests(id,user_id,asset,amount_units,reference_note,method,proof_data_url) VALUES(?,?,'IDR',?,?,?,?)").bind(id, user.id, amount, note, method, proofDataUrl));
+      statements.push(env.DB.prepare("UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=? WHERE user_id=? AND operation='deposit' AND idempotency_key=? AND status='PROCESSING' AND EXISTS(SELECT 1 FROM deposit_requests WHERE id=? AND user_id=?)").bind(JSON.stringify(result), now, user.id, ticket.key, id, user.id));
+      statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'DEPOSIT_REQUESTED','DEPOSIT',?,? WHERE EXISTS(SELECT 1 FROM deposit_requests WHERE id=? AND user_id=?)").bind(uuid(), user.id, id, JSON.stringify(auditDetails), id, user.id));
+      const batch = await env.DB.batch(statements);
+      if (!(batch[statements.length-2]?.meta?.changes > 0) || !(batch[statements.length-1]?.meta?.changes > 0)) throw new Error('Deposit request audit commit did not complete.');
       return json(result, 201);
     } catch (error) { await releaseIdempotency(env, user.id, ticket); throw error; }
   }
@@ -659,15 +662,16 @@ async function routeApi(request, env, ctx) {
     if (ticket.response) return ticket.response;
     const id = uuid();
     const now = new Date().toISOString();
-    const batch = await env.DB.batch([
-      env.DB.prepare("UPDATE wallets SET available_units=available_units-?,locked_units=locked_units+?,updated_at=? WHERE user_id=? AND asset='IDR' AND available_units>=?").bind(amount, amount, now, user.id, amount),
-      env.DB.prepare("INSERT INTO withdrawal_requests(id,user_id,asset,amount_units,destination) SELECT ?,?,'IDR',?,? WHERE changes()=1").bind(id, user.id, amount, destination),
-      env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'IDR','WITHDRAWAL_HOLD',?,?, 'WITHDRAWAL',?,?, 'Dana IDR ditahan menunggu persetujuan admin' WHERE changes()=1").bind(uuid(), user.id, -amount, amount, id, 'withdraw-hold-' + id)
-    ]);
-    if (!(batch[1]?.meta?.changes > 0)) { await releaseIdempotency(env, user.id, ticket); return fail('Saldo IDR tersedia tidak mencukupi.', 409, 'INSUFFICIENT_FUNDS'); }
     const result = { ok: true, id: id, status: 'PENDING', message: 'Penarikan IDR tercatat. Dana ditahan sampai keputusan admin.' };
-    await completeIdempotency(env, user.id, ticket, result);
-    await audit(env, user, 'WITHDRAWAL_REQUESTED', 'WITHDRAWAL', id, { asset: asset, amount: formatAssetUnits(asset, amount), destination: destination }, request);
+    const auditDetails = { asset: asset, amount: formatAssetUnits(asset, amount), destination: destination, request: auditRequestContext(request) };
+    const batch = await env.DB.batch([
+      env.DB.prepare("UPDATE wallets SET available_units=available_units-?,locked_units=locked_units+?,updated_at=? WHERE user_id=? AND asset='IDR' AND available_units>=? AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation='withdrawal' AND idempotency_key=? AND status='PROCESSING')").bind(amount, amount, now, user.id, amount, user.id, ticket.key),
+      env.DB.prepare("INSERT INTO withdrawal_requests(id,user_id,asset,amount_units,destination) SELECT ?,?,'IDR',?,? WHERE changes()=1").bind(id, user.id, amount, destination),
+      env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'IDR','WITHDRAWAL_HOLD',?,?, 'WITHDRAWAL',?,?, 'Dana IDR ditahan menunggu persetujuan admin' WHERE changes()=1").bind(uuid(), user.id, -amount, amount, id, 'withdraw-hold-' + id),
+      env.DB.prepare("UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=? WHERE user_id=? AND operation='withdrawal' AND idempotency_key=? AND status='PROCESSING' AND EXISTS(SELECT 1 FROM ledger WHERE reference_type='WITHDRAWAL' AND reference_id=? AND event_type='WITHDRAWAL_HOLD')").bind(JSON.stringify(result), now, user.id, ticket.key, id),
+      env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'WITHDRAWAL_REQUESTED','WITHDRAWAL',?,? WHERE EXISTS(SELECT 1 FROM ledger WHERE reference_type='WITHDRAWAL' AND reference_id=? AND event_type='WITHDRAWAL_HOLD')").bind(uuid(), user.id, id, JSON.stringify(auditDetails), id)
+    ]);
+    if (!(batch[1]?.meta?.changes > 0) || !(batch[2]?.meta?.changes > 0)) { await releaseIdempotency(env, user.id, ticket); return fail('Saldo IDR tersedia tidak mencukupi.', 409, 'INSUFFICIENT_FUNDS'); }
     return json(result, 201);
   }
   if (path === '/api/exchange' && method === 'POST') {
@@ -699,17 +703,6 @@ async function routeApi(request, env, ctx) {
     if (ticket.response) return ticket.response;
     const id = uuid();
     const now = new Date().toISOString();
-    const batch = await env.DB.batch([
-      env.DB.prepare(`UPDATE wallets SET available_units=available_units-?,updated_at=? WHERE user_id=? AND asset=? AND available_units>=?`).bind(fromUnits, now, user.id, fromAsset, fromUnits),
-      env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND changes()=1`).bind(toUnits, now, user.id, toAsset),
-      env.DB.prepare(`INSERT INTO exchange_trades(id,user_id,from_asset,to_asset,from_units,to_units,from_price_usdt,to_price_usdt,fee_units) SELECT ?,?,?,?,?,?,?,?,? WHERE changes()=1`).bind(id, user.id, fromAsset, toAsset, fromUnits, toUnits, fromPrice, toPrice, feeUnits),
-      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,?,'EXCHANGE_OUT',?,?,?,?,'Exchange debit tanpa biaya tersembunyi' WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, fromAsset, -fromUnits, 'EXCHANGE', id, `exchange-out-${id}`, id),
-      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,?,'EXCHANGE_IN',?,?,?,?,'Hasil konversi berdasarkan kurs ShariaEarn' WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, toAsset, toUnits, 'EXCHANGE', id, `exchange-in-${id}`, id)
-    ]);
-    if (!(batch[2]?.meta?.changes > 0)) {
-      await releaseIdempotency(env, user.id, ticket);
-      return fail('Saldo sumber tidak mencukupi atau transaksi gagal.', 409, 'INSUFFICIENT_FUNDS');
-    }
     const result = {
       ok: true, id, fromAsset, toAsset,
       from: formatAssetUnits(fromAsset, fromUnits), to: formatAssetUnits(toAsset, toUnits),
@@ -717,11 +710,21 @@ async function routeApi(request, env, ctx) {
       fee: formatAssetUnits(fromAsset, feeUnits), fromPrice, toPrice,
       exchangeRate: rateIdr, exchangeRateSource: rateSource
     };
-    await completeIdempotency(env, user.id, ticket, result);
-    await audit(env, user, 'EXCHANGE_EXECUTED', 'EXCHANGE', id, {
-      fromAsset, toAsset, from: result.from, to: result.to, fee: result.fee,
-      exchangeRate: rateIdr, exchangeRateSource: rateSource
-    }, request);
+    const auditDetails = { fromAsset, toAsset, from: result.from, to: result.to, fee: result.fee,
+      exchangeRate: rateIdr, exchangeRateSource: rateSource, request: auditRequestContext(request) };
+    const batch = await env.DB.batch([
+      env.DB.prepare(`UPDATE wallets SET available_units=available_units-?,updated_at=? WHERE user_id=? AND asset=? AND available_units>=? AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation='exchange' AND idempotency_key=? AND status='PROCESSING')`).bind(fromUnits, now, user.id, fromAsset, fromUnits, user.id, ticket.key),
+      env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND changes()=1`).bind(toUnits, now, user.id, toAsset),
+      env.DB.prepare(`INSERT INTO exchange_trades(id,user_id,from_asset,to_asset,from_units,to_units,from_price_usdt,to_price_usdt,fee_units) SELECT ?,?,?,?,?,?,?,?,? WHERE changes()=1`).bind(id, user.id, fromAsset, toAsset, fromUnits, toUnits, fromPrice, toPrice, feeUnits),
+      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,?,'EXCHANGE_OUT',?,?,?,?,'Exchange debit tanpa biaya tersembunyi' WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, fromAsset, -fromUnits, 'EXCHANGE', id, `exchange-out-${id}`, id),
+      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,?,'EXCHANGE_IN',?,?,?,?,'Hasil konversi berdasarkan kurs ShariaEarn' WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, toAsset, toUnits, 'EXCHANGE', id, `exchange-in-${id}`, id),
+      env.DB.prepare("UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=? WHERE user_id=? AND operation='exchange' AND idempotency_key=? AND status='PROCESSING' AND EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)").bind(JSON.stringify(result), now, user.id, ticket.key, id),
+      env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'EXCHANGE_EXECUTED','EXCHANGE',?,? WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)").bind(uuid(), user.id, id, JSON.stringify(auditDetails), id)
+    ]);
+    if (!(batch[2]?.meta?.changes > 0) || !(batch[5]?.meta?.changes > 0) || !(batch[6]?.meta?.changes > 0)) {
+      await releaseIdempotency(env, user.id, ticket);
+      return fail('Saldo sumber tidak mencukupi atau transaksi gagal.', 409, 'INSUFFICIENT_FUNDS');
+    }
     return json(result);
   }
   if (path === '/api/trading/positions' && method === 'GET') {
@@ -844,6 +847,33 @@ async function routeApi(request, env, ctx) {
 
   if (path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) {
     requireRole(user, path.startsWith('/api/admin/') ? ['admin'] : ['owner']);
+    if (path === '/api/owner/wallets' && method === 'GET') {
+      const rows = await env.DB.prepare(`SELECT u.id AS user_id,u.display_name,u.phone,w.asset,w.available_units,w.locked_units,
+        COALESCE(l.available_delta,0) AS ledger_available_units,COALESCE(l.locked_delta,0) AS ledger_locked_units,
+        COALESCE(l.ledger_entries,0) AS ledger_entries
+        FROM wallets w JOIN users u ON u.id=w.user_id
+        LEFT JOIN (SELECT user_id,asset,SUM(available_delta) AS available_delta,SUM(locked_delta) AS locked_delta,COUNT(*) AS ledger_entries
+          FROM ledger GROUP BY user_id,asset) l ON l.user_id=w.user_id AND l.asset=w.asset
+        WHERE u.role='user' ORDER BY u.display_name,w.asset LIMIT 2000`).all();
+      const wallets = (rows.results || []).map(row => {
+        const available = Number(row.available_units || 0), locked = Number(row.locked_units || 0);
+        const ledgerAvailable = Number(row.ledger_available_units || 0), ledgerLocked = Number(row.ledger_locked_units || 0);
+        return {
+          userId: row.user_id, displayName: row.display_name, phone: row.phone, asset: row.asset,
+          available: formatAssetUnits(row.asset, available), locked: formatAssetUnits(row.asset, locked),
+          ledgerAvailable: formatAssetUnits(row.asset, ledgerAvailable), ledgerLocked: formatAssetUnits(row.asset, ledgerLocked),
+          availableDiff: formatAssetUnits(row.asset, available-ledgerAvailable),
+          lockedDiff: formatAssetUnits(row.asset, locked-ledgerLocked),
+          synchronized: available===ledgerAvailable && locked===ledgerLocked,
+          ledgerEntries: Number(row.ledger_entries || 0)
+        };
+      });
+      return json({ ok: true, wallets, summary: {
+        users: new Set(wallets.map(row => row.userId)).size,
+        walletRows: wallets.length,
+        discrepancies: wallets.filter(row => !row.synchronized).length
+      }});
+    }
     if (path === '/api/owner/activity' && method === 'GET') {
       requireRole(user, ['owner']);
       const url = new URL(request.url);
@@ -1047,19 +1077,28 @@ async function routeApi(request, env, ctx) {
       const status = action.toUpperCase() === 'APPROVE' ? 'APPROVED' : 'REJECTED';
       const now = new Date().toISOString();
       if (status === 'APPROVED') {
+      const auditDetails = { userId: row.user_id, asset: row.asset, amount: formatAssetUnits(row.asset, row.amount_units), note, request: auditRequestContext(request) };
+      if (status === 'APPROVED') {
         const batch = await env.DB.batch([
           env.DB.prepare(`UPDATE deposit_requests SET status='APPROVED',reviewed_by=?,reviewed_at=?,review_note=? WHERE id=? AND status='PENDING'`).bind(user.id, now, note, id),
           env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND changes()=1`).bind(row.amount_units, now, row.user_id, row.asset),
           env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
             SELECT ?,?,?,'DEPOSIT_CREDIT',?,'DEPOSIT',?,?,? WHERE changes()=1`)
-            .bind(uuid(), row.user_id, row.asset, row.amount_units, id, `deposit-credit-${id}`, note || 'Deposit disetujui admin')
+            .bind(uuid(), row.user_id, row.asset, row.amount_units, id, `deposit-credit-${id}`, note || 'Deposit disetujui admin'),
+          env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
+            SELECT ?,?, 'DEPOSIT_APPROVED','DEPOSIT',?,? WHERE EXISTS(SELECT 1 FROM ledger WHERE reference_type='DEPOSIT' AND reference_id=? AND event_type='DEPOSIT_CREDIT')`)
+            .bind(uuid(), user.id, id, JSON.stringify(auditDetails), id)
         ]);
-        if (!(batch[0]?.meta?.changes > 0)) return fail('Deposit sudah diproses.', 409);
+        if (!(batch[0]?.meta?.changes > 0) || !(batch[2]?.meta?.changes > 0) || !(batch[3]?.meta?.changes > 0)) return fail('Deposit sudah diproses atau jurnal saldo tidak lengkap.', 409);
       } else {
-        const changed = await env.DB.prepare(`UPDATE deposit_requests SET status='REJECTED',reviewed_by=?,reviewed_at=?,review_note=? WHERE id=? AND status='PENDING'`).bind(user.id, now, note, id).run();
-        if (!(changed.meta?.changes > 0)) return fail('Deposit sudah diproses.', 409);
+        const batch = await env.DB.batch([
+          env.DB.prepare(`UPDATE deposit_requests SET status='REJECTED',reviewed_by=?,reviewed_at=?,review_note=? WHERE id=? AND status='PENDING'`).bind(user.id, now, note, id),
+          env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
+            SELECT ?,?,'DEPOSIT_REJECTED','DEPOSIT',?,? WHERE EXISTS(SELECT 1 FROM deposit_requests WHERE id=? AND status='REJECTED' AND reviewed_by=?)`)
+            .bind(uuid(), user.id, id, JSON.stringify(auditDetails), id, user.id)
+        ]);
+        if (!(batch[0]?.meta?.changes > 0) || !(batch[1]?.meta?.changes > 0)) return fail('Deposit sudah diproses.', 409);
       }
-      await audit(env, user, `DEPOSIT_${status}`, 'DEPOSIT', id, { userId: row.user_id, asset: row.asset, amount: formatAssetUnits(row.asset, row.amount_units), note }, request);
       return json({ ok: true, status });
     }
     const withdrawalAction = path.match(/^\/api\/admin\/withdrawals\/([0-9a-f-]+)\/(approve|reject)$/i);
@@ -1070,6 +1109,7 @@ async function routeApi(request, env, ctx) {
       const row = await env.DB.prepare(`SELECT user_id,asset,amount_units FROM withdrawal_requests WHERE id=? AND status='PENDING'`).bind(id).first();
       if (!row) return fail('Withdrawal tidak ditemukan atau sudah diproses.', 404);
       const now = new Date().toISOString();
+      const auditDetails = { userId: row.user_id, asset: row.asset, amount: formatAssetUnits(row.asset, row.amount_units), note, request: auditRequestContext(request) };
       if (action.toUpperCase() === 'APPROVE') {
         const batch = await env.DB.batch([
           env.DB.prepare(`UPDATE withdrawal_requests SET status='APPROVED',reviewed_by=?,reviewed_at=?,review_note=?
@@ -1079,9 +1119,12 @@ async function routeApi(request, env, ctx) {
             .bind(row.amount_units, now, row.user_id, row.asset),
           env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note)
             SELECT ?,?,?,'WITHDRAWAL_SETTLED',0,?,'WITHDRAWAL',?,?,? WHERE changes()=1`)
-            .bind(uuid(), row.user_id, row.asset, -row.amount_units, id, `withdraw-settle-${id}`, note || 'Penarikan disetujui untuk diproses manual')
+            .bind(uuid(), row.user_id, row.asset, -row.amount_units, id, `withdraw-settle-${id}`, note || 'Penarikan disetujui untuk diproses manual'),
+          env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
+            SELECT ?,?,'WITHDRAWAL_APPROVED','WITHDRAWAL',?,? WHERE EXISTS(SELECT 1 FROM ledger WHERE reference_type='WITHDRAWAL' AND reference_id=? AND event_type='WITHDRAWAL_SETTLED')`)
+            .bind(uuid(), user.id, id, JSON.stringify(auditDetails), id)
         ]);
-        if (!(batch[0]?.meta?.changes > 0)) return fail('Withdrawal sudah diproses atau saldo terkunci tidak konsisten.', 409);
+        if (!(batch[0]?.meta?.changes > 0) || !(batch[2]?.meta?.changes > 0) || !(batch[3]?.meta?.changes > 0)) return fail('Withdrawal sudah diproses atau saldo terkunci tidak konsisten.', 409);
       } else {
         const batch = await env.DB.batch([
           env.DB.prepare(`UPDATE withdrawal_requests SET status='REJECTED',reviewed_by=?,reviewed_at=?,review_note=?
@@ -1092,11 +1135,13 @@ async function routeApi(request, env, ctx) {
             .bind(row.amount_units, row.amount_units, now, row.user_id, row.asset),
           env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note)
             SELECT ?,?,?,'WITHDRAWAL_RELEASE',?,?,'WITHDRAWAL',?,?,? WHERE changes()=1`)
-            .bind(uuid(), row.user_id, row.asset, row.amount_units, -row.amount_units, id, `withdraw-release-${id}`, note || 'Penarikan ditolak, dana dikembalikan')
+            .bind(uuid(), row.user_id, row.asset, row.amount_units, -row.amount_units, id, `withdraw-release-${id}`, note || 'Penarikan ditolak, dana dikembalikan'),
+          env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
+            SELECT ?,?,'WITHDRAWAL_REJECTED','WITHDRAWAL',?,? WHERE EXISTS(SELECT 1 FROM ledger WHERE reference_type='WITHDRAWAL' AND reference_id=? AND event_type='WITHDRAWAL_RELEASE')`)
+            .bind(uuid(), user.id, id, JSON.stringify(auditDetails), id)
         ]);
-        if (!(batch[0]?.meta?.changes > 0)) return fail('Withdrawal sudah diproses atau saldo terkunci tidak konsisten.', 409);
+        if (!(batch[0]?.meta?.changes > 0) || !(batch[2]?.meta?.changes > 0) || !(batch[3]?.meta?.changes > 0)) return fail('Withdrawal sudah diproses atau saldo terkunci tidak konsisten.', 409);
       }
-      await audit(env, user, `WITHDRAWAL_${action.toUpperCase() === 'APPROVE' ? 'APPROVED' : 'REJECTED'}`, 'WITHDRAWAL', id, { userId: row.user_id, asset: row.asset, amount: formatAssetUnits(row.asset, row.amount_units), note }, request);
       return json({ ok: true, status: action.toUpperCase() === 'APPROVE' ? 'APPROVED' : 'REJECTED', note: 'Persetujuan hanya memperbarui ledger internal. Pengiriman dana eksternal tetap manual.' });
     }
     if (path === '/api/admin/positions' && method === 'GET') {
@@ -1114,20 +1159,27 @@ async function routeApi(request, env, ctx) {
       const ticket = await beginIdempotency(env, user.id, 'admin-wallet-adjust', request, { targetId, asset, delta, note });
       if (ticket.response) return ticket.response;
       const now = new Date().toISOString();
+      const result = { ok: true };
+      const ledgerKey = 'admin-adjust-' + ticket.key;
+      const auditDetails = { asset, delta: formatAssetUnits(asset, delta), note, request: auditRequestContext(request) };
       const batch = await env.DB.batch([
-        env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND available_units+?>=0`)
-          .bind(delta, now, targetId, asset, delta),
+        env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND available_units+?>=0 AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation='admin-wallet-adjust' AND idempotency_key=? AND status='PROCESSING')`)
+          .bind(delta, now, targetId, asset, delta, user.id, ticket.key),
         env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
           SELECT ?,?,?,'ADMIN_ADJUSTMENT',?,'ADMIN',?,?,? WHERE changes()=1`)
-          .bind(uuid(), targetId, asset, delta, user.id, `admin-adjust-${uuid()}`, note)
+          .bind(uuid(), targetId, asset, delta, user.id, ledgerKey, note),
+        env.DB.prepare(`UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=?
+          WHERE user_id=? AND operation='admin-wallet-adjust' AND idempotency_key=? AND status='PROCESSING'
+          AND EXISTS(SELECT 1 FROM ledger WHERE user_id=? AND idempotency_key=? AND event_type='ADMIN_ADJUSTMENT')`)
+          .bind(JSON.stringify(result), now, user.id, ticket.key, targetId, ledgerKey),
+        env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
+          SELECT ?,?,'WALLET_ADJUSTED','USER',?,? WHERE EXISTS(SELECT 1 FROM ledger WHERE user_id=? AND idempotency_key=? AND event_type='ADMIN_ADJUSTMENT')`)
+          .bind(uuid(), user.id, targetId, JSON.stringify(auditDetails), targetId, ledgerKey)
       ]);
-      if (!(batch[0]?.meta?.changes > 0)) {
+      if (!(batch[0]?.meta?.changes > 0) || !(batch[1]?.meta?.changes > 0) || !(batch[2]?.meta?.changes > 0) || !(batch[3]?.meta?.changes > 0)) {
         await releaseIdempotency(env, user.id, ticket);
-        return fail('Penyesuaian gagal. User/aset tidak ditemukan atau saldo tidak mencukupi.', 409);
+        return fail('Penyesuaian gagal. User/aset tidak ditemukan, saldo tidak mencukupi, atau jurnal audit tidak lengkap.', 409);
       }
-      const result = { ok: true };
-      await completeIdempotency(env, user.id, ticket, result);
-      await audit(env, user, 'WALLET_ADJUSTED', 'USER', targetId, { asset, delta: formatAssetUnits(asset, delta), note }, request);
       return json(result);
     }
     if(path.startsWith('/api/owner/deposits/')&&path.endsWith('/proof')&&method==='GET'){requireRole(user,['owner']);const id=path.split('/')[4];if(!/^[0-9a-f-]{36}$/i.test(id))return fail('ID deposit tidak valid.',400);const p=await env.DB.prepare('SELECT proof_data_url,status FROM deposit_requests WHERE id=? LIMIT 1').bind(id).first();if(!p?.proof_data_url)return fail('Bukti transfer tidak ditemukan.',404,'PROOF_NOT_FOUND');await audit(env,user,'DEPOSIT_PROOF_VIEWED','DEPOSIT',id,{scope:'owner',status:p.status},request);return json({ok:true,status:p.status,proofDataUrl:p.proof_data_url});}
