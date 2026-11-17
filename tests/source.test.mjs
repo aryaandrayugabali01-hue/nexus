@@ -509,9 +509,9 @@ test('NEXUS favicon, brand mark and PWA icon use the same artwork', async () => 
   const favicon = await readFile(new URL('../public/favicon.svg', import.meta.url), 'utf8');
   const faviconMarker = 'const FAVICON = `';
   const start = worker.indexOf(faviconMarker);
-  const end = worker.indexOf('`; ', start);
+  const end = worker.indexOf('`;', start);
   const fallback = worker.slice(start + faviconMarker.length, end >= 0 ? end : worker.indexOf('`;', start));
-  const normalizeSvg = value => String(value).replace(/\\s+/g, '');
+  const normalizeSvg = value => String(value).replace(/\s+/g, '');
   assert.ok(start >= 0, 'Worker fallback favicon must exist');
   assert.equal(normalizeSvg(fallback), normalizeSvg(favicon));
   assert.match(APP_HTML, /<symbol id="nx-logo-mark"/);
