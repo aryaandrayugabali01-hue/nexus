@@ -81,7 +81,7 @@ test('Owner transaction table shows approval time, city, recorded IP and modal p
   assert.match(ui, /IP User/);
   assert.match(ui, /IP Admin penyetuju/);
   assert.match(ui, /esc\(userIp\)/);
-  assert.match(ui, /esc\(reviewerIp\)/);
+  assert.match(ui, /esc\(adminIp\)/);
   assert.match(ui, /showOwnerProofModal\(proofData\.proofDataUrl/);
   assert.match(ui, /owner-proof-modal-backdrop/);
   assert.match(ui, /data-owner-proof-close/);
