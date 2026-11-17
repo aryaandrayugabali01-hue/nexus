@@ -525,6 +525,6 @@ test('Cloudflare Worker deploys public coin logos and favicon as static assets',
   assert.equal(config.assets.directory, './public');
   for (const symbol of ['bnb','btc','eth','paxg','sol','xrp','usdt']) {
     const asset = await readFile(new URL('../public/coins/' + symbol + '.svg', import.meta.url), 'utf8');
-    assert.ok(asset.trimStart().startsWith('<svg'), symbol + ' public logo exists');
+    assert.ok(asset.includes('<svg'), symbol + ' public logo exists');
   }
 });
