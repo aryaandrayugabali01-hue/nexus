@@ -14,6 +14,7 @@ const inviteSchema = await readFile(new URL('../migrations/0007_invite_codes.sql
 const marketModule = await readFile(new URL('../src/market-data.js', import.meta.url), 'utf8');
 const auditTraceSchema = await readFile(new URL('../migrations/0009_audit_entity_lookup.sql', import.meta.url), 'utf8');
 const notificationSchema = await readFile(new URL('../migrations/0011_user_notifications.sql', import.meta.url), 'utf8');
+const tradeRateLimitSchema = await readFile(new URL('../migrations/0012_trade_open_rate_limit.sql', import.meta.url), 'utf8');
 
 test('Nexus identity and independent Worker/D1 configuration', async () => {
   const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
@@ -283,4 +284,34 @@ test('Trade opened and settled events create deduplicated persistent User notifi
   assert.match(worker, /Trade Dibuka/);
   assert.match(worker, /Trade Profit/);
   assert.match(worker, /TRADE_SETTLEMENT/);
+});
+
+
+test('Trade audit parity: Home asset selection, pending confirmation, order book order and 15-second refresh', () => {
+  assert.match(APP_HTML, /data-page="trade" data-symbol="PAXG"/);
+  assert.match(APP_HTML, /data-page="trade" data-symbol="BTC"/);
+  assert.match(APP_HTML, /data-page="trade" data-symbol="ETH"/);
+  assert.match(APP_HTML, /Pengajuan Trade Diterima/);
+  assert.match(APP_HTML, /TRANSAKSI SEDANG DIPROSES/);
+  assert.match(APP_HTML, /tradeMarketRequestId/);
+  assert.match(APP_HTML, /15000/);
+  assert.match(marketModule, /asks: validOrderRows\(depth\.asks, 'Binance'\)/);
+  assert.match(marketModule, /asks: validOrderRows\(book\.asks, 'Kraken'\)/);
+  assert.match(APP_HTML, /Jumlah \('\+esc\(state\.symbol\)\+'\)/);
+});
+
+test('Trade API enforces 30 opening requests per User within 60 seconds', () => {
+  assert.match(tradeRateLimitSchema, /CREATE TABLE IF NOT EXISTS trade_open_rate_limits/);
+  assert.match(worker, /async function consumeTradeOpenRateLimit/);
+  assert.match(worker, /hits <= 30/);
+  assert.match(worker, />= 60000/);
+  assert.match(worker, /TRADE_RATE_LIMITED/);
+  assert.match(worker, /consumeTradeOpenRateLimit\(env, user\.id\)/);
+});
+
+test('Trade settlement remains Admin-only and transaction history returns 50 latest rows', () => {
+  assert.match(worker, /if \(path === '\/api\/admin\/trades' && method === 'GET'\) \{\s*requireRole\(user, \['admin'\]\)/);
+  assert.match(worker, /if \(tradeSettlement && method === 'POST'\) \{\s*requireRole\(user, \['admin'\]\)/);
+  assert.match(worker, /return json\(\{ ok: true, transactions \}\);/);
+  assert.match(worker, /transactions\.slice\(0, 50\)/);
 });
