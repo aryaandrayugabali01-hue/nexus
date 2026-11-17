@@ -52,7 +52,7 @@ export const APP_HTML = `<!doctype html>
 .nx-ticker-item em{font-style:normal}
 @keyframes nx-market-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .nx-market-list{border-top:1px solid rgba(119,153,130,.15)}
-.nx-market-row{display:flex;align-items:center;gap:10px;min-height:88px;padding:11px 2px;border-bottom:1px solid rgba(119,153,130,.14)}
+.nx-market-row{display:flex;align-items:center;gap:10px;min-height:88px;padding:11px 2px;border-bottom:1px solid rgba(119,153,130,.14)}.nx-market-row.is-tradable{width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border-left:0;border-right:0;border-top:0;border-radius:0;cursor:pointer}
 .nx-token{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:50%;background:rgba(183,48,60,.18);color:#f17880;font-size:11px;font-weight:900}
 .nx-token.is-usdt{background:rgba(5,156,112,.16);color:#20d69f}
 .nx-market-name{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
@@ -273,7 +273,7 @@ body.trade-page-active .navbtn.active{background:transparent;color:#19d49a}
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 function portalFromPath(pathname,search){const path=String(pathname||'/').replace(/\\/+$/,'')||'/';const params=new URLSearchParams(search||'');if(path==='/admin'||path==='/admin/login'||params.has('admin'))return 'admin';if(path==='/owner'||path==='/owner/login'||params.has('owner'))return 'owner';return 'user';}
-const state={user:null,page:'home',systemPaused:false,systemPauseReason:'',wallet:[],walletTotalIdr:null,market:[],marketLive:false,marketStale:false,marketSource:'',marketUpdatedAt:'',positions:[],transactions:[],txTab:'deposit',txSearch:'',txFilter:'all',showPhone:false,showBankAccount:false,tab:'login',portal:portalFromPath(location.pathname,location.search),registerStep:'phone',registerPhone:'',ownerActivityType:'all',ownerActivityOffset:0,ownerActivitySearch:'',ownerActivityFrom:'',ownerActivityTo:'',margin:'10',symbol:'PAXG',side:'SHORT',leverage:5,tradeQuantity:'0,5',tradeMultiplier:0.01,tradeManualMultiplier:'0,01',tradePeriod:'1m',tradeMarket:null,tradeMarketError:'',tradeMarketLoading:false,tradeMarketKey:'',tradeMarketTimer:null,tradeConfirm:null,tradeResult:null,tradeBusy:false,exchangeFrom:'IDR',exchangeAmount:'',exchangeUseAll:false,exchangeRate:null,exchangeRateSource:'',exchangeRateUpdatedAt:'',admin:{},adminInviteCode:'',notifications:[],notificationsUnread:0,notificationsError:'',notificationsOpen:false,busy:false};
+const state={user:null,page:'home',systemPaused:false,systemPauseReason:'',wallet:[],walletTotalIdr:null,market:[],marketLive:false,marketStale:false,marketSource:'',marketUpdatedAt:'',positions:[],transactions:[],txTab:'deposit',txSearch:'',txFilter:'all',showPhone:false,showBankAccount:false,tab:'login',portal:portalFromPath(location.pathname,location.search),registerStep:'phone',registerPhone:'',ownerActivityType:'all',ownerActivityOffset:0,ownerActivitySearch:'',ownerActivityFrom:'',ownerActivityTo:'',margin:'10',symbol:'PAXG',side:'SHORT',leverage:5,tradeQuantity:'0,5',tradeMultiplier:0.01,tradeManualMultiplier:'0,01',tradePeriod:'1m',tradeMarket:null,tradeMarketError:'',tradeMarketLoading:false,tradeMarketKey:'',tradeMarketRequestId:0,tradeMarketTimer:null,tradeConfirm:null,tradeResult:null,tradeBusy:false,exchangeFrom:'IDR',exchangeAmount:'',exchangeUseAll:false,exchangeRate:null,exchangeRateSource:'',exchangeRateUpdatedAt:'',admin:{},adminInviteCode:'',notifications:[],notificationsUnread:0,notificationsError:'',notificationsOpen:false,busy:false};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=(n,d=2)=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
 const key=()=>crypto.randomUUID();
@@ -289,9 +289,10 @@ function tradeBalance(){const row=state.wallet.find(x=>x.asset==='USDT');return 
 function updateTradeOpenButton(){const b=$('#open-trade');const q=tradeNumber(state.tradeQuantity),m=state.tradeMultiplier===-1?tradeNumber(state.tradeManualMultiplier):Number(state.tradeMultiplier),p=Number(state.tradeMarket?.price||0),required=q>0&&m>=0.01&&p>0?Math.round(q*tradeTanganSize(state.symbol)*p/m*10000)/10000:0,sufficient=q>0&&q<=1000000&&m>=0.01&&m<=1000000&&required>0&&required<=tradeBalance()&&tradeBalance()>=5&&state.tradeMarket&&!state.tradeMarket.stale;if(b)b.disabled=!sufficient;const requiredLabel=$('#trade-required');if(requiredLabel)requiredLabel.textContent='Required: '+(required>0?money(required,4)+' USDT':'— USDT');const marginPreview=$('#trade-margin-preview');if(marginPreview)marginPreview.textContent=money(required,4)+' USDT';const quantityPreview=$('#trade-quantity-preview');if(quantityPreview)quantityPreview.textContent=money(q*tradeTanganSize(state.symbol),8)+' '+state.symbol;}
 async function loadTradeMarket(force=false){
  const symbol=state.symbol,period=state.tradePeriod,key=symbol+':'+period;
- if(state.tradeMarketLoading)return;
- if(!force&&state.tradeMarketKey===key)return;
- const sameMarket=state.tradeMarketKey===key;
+ if(!force&&state.tradeMarketKey===key&&state.tradeMarket)return;
+ const requestId=Number(state.tradeMarketRequestId||0)+1;
+ state.tradeMarketRequestId=requestId;
+ const sameMarket=state.tradeMarketKey===key&&Boolean(state.tradeMarket);
  state.tradeMarketKey=key;
  if(!sameMarket)state.tradeMarket=null;
  state.tradeMarketError='';state.tradeMarketLoading=true;
@@ -303,19 +304,21 @@ async function loadTradeMarket(force=false){
  render();
  try{
   const result=await api('/api/market?symbol='+encodeURIComponent(symbol)+'&interval='+encodeURIComponent(period));
-  if(state.page!=='trade'||state.symbol!==symbol||state.tradePeriod!==period)return;
+  if(requestId!==state.tradeMarketRequestId||state.page!=='trade'||state.symbol!==symbol||state.tradePeriod!==period)return;
   const data=result.data;
   if(!data||!Number.isFinite(Number(data.price))||Number(data.price)<=0||!Array.isArray(data.candles)||data.candles.length<2||!Array.isArray(data.asks)||!data.asks.length||!Array.isArray(data.bids)||!data.bids.length)throw new Error('Data candle atau order book live belum lengkap.');
   state.tradeMarket=data;state.tradeMarketError='';
  }catch(error){
-  if(state.page==='trade'&&state.symbol===symbol&&state.tradePeriod===period){
+  if(requestId===state.tradeMarketRequestId&&state.page==='trade'&&state.symbol===symbol&&state.tradePeriod===period){
    if(state.tradeMarket)state.tradeMarket={...state.tradeMarket,stale:true};
    else state.tradeMarket=null;
    state.tradeMarketError=error.message||'Data pasar live tidak tersedia.';
   }
  }finally{
-  state.tradeMarketLoading=false;
-  if(state.page==='trade')render();
+  if(requestId===state.tradeMarketRequestId){
+   state.tradeMarketLoading=false;
+   if(state.page==='trade')render();
+  }
  }
 }
 function tradeCandleSvg(candles,currentPrice=0){
@@ -352,7 +355,7 @@ function tradeConfirmationModal(){
 function tradeResultModal(){
  const r=state.tradeResult;if(!r)return '';const status=String(r.status||'').toUpperCase(),pending=status==='OPEN'||status==='PENDING';
  const entry=Number(r.entryPrice||r.entry_price||0),exit=Number(r.exitPrice||r.exit_price||0);
- return '<div class="nx-trade-modal-backdrop"><section class="nx-trade-modal nx-trade-result" role="dialog" aria-modal="true"><div class="nx-trade-result-icon">✓</div><h3>Trade Selesai</h3><div class="nx-trade-result-box"><b>'+(pending?'TRANSAKSI SEDANG DI PROSES':'STATUS TRANSAKSI: '+esc(status||'TIDAK DIKETAHUI'))+'</b><div><span>Harga Masuk</span><strong>'+(entry>0?money(entry,4)+' USDT':'—')+'</strong></div><div><span>Harga Keluar</span><strong>'+(exit>0?money(exit,4)+' USDT':'Menunggu...')+'</strong></div></div><p class="nx-trade-result-note">Silahkan Simpan tangkapan layar ini</p><button type="button" data-trade-result-close>Tutup</button></section></div>';
+ return '<div class="nx-trade-modal-backdrop"><section class="nx-trade-modal nx-trade-result" role="dialog" aria-modal="true"><div class="nx-trade-result-icon">'+(pending?'◷':'✓')+'</div><h3>'+(pending?'Pengajuan Trade Diterima':'Trade Selesai')+'</h3><div class="nx-trade-result-box"><b>'+(pending?'TRANSAKSI SEDANG DIPROSES':'STATUS TRANSAKSI: '+esc(status||'TIDAK DIKETAHUI'))+'</b><div><span>Harga Masuk</span><strong>'+(entry>0?money(entry,4)+' USDT':'—')+'</strong></div><div><span>Harga Keluar</span><strong>'+(exit>0?money(exit,4)+' USDT':'Menunggu...')+'</strong></div></div><p class="nx-trade-result-note">Simpan tangkapan layar ini sebagai bukti pengajuan.</p><button type="button" data-trade-result-close>Tutup</button></section></div>';
 }
 function tradeView(){
  const m=state.tradeMarket,price=Number(m?.price||0),quantity=tradeNumber(state.tradeQuantity),multiplier=state.tradeMultiplier===-1?tradeNumber(state.tradeManualMultiplier):Number(state.tradeMultiplier),size=tradeTanganSize(state.symbol),balance=tradeBalance();
@@ -448,7 +451,9 @@ function homeView(){
   const m=byBase[symbol];if(!m)return '';
   const change=Number(m.change24h||0),up=change>=0,d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;
   const path=up?'M2 17 L12 13 L22 15 L32 9 L42 7 L52 3':'M2 3 L12 8 L22 10 L32 8 L42 15 L52 19';
-  return '<div class="nx-market-row"><span class="nx-token '+(symbol==='USDT'?'is-usdt':'')+'">'+(symbol==='PAXG'?'PAX':symbol==='USDT'?'USD':symbol)+'</span><span class="nx-market-name"><b>'+esc(meta[symbol][0])+'</b><small>Vol '+meta[symbol][1]+'</small></span><svg class="nx-market-spark" viewBox="0 0 56 22" aria-hidden="true"><path d="'+path+'" fill="none" stroke="'+(up?'#18d69b':'#f12655')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nx-market-price"><b>$'+usd(m.price,d)+'</b><small class="'+(up?'up':'down')+'">'+(up?'+':'')+usd(change,2)+'%</small></span><span class="nx-market-arrow">›</span></div>';
+  const content='<span class="nx-token '+(symbol==='USDT'?'is-usdt':'')+'">'+(symbol==='PAXG'?'PAX':symbol==='USDT'?'USD':symbol)+'</span><span class="nx-market-name"><b>'+esc(meta[symbol][0])+'</b><small>Vol '+meta[symbol][1]+'</small></span><svg class="nx-market-spark" viewBox="0 0 56 22" aria-hidden="true"><path d="'+path+'" fill="none" stroke="'+(up?'#18d69b':'#f12655')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nx-market-price"><b>$'+usd(m.price,d)+'</b><small class="'+(up?'up':'down')+'">'+(up?'+':'')+usd(change,2)+'%</small></span><span class="nx-market-arrow">›</span>';
+  const canTrade=['PAXG','BTC','ETH'].includes(symbol);
+  return canTrade?'<button type="button" class="nx-market-row is-tradable" data-page="trade" data-symbol="'+symbol+'" aria-label="Buka Trade '+symbol+'/USDT">'+content+'</button>':'<div class="nx-market-row">'+content+'</div>';
  }).join('');
  const ticker=order.map(function(symbol){const m=byBase[symbol];if(!m)return '';const change=Number(m.change24h||0),d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;return '<span class="nx-ticker-item"><b>'+symbol+'</b> $'+usd(m.price,d)+' <em class="'+(change>=0?'up':'down')+'">'+(change>=0?'+':'')+usd(change,2)+'%</em></span>';}).join('');
  const source=state.marketLive?(state.marketStale?'SNAPSHOT TERAKHIR':'LIVE · '+esc(state.marketSource||'Market')):'DATA PASAR BELUM TERSEDIA';
