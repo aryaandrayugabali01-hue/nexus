@@ -76,7 +76,7 @@ test('User destinations and existing User API paths remain present', () => {
   for (const page of ['deposit','exchange','withdraw','transactions','trade','profile']) {
     assert.ok(ui.includes('data-page="' + page + '"') || ui.includes('data-nav="' + page + '"'), 'missing User destination ' + page);
   }
-  for (const route of ['/api/wallet','/api/transactions','/api/notifications','/api/exchange','/api/withdrawals','/api/trading/open','/api/profile/password']) {
+  for (const route of ['/api/wallet','/api/transactions','/api/notifications','/api/exchange','/api/withdrawals','/api/trade/open','/api/profile/password']) {
     assert.ok(ui.includes(route), 'missing User API integration ' + route);
   }
 });

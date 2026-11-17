@@ -53,7 +53,7 @@ No schema migration was required. Existing migration 0006 controls first-deposit
 ## Verification performed
 
 - npm run check: passed; JavaScript syntax validated and compressed source snapshots regenerated.
-- npm test: 127 tests passed, 0 failed.
+- npm test: 128 tests passed, 0 failed.
 - Added UI regression tests for Deposit preset targeting, background refresh preservation, secure idempotency fingerprint, submission lock, account verification display, and existing User destinations.
 - Added runtime tests for first-deposit binding and batch writes, same-key replay without a second batch, changed bank details rejected under the same key, and below-minimum/invalid image rejection.
 - Existing tests cover User auth, wallet resilience, transaction history, notifications, market providers, Trade, and role separation.
