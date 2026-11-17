@@ -26,7 +26,11 @@ test('User form refresh preserves entered data; Admin and Owner polling avoids f
   assert.match(refresh, /const hasUnsavedFormInput=form=>Boolean\(form&&Array\.from\(form\.querySelectorAll/);
   assert.match(refresh, /const deferBackgroundRender=\(\)=>Boolean\(options\.background/);
   assert.equal((refresh.match(/if\(!deferBackgroundRender\(\)\)render\(\);/g) || []).length, 2);
-  assert.match(ui, /refresh\(\{background:true\}\)\.catch\(\(\)=>\{\}\)/);
+  const backgroundPoll = ui.slice(ui.indexOf('boot();window.setInterval'));
+  assert.ok(backgroundPoll.length > 0, 'role notification polling must be installed');
+  assert.match(backgroundPoll, /pollAdminTransactionNotifications/);
+  assert.match(backgroundPoll, /pollOwnerTransactionNotifications/);
+  assert.doesNotMatch(backgroundPoll, /refresh\(/, 'background polling must not reload account views');
   assert.match(refresh, /state\.page==='deposit'&&hasUnsavedFormInput\(document\.querySelector\('#deposit-form'\)\)/);
   assert.match(refresh, /state\.page==='withdraw'&&hasUnsavedFormInput\(document\.querySelector\('#withdraw-form'\)\)/);
 });
@@ -56,7 +60,7 @@ test('backend deposit idempotency binds the first-deposit account fields and val
 
 test('User form submissions are locked against duplicate submit and unlock on failure', () => {
   assert.match(ui, /formSubmitBusy:false/);
-  const handler = blockBetween(ui, "document.addEventListener('submit',async e=>", "\nboot();setInterval");
+  const handler = blockBetween(ui, "document.addEventListener('submit',async e=>", "\nboot();window.setInterval");
   assert.match(handler, /if\(state\.formSubmitBusy\)return/);
   assert.match(handler, /state\.formSubmitBusy=true/);
   assert.match(handler, /finally\{state\.formSubmitBusy=false/);
@@ -98,7 +102,7 @@ test('Deposit failure keeps the entered form and selected file; navigation occur
   assert.ok(handler.indexOf("await api('/api/deposits'") > handler.indexOf('const proofDataUrl=await compressDepositProof(proofFile)'));
   assert.ok(handler.indexOf("await api('/api/deposits'") < handler.indexOf("state.page='transactions'"));
   assert.doesNotMatch(handler, /f\.reset\(\)/);
-  const submit = blockBetween(ui, "document.addEventListener('submit',async e=>", '\nboot();setInterval');
+  const submit = blockBetween(ui, "document.addEventListener('submit',async e=>", '\nboot();window.setInterval');
   assert.match(submit, /catch\(err\)\{toast\(err\.message\)\}finally\{/);
   assert.match(submit, /if\(state\.formSubmitBusy\)return/);
 });
