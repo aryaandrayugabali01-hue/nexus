@@ -21,7 +21,7 @@ test('Deposit preset resolves its amount input from the owning form', () => {
   assert.match(deposit, /type="number" inputmode="numeric" pattern="\[0-9\]\+" min="2000000"/);
 });
 
-test('background refresh preserves dirty Deposit and Withdrawal forms', () => {
+test('User form refresh preserves entered data; Admin and Owner polling avoids full-page refresh', () => {
   const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
   assert.match(refresh, /const hasUnsavedFormInput=form=>Boolean\(form&&Array\.from\(form\.querySelectorAll/);
   assert.match(refresh, /const deferBackgroundRender=\(\)=>Boolean\(options\.background/);
