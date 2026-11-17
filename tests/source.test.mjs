@@ -333,11 +333,14 @@ test('Trade opening and settlement commit wallet, ledger, notification, audit an
   const settleRoute = worker.slice(settleStart, adminEnd);
   assert.ok(openRoute.includes("await env.DB.batch(["));
   assert.match(openRoute, /TRADE_MARGIN_LOCK/);
+  assert.ok(openRoute.includes("operation='trade-open' AND idempotency_key=? AND status='PROCESSING'"));
   assert.match(openRoute, /UPDATE idempotency_requests SET status='COMPLETED'/);
   assert.match(openRoute, /TRADE_OPENED/);
   assert.doesNotMatch(openRoute, /await completeIdempotency/);
   assert.ok(settleRoute.includes("await env.DB.batch(["));
   assert.match(settleRoute, /TRADE_SETTLEMENT/);
+  assert.ok(settleRoute.includes("operation='trade-settlement' AND idempotency_key=? AND status='PROCESSING'"));
+  assert.ok(settleRoute.includes("await releaseIdempotency(env, user.id, ticket)"));
   assert.match(settleRoute, /UPDATE idempotency_requests SET status='COMPLETED'/);
   assert.match(settleRoute, /TRADE_SETTLED/);
   assert.doesNotMatch(settleRoute, /await completeIdempotency/);

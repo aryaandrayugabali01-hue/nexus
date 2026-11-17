@@ -801,8 +801,8 @@ async function routeApi(request, env, ctx) {
         entryPrice: market.price, marketSource: market.source, marketUpdatedAt: market.updatedAt, mode: 'SANDBOX',
         request: auditRequestContext(request) };
       const batch = await env.DB.batch([
-        env.DB.prepare("UPDATE wallets SET available_units=available_units-?,locked_units=locked_units+?,updated_at=? WHERE user_id=? AND asset='USDT' AND available_units>=? AND available_units>=?")
-          .bind(marginUnits, marginUnits, now, user.id, marginUnits, 500000000),
+        env.DB.prepare("UPDATE wallets SET available_units=available_units-?,locked_units=locked_units+?,updated_at=? WHERE user_id=? AND asset='USDT' AND available_units>=? AND available_units>=? AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation='trade-open' AND idempotency_key=? AND status='PROCESSING')")
+          .bind(marginUnits, marginUnits, now, user.id, marginUnits, 500000000, user.id, ticket.key),
         env.DB.prepare("INSERT INTO positions(id,user_id,symbol,side,margin_units,leverage,quantity_units,entry_price,fee_units,hands_units,multiplier_x,market_source,market_updated_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? WHERE changes()=1")
           .bind(id, user.id, symbol, side, marginUnits, legacyLeverage, quantityUnits, market.price, feeUnits, handsUnits, multiplier, market.source, market.updatedAt),
         env.DB.prepare("INSERT OR IGNORE INTO user_notifications(id,user_id,title,body,type,reference_type,reference_id,dedupe_key) SELECT ?,?,'Trade Dibuka',?,'info','POSITION',?,? WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)")
@@ -957,8 +957,10 @@ async function routeApi(request, env, ctx) {
       const result = { ok: true, id: id, status: 'CLOSED', margin: formatUnits(position.margin_units), profitLoss: formatUnits(pnlUnits), returnedBalance: formatUnits(returnedUnits) };
       const auditDetails = { userId: position.user_id, pnl: formatUnits(pnlUnits), returned: formatUnits(returnedUnits), note,
         request: auditRequestContext(request) };
-      const batch = await env.DB.batch([
-        env.DB.prepare("UPDATE positions SET status='CLOSED',exit_price=?,pnl_units=?,closed_at=?,settlement_note=?,settled_by=?,settled_at=? WHERE id=? AND status='OPEN' AND EXISTS(SELECT 1 FROM wallets WHERE user_id=positions.user_id AND asset='USDT' AND locked_units>=positions.margin_units)").bind(exitPrice, pnlUnits, now, note, user.id, now, id),
+      let batch;
+      try {
+        batch = await env.DB.batch([
+        env.DB.prepare("UPDATE positions SET status='CLOSED',exit_price=?,pnl_units=?,closed_at=?,settlement_note=?,settled_by=?,settled_at=? WHERE id=? AND status='OPEN' AND EXISTS(SELECT 1 FROM wallets WHERE user_id=positions.user_id AND asset='USDT' AND locked_units>=positions.margin_units) AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation='trade-settlement' AND idempotency_key=? AND status='PROCESSING')").bind(exitPrice, pnlUnits, now, note, user.id, now, id, user.id, ticket.key),
         env.DB.prepare("UPDATE wallets SET locked_units=locked_units-?,available_units=available_units+?,updated_at=? WHERE user_id=? AND asset='USDT' AND changes()=1").bind(position.margin_units, returnedUnits, now, position.user_id),
         env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','TRADE_SETTLEMENT',?,?,'POSITION',?,?,? WHERE changes()=1").bind(uuid(), position.user_id, returnedUnits, -position.margin_units, id, 'trade-settle-' + id, note || 'Trade diselesaikan oleh admin'),
         env.DB.prepare("INSERT OR IGNORE INTO user_notifications(id,user_id,title,body,type,reference_type,reference_id,dedupe_key) SELECT ?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM ledger WHERE idempotency_key=? AND event_type='TRADE_SETTLEMENT')")
@@ -971,7 +973,11 @@ async function routeApi(request, env, ctx) {
           .bind(JSON.stringify(result), now, user.id, ticket.key, 'trade-settle-' + id),
         env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'TRADE_SETTLED','POSITION',?,? WHERE EXISTS(SELECT 1 FROM ledger WHERE idempotency_key=? AND event_type='TRADE_SETTLEMENT')")
           .bind(uuid(), user.id, id, JSON.stringify(auditDetails), 'trade-settle-' + id)
-      ]);
+        ]);
+      } catch (error) {
+        await releaseIdempotency(env, user.id, ticket);
+        throw error;
+      }
       if (!(batch[1]?.meta?.changes > 0) || !(batch[4]?.meta?.changes > 0)) { await releaseIdempotency(env, user.id, ticket); return fail('Trade sudah diproses atau saldo margin terkunci tidak konsisten.', 409); }
       return json(result);
     }
