@@ -1076,7 +1076,6 @@ async function routeApi(request, env, ctx) {
       if (!row) return fail('Deposit tidak ditemukan atau sudah diproses.', 404);
       const status = action.toUpperCase() === 'APPROVE' ? 'APPROVED' : 'REJECTED';
       const now = new Date().toISOString();
-      if (status === 'APPROVED') {
       const auditDetails = { userId: row.user_id, asset: row.asset, amount: formatAssetUnits(row.asset, row.amount_units), note, request: auditRequestContext(request) };
       if (status === 'APPROVED') {
         const batch = await env.DB.batch([
