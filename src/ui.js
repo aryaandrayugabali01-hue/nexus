@@ -1851,6 +1851,72 @@ body.trade-page-active .nx-trade-quote{min-height:84px!important;align-items:cen
  body.trade-page-active .nx-trade-chart{height:210px!important;min-height:210px!important}
 }
 
+
+/* NEXUS TRADE VISUAL REPAIR — consolidated final mobile layout */
+:root{--bg:#050b18;--panel:#081a30;--panel2:#0c2744;--line:#1c4d75;--blue:#08bdf5;--neon:#20e8ff;--text:#edf7ff;--muted:#9ab6cc}
+body.trade-page-active{background:radial-gradient(ellipse at 50% -12%,rgba(0,151,255,.18),transparent 48%),#030916!important;color:#edf7ff!important}
+body.trade-page-active .top,body.trade-page-active .nx-global-header{background:rgba(3,12,27,.97)!important;border-color:rgba(20,190,255,.28)!important}
+body.trade-page-active .nx-global-header .topin{width:100%!important;max-width:1180px!important;min-width:0!important;margin:0 auto!important;box-sizing:border-box!important}
+body.trade-page-active .nx-global-brand img{display:block!important;width:clamp(145px,42vw,205px)!important;height:auto!important;max-height:62px!important;object-fit:contain!important}
+body.trade-page-active .nx-global-menu-toggle,body.trade-page-active .nx-global-profile,body.trade-page-active .nx-global-notification-slot .nx-trade-bell{border:1px solid rgba(25,208,255,.42)!important;background:linear-gradient(145deg,#0c2b49,#07172b)!important;color:#49eaff!important;box-shadow:0 0 12px rgba(0,170,255,.1)!important}
+body.trade-page-active .nx-trade-page{display:flex!important;flex-direction:column!important;gap:0!important;width:100%!important;max-width:1000px!important;min-width:0!important;margin:0 auto!important;padding:10px clamp(10px,2.8vw,22px) 26px!important;overflow:visible!important}
+body.trade-page-active .nx-trade-assets{width:100%!important;min-width:0!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;margin:2px 0 12px!important}
+body.trade-page-active .nx-trade-asset{min-width:0!important;max-width:100%!important;min-height:70px!important;height:auto!important;max-height:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:7px 3px!important;overflow:hidden!important;border:1px solid rgba(65,157,218,.38)!important;border-radius:15px!important;background:linear-gradient(145deg,#0b2947,#06172b)!important;color:#eaf7ff!important}
+body.trade-page-active .nx-trade-asset.active{border-color:#20e8ff!important;background:linear-gradient(145deg,#0b4b70,#082846)!important;color:#fff!important;box-shadow:0 0 0 1px rgba(32,232,255,.34),0 0 16px rgba(0,174,255,.2)!important}
+body.trade-page-active .nx-trade-assets .nx-coin-badge{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;min-height:32px!important;max-height:32px!important;flex:0 0 32px!important;overflow:hidden!important}
+body.trade-page-active .nx-trade-assets .nx-coin-badge img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+body.trade-page-active .nx-trade-asset span{min-width:0!important;max-width:100%!important;text-align:center!important}
+body.trade-page-active .nx-trade-asset b{font-size:clamp(10px,2.6vw,13px)!important;line-height:1.1!important}
+body.trade-page-active .nx-trade-asset small{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:clamp(7px,1.8vw,9px)!important}
+body.trade-page-active .nx-trade-quote{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:5px 12px!important;width:100%!important;min-width:0!important;min-height:86px!important;height:auto!important;max-height:none!important;margin:0 0 12px!important;padding:12px!important;overflow:hidden!important;border:1px solid rgba(48,164,226,.42)!important;border-radius:17px!important;background:linear-gradient(125deg,#0b2947,#06172b)!important;box-shadow:0 8px 24px rgba(0,0,0,.2)!important}
+body.trade-page-active .nx-trade-quote-left,body.trade-page-active .nx-trade-quote-right{min-width:0!important;max-width:100%!important}
+body.trade-page-active .nx-trade-pair-title{display:flex!important;align-items:center!important;gap:5px!important;min-width:0!important;font-size:clamp(14px,3.6vw,18px)!important}
+body.trade-page-active .nx-trade-pair-title .nx-coin-badge,body.trade-page-active .nx-trade-symbol-logo{display:none!important;width:0!important;height:0!important;min-width:0!important;max-width:0!important;flex:0 0 0!important;overflow:hidden!important}
+body.trade-page-active .nx-trade-quote-left>small{font-size:11px!important;color:#a9c8df!important}
+body.trade-page-active .nx-trade-source{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:#8db7d3!important;font-size:9px!important}
+body.trade-page-active .nx-trade-quote-right{text-align:right!important}
+body.trade-page-active .nx-trade-price{display:block!important;max-width:100%!important;font-size:clamp(15px,4vw,23px)!important;line-height:1.12!important;white-space:nowrap!important;color:#f1f9ff!important;font-variant-numeric:tabular-nums!important}
+body.trade-page-active .nx-trade-change{display:block!important;margin-top:4px!important;font-size:11px!important}
+body.trade-page-active .nx-trade-quote-spark{grid-column:1/-1!important;width:100%!important;height:13px!important;min-width:0!important;max-width:100%!important;overflow:hidden!important}
+body.trade-page-active .nx-trade-quote-spark svg{display:block!important;width:100%!important;height:100%!important}
+body.trade-page-active .nx-trade-chart-panel{display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;height:auto!important;margin:0 0 12px!important;overflow:hidden!important}
+body.trade-page-active .nx-trade-chart-toolbar{display:flex!important;align-items:center!important;gap:4px!important;min-width:0!important;padding:7px!important}
+body.trade-page-active .nx-trade-periods{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;flex:1 1 auto!important;min-width:0!important;gap:1px!important;overflow:hidden!important}
+body.trade-page-active .nx-trade-periods button{min-width:0!important;min-height:34px!important;padding:4px 1px!important;font-size:clamp(8px,2.1vw,10px)!important}
+body.trade-page-active .nx-trade-chart-tools{display:flex!important;flex:0 0 auto!important;gap:3px!important}
+body.trade-page-active .nx-trade-chart-mode,body.trade-page-active .nx-trade-fullscreen{width:32px!important;min-width:32px!important;height:34px!important;padding:0!important;border:1px solid rgba(35,183,237,.45)!important;border-radius:10px!important;background:#0a2947!important;color:#30e9ff!important}
+body.trade-page-active .nx-trade-chart{position:relative!important;width:100%!important;height:clamp(210px,58vw,320px)!important;min-height:210px!important;max-height:340px!important;padding:5px 0 0!important;overflow:hidden!important;background:linear-gradient(180deg,rgba(8,71,115,.12),rgba(2,13,27,.1))!important}
+body.trade-page-active .nx-trade-chart svg,body.trade-page-active .nx-trade-chart .chart{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;overflow:hidden!important}
+body.trade-page-active .nx-trade-positions{min-width:0!important;margin:12px 0!important;padding:13px!important;border:1px solid rgba(65,157,218,.34)!important;border-radius:16px!important;background:linear-gradient(145deg,#0a2440,#06172b)!important}
+body.trade-page-active .nx-trade-empty-position{padding:14px 5px!important;color:#a5c4dc!important}
+body.trade-page-active .nx-trade-book-details{display:block!important;min-width:0!important;margin:0 0 14px!important;overflow:hidden!important;border:1px solid rgba(65,157,218,.42)!important;border-radius:16px!important;background:linear-gradient(145deg,#0a2440,#06172b)!important}
+body.trade-page-active .nx-trade-book-details summary{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0!important;padding:12px!important}
+body.trade-page-active .nx-trade-book-details summary small{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:clamp(8px,2vw,10px)!important}
+body.trade-page-active .nx-trade-book-columns{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;min-width:0!important}
+body.trade-page-active .nx-trade-book-columns>div{min-width:0!important}
+body.trade-page-active .nx-book-row{min-width:0!important;grid-template-columns:minmax(0,1fr) auto!important;gap:4px!important}
+body.trade-page-active .nx-book-row span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+body.trade-page-active .nx-trade-book-details .nx-book-last{padding:10px 12px!important}
+body.trade-page-active .bottom{background:rgba(3,12,27,.98)!important;border-top:1px solid rgba(26,204,255,.3)!important}
+body.trade-page-active .navbtn{color:#91abc1!important}
+body.trade-page-active .navbtn.active{color:#3beaff!important;background:linear-gradient(145deg,rgba(0,157,255,.2),rgba(0,218,240,.12))!important;box-shadow:inset 0 0 0 1px rgba(32,232,255,.55),0 0 17px rgba(0,174,255,.2)!important}
+@media(max-width:520px){
+ body.trade-page-active .nx-global-header .topin{height:70px!important;grid-template-columns:36px minmax(0,1fr) auto!important;gap:5px!important;padding-inline:9px!important}
+ body.trade-page-active .nx-global-brand img{width:clamp(138px,41vw,178px)!important;max-height:54px!important}
+ body.trade-page-active .nx-global-actions{gap:4px!important}
+ body.trade-page-active .nx-global-menu-toggle,body.trade-page-active .nx-global-profile,body.trade-page-active .nx-global-notification-slot .nx-trade-bell{width:33px!important;height:33px!important;min-width:33px!important;padding:0!important}
+ body.trade-page-active .nx-trade-page{padding:9px 10px 24px!important}
+ body.trade-page-active .nx-trade-assets{gap:5px!important}
+ body.trade-page-active .nx-trade-asset{min-height:66px!important;padding:6px 2px!important}
+ body.trade-page-active .nx-trade-assets .nx-coin-badge{width:27px!important;height:27px!important;min-width:27px!important;max-width:27px!important;min-height:27px!important;max-height:27px!important;flex-basis:27px!important}
+ body.trade-page-active .nx-trade-quote{grid-template-columns:minmax(0,1fr) auto!important;gap:4px 7px!important;padding:10px!important}
+ body.trade-page-active .nx-trade-price{font-size:clamp(14px,3.9vw,18px)!important}
+ body.trade-page-active .nx-trade-chart{height:clamp(205px,60vw,270px)!important;min-height:205px!important}
+ body.trade-page-active .nx-trade-chart-toolbar{gap:2px!important;padding:6px!important}
+ body.trade-page-active .nx-trade-chart-mode,body.trade-page-active .nx-trade-fullscreen{width:29px!important;min-width:29px!important;height:31px!important}
+ body.trade-page-active .nx-trade-book-columns{grid-template-columns:1fr!important}
+ body.trade-page-active .nx-trade-book-columns>div+div{border-left:0!important;border-top:1px solid rgba(65,157,218,.2)!important;padding-top:5px!important}
+}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
@@ -2060,7 +2126,7 @@ function tradeView(){
  return '<div class="nx-trade-page">'+
  '<nav class="nx-trade-assets" aria-label="Pilih aset trading">'+assets.map(function(item){return '<button type="button" class="nx-trade-asset '+(state.symbol===item[0]?'active':'')+'" data-trade-symbol="'+item[0]+'" aria-pressed="'+(state.symbol===item[0]?'true':'false')+'">'+coinLogo(item[0],'nx-trade-asset-logo')+'<span><b>'+item[0]+'</b><small>'+item[1]+'</small></span></button>';}).join('')+'</nav>'+
  '<select id="trade-symbol" class="sr-only" aria-label="Pilih instrumen">'+assets.map(function(item){return '<option value="'+item[0]+'" '+(state.symbol===item[0]?'selected':'')+'>'+item[0]+'/USDT</option>';}).join('')+'</select>'+
- '<section class="nx-trade-quote"><div class="nx-trade-quote-left"><div class="nx-trade-pair-title">'+coinLogo(state.symbol,'nx-trade-symbol-logo')+'<b>'+esc(state.symbol)+'/USDT</b><span aria-hidden="true">⌄</span></div><small>'+quoteName+'</small><div class="nx-trade-source"><i></i>'+source+'</div></div><div class="nx-trade-quote-right"><strong class="nx-trade-price '+(Number(m?.change)>=0?'up':'down')+'">'+currentPrice+'</strong><span class="nx-trade-change '+(Number(m?.change)>=0?'up':'down')+'">'+(m?(Number(m.change)>=0?'+':'')+money(m.change,2)+'%':'Harga belum tersedia')+'</span></div><div class="nx-trade-quote-spark">'+tradeMiniSparkline(m?.candles,price)+'</div></section>'+
+ '<section class="nx-trade-quote"><div class="nx-trade-quote-left"><div class="nx-trade-pair-title">'<b>'+esc(state.symbol)+'/USDT</b><span aria-hidden="true">⌄</span></div><small>'+quoteName+'</small><div class="nx-trade-source"><i></i>'+source+'</div></div><div class="nx-trade-quote-right"><strong class="nx-trade-price '+(Number(m?.change)>=0?'up':'down')+'">'+currentPrice+'</strong><span class="nx-trade-change '+(Number(m?.change)>=0?'up':'down')+'">'+(m?(Number(m.change)>=0?'+':'')+money(m.change,2)+'%':'Harga belum tersedia')+'</span></div><div class="nx-trade-quote-spark">'+tradeMiniSparkline(m?.candles,price)+'</div></section>'+
  '<section class="nx-trade-chart-panel nx-trade-panel"><div class="nx-trade-chart-toolbar"><div class="nx-trade-periods">'+periods.map(function(p){return '<button type="button" class="'+(state.tradePeriod===p?'active':'')+'" data-trade-period="'+p+'">'+p+'</button>';}).join('')+'</div><div class="nx-trade-chart-tools">'+chartModeButtons+'<button type="button" class="nx-trade-fullscreen" data-trade-fullscreen aria-label="Perbesar grafik">⛶</button></div></div><div class="nx-trade-chart">'+(state.tradeMarketError?'<div class="empty">'+esc(state.tradeMarketError)+'</div>':selectedChart)+'</div><div class="nx-trade-chart-foot"><span>MARKET DATA · '+(m?(m.stale?'STALE SNAPSHOT':'LIVE SNAPSHOT'):'WAITING')+'</span><b>'+currentPrice+'</b></div></section>'+
  '<section class="nx-trade-balance-strip"><div class="nx-trade-balance-card"><span class="nx-trade-metric-icon" aria-hidden="true">▣</span><div><small>Saldo Tersedia</small><b>'+money(balance,4)+' USDT</b></div></div><div class="nx-trade-balance-card"><span class="nx-trade-metric-icon" aria-hidden="true">▱</span><div><small>Margin (Est.)</small><b id="trade-margin-summary">'+money(required,4)+' USDT</b></div></div></section>'+
  '<section class="nx-trade-controls">'+
