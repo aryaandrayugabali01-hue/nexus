@@ -10,6 +10,7 @@ test('User dashboard moves total wallet summary into the account row and removes
   assert.doesNotMatch(ui, /<section class="nx-home-portfolio">/);
   assert.doesNotMatch(ui, /NEXUSTRADE \+\+<\/div><small>Total estimasi aset/);
   assert.doesNotMatch(ui, /DATA SALDO AKUN<\/div>/);
+  assert.match(ui, /Math\.max\(Number\(state\.walletTotalIdr\)\|\|0,idrTotal\)/);
 });
 
 test('User notification bell is in the global header and polls the notification API', () => {
@@ -40,5 +41,6 @@ test('Exchange confirmation validates the amount and submits named form data to 
 test('Removed User Trade status panel and Admin-only notes are not rendered in transaction history', () => {
   assert.doesNotMatch(ui, /Status Trade Saya/);
   assert.doesNotMatch(ui, /Catatan Admin:/);
+  assert.match(ui, /else if\(type==='deposit'\|\|type==='withdraw'\)\{\s*extra='';/);
   assert.doesNotMatch(ui, /Catatan: '\+esc\(settlementNote\)/);
 });
