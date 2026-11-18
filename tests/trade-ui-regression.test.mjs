@@ -219,3 +219,11 @@ test('Trade quantity input keeps full decimal value visible on narrow phones', (
   assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-quantity input\{\s*min-width:0!important;\s*padding:0 1px!important;\s*font-size:clamp\(16px,4\.7vw,20px\)!important/);
   assert.match(APP_HTML, /@media\(max-width:360px\)[\s\S]*?grid-template-columns:minmax\(0,\.72fr\) minmax\(0,1\.28fr\)!important/);
 });
+
+test('Dashboard popular crypto markets can all open their matching Trade pair', () => {
+  for (const symbol of ['PAXG', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP']) {
+    assert.ok(APP_HTML.includes("data-symbol=\"" + symbol + "\""));
+    assert.ok(APP_HTML.includes("data-trade-symbol=\"" + symbol + "\""));
+  }
+  assert.match(APP_HTML, /BNB:0\.01,SOL:0\.1,XRP:10/);
+});
