@@ -192,8 +192,9 @@ test('Trade page reserves space for the shared bottom navigation without a large
   assert.ok(APP_HTML.includes("body.trade-page-active .main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}"));
 });
 
-test('mobile Trade coin logos stay contained and the quote price remains unobstructed', () => {
-  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-assets \.nx-coin-badge\{[^}]*width:30px!important/);
+test('Trade coin logos stay contained across desktop and mobile and keep quote prices clear', () => {
+  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-assets \.nx-coin-badge\{[^}]*width:42px!important/);
   assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-quote \.nx-coin-badge\{display:none!important/);
+  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-assets \.nx-coin-badge\{width:30px!important/);
   assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-chart\{height:210px!important;min-height:210px!important\}/);
 });

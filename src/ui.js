@@ -1834,13 +1834,16 @@ body.trade-page-active .main{width:100%!important;max-width:none!important;paddi
  .nx-trade-asset,.nx-trade-multipliers button,.nx-trade-side,.navbtn{transition:none!important}
 }
 
-/* Android Trade fit: contain coin marks and keep the quote price clear. */
+/* Trade logo containment across desktop and mobile */
+body.trade-page-active .nx-trade-assets .nx-coin-badge{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;min-height:42px!important;max-height:42px!important;flex:0 0 42px!important;overflow:hidden!important}
+body.trade-page-active .nx-trade-assets .nx-coin-badge img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+body.trade-page-active .nx-trade-quote .nx-coin-badge{display:none!important;width:0!important;height:0!important;min-width:0!important;max-width:0!important;flex:0 0 0!important;overflow:hidden!important}
+body.trade-page-active .nx-trade-asset{min-height:82px!important;height:auto!important;gap:8px!important}
+body.trade-page-active .nx-trade-quote{min-height:84px!important;align-items:center!important}
 @media(max-width:760px){
- body.trade-page-active .nx-trade-assets .nx-coin-badge{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;min-width:30px!important;max-width:30px!important;min-height:30px!important;max-height:30px!important;flex:0 0 30px!important;overflow:hidden!important}
- body.trade-page-active .nx-trade-assets .nx-coin-badge img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
- body.trade-page-active .nx-trade-quote .nx-coin-badge{display:none!important;width:0!important;height:0!important;min-width:0!important;max-width:0!important;flex:0 0 0!important;overflow:hidden!important}
+ body.trade-page-active .nx-trade-assets .nx-coin-badge{width:30px!important;height:30px!important;min-width:30px!important;max-width:30px!important;min-height:30px!important;max-height:30px!important;flex:0 0 30px!important}
  body.trade-page-active .nx-trade-asset{height:76px!important;min-height:76px!important;max-height:76px!important;gap:4px!important;padding:6px 2px!important}
- body.trade-page-active .nx-trade-quote{min-height:80px!important;align-items:center!important}
+ body.trade-page-active .nx-trade-quote{min-height:80px!important}
 }
 @media(max-width:390px){
  body.trade-page-active .nx-trade-assets .nx-coin-badge{width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important;min-height:24px!important;max-height:24px!important;flex:0 0 24px!important}
