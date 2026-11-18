@@ -18,6 +18,7 @@ const tradeRateLimitSchema = await readFile(new URL('../migrations/0012_trade_op
 const withdrawalProofSchema = await readFile(new URL('../migrations/0013_withdrawal_payout_proof.sql', import.meta.url), 'utf8');
 const invitationWhitelistSchema = await readFile(new URL('../migrations/0014_invitation_whitelist.sql', import.meta.url), 'utf8');
 const transactionNotificationSchema = await readFile(new URL('../migrations/0015_transaction_notifications.sql', import.meta.url), 'utf8');
+const exchangeNotificationSchema = await readFile(new URL('../migrations/0016_exchange_notifications.sql', import.meta.url), 'utf8');
 
 test('Nexus identity and independent Worker/D1 configuration', async () => {
   const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
@@ -363,6 +364,9 @@ test('Transaction and trade lifecycle events create deduplicated persistent User
   assert.match(transactionNotificationSchema, /withdrawal_notification_approved/);
   assert.match(transactionNotificationSchema, /withdrawal_notification_rejected/);
   assert.match(transactionNotificationSchema, /INSERT OR IGNORE INTO user_notifications/);
+  assert.match(exchangeNotificationSchema, /exchange_notification_created/);
+  assert.match(exchangeNotificationSchema, /Penukaran Aset Berhasil/);
+  assert.match(exchangeNotificationSchema, /exchange-created:/);
 });
 
 
