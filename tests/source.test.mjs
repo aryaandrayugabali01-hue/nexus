@@ -127,7 +127,7 @@ test('registration rate limit and market UI avoid claiming a live OHLC chart', (
   assert.match(APP_HTML, /state\.marketStale=Boolean\(data\.stale\)/);
   assert.match(APP_HTML, /state\.marketSource=String\(data\.source\|\|''\)/);
   assert.match(APP_HTML, /tradeCandleSvg\(m\?\.candles,price\)/);
-  assert.match(APP_HTML, /Order Book/);
+  assert.match(APP_HTML, /data-open-trade-side="LONG"/);
   assert.match(APP_HTML, /data-trade-period/);
   assert.doesNotMatch(APP_HTML, /Chart OHLC belum terhubung|Ilustrasi kedalaman · bukan antrean bursa/);
 });
@@ -264,7 +264,7 @@ test('trade opening follows ShariaEarn hands, multiplier and live market contrac
   assert.doesNotMatch(worker.slice(positionsStart, positionsEnd), /getLiveTradeMarketData|markPrice|pnlPercent/);
   assert.doesNotMatch(APP_HTML, /P\/L berjalan/);
   assert.match(APP_HTML, /Jumlah Tangan/);
-  assert.match(APP_HTML, /Order Book/);
+  assert.match(APP_HTML, /data-open-trade-side/);
 });
 
 test('Hero carousel uses four image-backed slides and accessible mobile controls', async () => {
@@ -370,7 +370,7 @@ test('Transaction and trade lifecycle events create deduplicated persistent User
 });
 
 
-test('Trade audit parity: Home asset selection, pending confirmation, order book order and 15-second refresh', () => {
+test('Trade audit parity: Home asset selection, pending confirmation and 15-second market refresh', () => {
   assert.match(APP_HTML, /const canTrade=\['PAXG','BTC','ETH'\]\.includes\(symbol\)/);
   assert.match(APP_HTML, /data-page="trade" data-symbol=/);
   assert.match(APP_HTML, /Pengajuan Trade Diterima/);
@@ -379,7 +379,7 @@ test('Trade audit parity: Home asset selection, pending confirmation, order book
   assert.match(APP_HTML, /15000/);
   assert.match(marketModule, /asks: validOrderRows\(depth\.asks, 'Binance'\)/);
   assert.match(marketModule, /asks: validOrderRows\(book\.asks, 'Kraken'\)/);
-  assert.match(APP_HTML, /Jumlah \('\+esc\(state\.symbol\)\+'\)/);
+  assert.match(APP_HTML, /function tradeOrderQtyDigits\(symbol\)/);
 });
 
 test('Trade API enforces 30 opening requests per User within 60 seconds', () => {
