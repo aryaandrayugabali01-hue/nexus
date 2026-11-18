@@ -212,3 +212,10 @@ test('Trade LONG SHORT dock is portaled outside the scrolling app container', ()
   assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-action-footer\{/);
   assert.doesNotMatch(APP_HTML, /body\.trade-page-active #app \.nx-trade-action-footer\{/);
 });
+
+test('Trade quantity input keeps full decimal value visible on narrow phones', () => {
+  assert.match(APP_HTML, /body\.trade-page-active #app \.nx-trade-quantity-card\{\s*grid-template-columns:minmax\(0,\.78fr\) minmax\(0,1\.22fr\)!important/);
+  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-quantity\{\s*min-width:0!important;\s*grid-template-columns:36px minmax\(0,1fr\) 36px!important/);
+  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-quantity input\{\s*min-width:0!important;\s*padding:0 1px!important;\s*font-size:clamp\(16px,4\.7vw,20px\)!important/);
+  assert.match(APP_HTML, /@media\(max-width:360px\)[\s\S]*?grid-template-columns:minmax\(0,\.72fr\) minmax\(0,1\.28fr\)!important/);
+});
