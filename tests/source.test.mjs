@@ -289,7 +289,9 @@ test('Hero carousel uses four image-backed slides and accessible mobile controls
   assert.match(APP_HTML, /id="nx-hero-carousel"/);
   assert.match(APP_HTML, /\.nx-hero-art\{position:absolute/);
   assert.match(APP_HTML, /object-fit:cover/);
-  const heroView = APP_HTML.match(/function heroCarouselView\(\)\{([\\s\\S]*?)\\n\}/)?.[1] || '';
+  const heroStart = APP_HTML.indexOf('function heroCarouselView(){');
+  const heroEnd = APP_HTML.indexOf('\nfunction heroReducedMotion', heroStart);
+  const heroView = APP_HTML.slice(heroStart, heroEnd);
   assert.match(heroView, /class="nx-hero-art" aria-hidden="true"/);
   assert.doesNotMatch(heroView, /nexus-mark\.svg|nx-hero-brandline/);
 });
