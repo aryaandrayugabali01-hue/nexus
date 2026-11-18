@@ -99,7 +99,10 @@ test('IDR exchange uses a live quote source and does not execute digital exchang
 test('User market endpoint uses validated providers and returns a graceful offline state', () => {
   assert.ok(worker.includes('return getLiveMarketSnapshot();'));
   assert.ok(worker.includes("marketMessage: 'Data pasar sedang tidak tersedia. Wallet dan halaman akun tetap dapat digunakan.'"));
-  assert.ok(ui.includes("state.marketLive?(state.marketStale?'MARKET STALE':'LIVE TICKER'):'MARKET UNAVAILABLE'"));
+  assert.ok(ui.includes("state.marketLive=data.isLive===true"));
+  assert.ok(ui.includes("state.marketStale=Boolean(data.stale)"));
+  assert.ok(ui.includes("state.marketSource=String(data.source||'')"));
+  assert.ok(!ui.includes('LIVE TICKER'));
   assert.ok(ui.includes('state.marketSource=String(data.source||\'\')'));
   assert.ok(!worker.includes('DEMO_PRICES'));
 });
