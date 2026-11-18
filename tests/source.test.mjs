@@ -473,6 +473,7 @@ test('Owner approved transaction view returns audit IPs, reviewer identity, bank
   const end = worker.indexOf("if (path === '/api/admin/trades' && method === 'GET')", start);
   const route = worker.slice(start, end);
   assert.ok(route.includes("completed.status='APPROVED'"));
+  assert.match(route, /\/\^\\d\{4\}-\\d\{2\}-\\d\{2\}\$\//);
   assert.ok(route.includes("DEPOSIT_REQUESTED"));
   assert.ok(route.includes("WITHDRAWAL_REQUESTED"));
   assert.ok(route.includes("DEPOSIT_APPROVED"));
