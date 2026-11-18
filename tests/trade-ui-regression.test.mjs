@@ -123,5 +123,5 @@ test('Trade page follows compact reference proportions on mobile and preserves c
   assert.ok(view.indexOf('Pilih Posisi')<view.indexOf('id="open-trade"'));
   assert.ok(view.indexOf('id="open-trade"')<view.indexOf('Posisi Terbuka'));
   assert.ok(view.indexOf('Posisi Terbuka')<view.indexOf('Order Book'));
-  assert.doesNotMatch(view,/coinLogo\(state\.symbol,'nx-trade-symbol-logo'\)/);
+  assert.match(view,/coinLogo\(state\.symbol,'nx-trade-symbol-logo'\)/);
 });
