@@ -67,3 +67,51 @@ test('GOLD Trade feed explicitly identifies its PAXG proxy mapping', async () =>
     resetCache();
   }
 });
+
+test('Kraken 1M fallback aggregates daily candles into calendar-month candles', async () => {
+  resetCache();
+  const dailyRows = Array.from({ length: 65 }, (_, index) => {
+    const timestamp = Date.UTC(2026, 0, 1 + index) / 1000;
+    const open = 100 + index;
+    return [timestamp, String(open), String(open + 10), String(open - 5),
+      String(open + 2), String(open + 1), '1.0', '100'];
+  });
+  globalThis.fetch = async url => {
+    const value = String(url);
+    if (value.includes('binance')) return new Response('{}', { status: 503 });
+    if (value.includes('/OHLC?')) {
+      assert.ok(value.includes('interval=1440'));
+      return response({ error: [], result: { XBTUSD: dailyRows, last: 0 } });
+    }
+    if (value.includes('/Depth?')) {
+      return response({ error: [], result: { XXBTZUSD: {
+        asks: [['133.0000', '0.5'], ['134.0000', '0.4']],
+        bids: [['132.0000', '0.6'], ['131.0000', '0.3']]
+      } } });
+    }
+    if (value.includes('/Ticker?')) {
+      return response({ error: [], result: { XXBTZUSD: {
+        c: ['132.0000', '1'], o: '100.0000', h: ['140.0000', '140.0000'],
+        l: ['95.0000', '95.0000'], v: ['65.0', '65.0']
+      } } });
+    }
+    throw new Error('Unexpected market URL: ' + value);
+  };
+  try {
+    const market = await getLiveTradeMarketData('BTC', '1M');
+    assert.equal(market.source, 'Kraken');
+    assert.equal(market.candles.length, 3);
+    assert.deepEqual(market.candles.map(candle => candle.t), [
+      Date.UTC(2026, 0, 1), Date.UTC(2026, 1, 1), Date.UTC(2026, 2, 1)
+    ]);
+    assert.equal(market.candles[0].open, 100);
+    assert.equal(market.candles[0].close, 132);
+    assert.equal(market.candles[0].high, 140);
+    assert.equal(market.candles[0].low, 95);
+    assert.equal(market.candles[0].volume, 31);
+  } finally {
+    globalThis.fetch = originalFetch;
+    resetCache();
+  }
+});
+
