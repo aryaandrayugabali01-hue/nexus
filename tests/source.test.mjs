@@ -526,8 +526,8 @@ test('NEXUS favicon, brand mark and PWA icon use the same artwork', async () => 
   const normalizeSvg = value => String(value).replace(/\s+/g, '');
   assert.ok(start >= 0, 'Worker fallback favicon must exist');
   assert.equal(normalizeSvg(fallback), normalizeSvg(favicon));
-  assert.match(APP_HTML, /<symbol id="nx-logo-mark"/);
-  for (const color of ['#42f5be','#20c9cf','#3978f5','#20dfbb']) assert.ok(favicon.includes(color), 'favicon brand color ' + color);
+  assert.doesNotMatch(APP_HTML, /<symbol id="nx-logo-mark"|<symbol id="nx-logo-lockup"|<use href="#nx-logo-/);
+  for (const color of ['#23c4cb','#1fa544','#e40035']) assert.ok(favicon.includes(color), 'favicon brand color ' + color);
   assert.ok(worker.includes("src: '/favicon.svg'"));
   assert.ok(worker.includes("type: 'image/svg+xml'"));
 });

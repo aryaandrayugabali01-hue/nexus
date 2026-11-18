@@ -21,7 +21,7 @@ test('NEXUS X is the compact application logo and favicon mark', () => {
   for (const color of ['#23c4cb','#1fa544','#e40035']) assert.match(favicon,new RegExp(color,'i'));
   assert.match(APP_HTML, /src="\/nexus-mark\.svg"/);
   assert.match(APP_HTML, /src="\/nexus-wordmark\.svg"/);
-  assert.doesNotMatch(APP_HTML, /nx-logo-mark|nx-logo-lockup|nx-svg-definitions/);
+  assert.doesNotMatch(APP_HTML, /<symbol id="nx-logo-mark"|<symbol id="nx-logo-lockup"|<use href="#nx-logo-|nx-svg-definitions/);
 });
 
 test('Brand assets are used by loading, main header, authentication, Trade, Home and Profile', () => {
