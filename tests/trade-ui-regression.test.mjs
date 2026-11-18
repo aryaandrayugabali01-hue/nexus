@@ -85,8 +85,10 @@ test('final Trade redesign keeps market, leverage, quantity, margin, and modal c
   assert.match(APP_HTML, /data-trade-chart-mode="line"/);
   assert.match(APP_HTML, /data-trade-fullscreen/);
   assert.doesNotMatch(APP_HTML.slice(APP_HTML.indexOf('function tradeView(){'),APP_HTML.indexOf('function assetPrice(')), /nx-trade-book-details|nx-trade-positions/);
-  assert.match(APP_HTML, /m\.asks/);
-  assert.match(APP_HTML, /m\.bids/);
+  const tradeStart=APP_HTML.indexOf('function tradeView(){');
+  const tradeEnd=APP_HTML.indexOf('function assetPrice(',tradeStart);
+  const tradeMarkup=APP_HTML.slice(tradeStart,tradeEnd);
+  assert.doesNotMatch(tradeMarkup, /m\.asks|m\.bids|nx-trade-book-details/);
   assert.match(APP_HTML, /tradeCandleSvg\(m\?\.candles,price\)/);
   assert.match(APP_HTML, /Saldo minimum 5 USDT/);
   assert.equal((APP_HTML.match(/id="open-trade"/g)||[]).length,0);
