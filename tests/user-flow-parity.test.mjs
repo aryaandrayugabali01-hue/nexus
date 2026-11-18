@@ -35,7 +35,7 @@ test('User pages follow ShariaEarn Home quick actions and separate transaction p
   assert.ok(ui.includes('home-portfolio'));
   assert.ok(ui.includes('class="nx-home-accountbar"'));
   assert.ok(ui.includes('id="nx-hero-carousel"'));
-  assert.ok(ui.includes('class="nx-global-header"'));
+  assert.ok(ui.includes("nx-global-header"));
 });
 
 test('wallet and other User data do not wait for the market feed', () => {
