@@ -1098,21 +1098,19 @@ body.user-portal-active .nx-home-actions button,body.user-portal-active .nx-home
 .nx-home-accountcopy small{font-size:9px;color:#77dcd9;font-weight:850;letter-spacing:.18em}
 .nx-home-accountcopy b{font-size:15px;color:#f2f7ff;overflow-wrap:anywhere}
 .nx-home-notification{flex:0 0 42px}
-.nx-hero-carousel{position:relative;overflow:hidden;border:1px solid rgba(60,197,210,.34);border-radius:24px;background:radial-gradient(ellipse at 82% 15%,rgba(34,158,205,.32),transparent 48%),linear-gradient(128deg,#0b3c55 0%,#0c2e4b 48%,#102858 100%);box-shadow:0 18px 42px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12)}
-.nx-hero-carousel:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.07),transparent 34%,rgba(67,222,212,.04) 70%,transparent)}
+.nx-hero-carousel{position:relative;overflow:hidden;border:1px solid rgba(60,197,210,.34);border-radius:24px;background:#04182f;box-shadow:0 18px 42px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12)}
 .nx-hero-track{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
 .nx-hero-track::-webkit-scrollbar{display:none}
-.nx-hero-slide{position:relative;isolation:isolate;flex:0 0 100%;min-width:100%;min-height:244px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(180px,.95fr);align-items:center;gap:8px;padding:21px 20px 18px;scroll-snap-align:start;overflow:hidden}
-.nx-hero-copy{position:relative;z-index:2;max-width:365px}
-.nx-hero-copy>small{color:#72e4df;font-size:9px;font-weight:900;letter-spacing:.2em}
-.nx-hero-copy h2{margin:9px 0 8px;color:#f5fbff;font-size:clamp(18px,3vw,26px);line-height:1.16;letter-spacing:-.035em}
-.nx-hero-copy p{max-width:330px;margin:0;color:#c4dbea;font-size:12px;line-height:1.55}
-.nx-hero-brandline{display:inline-flex;align-items:center;gap:7px;margin-top:15px;color:#8be4e2;font-size:9px;font-weight:900;letter-spacing:.2em}
-.nx-hero-brandline img{object-fit:contain}
-.nx-hero-art{position:relative;z-index:1;display:grid;place-items:center;min-width:0}
-.nx-hero-art img{display:block;width:100%;max-width:300px;max-height:210px;object-fit:contain;filter:drop-shadow(0 16px 18px rgba(0,0,0,.3))}
-.nx-hero-controls{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 20px 14px}
-.nx-hero-controls>span{color:rgba(190,222,236,.72);font-size:8px;font-weight:800;letter-spacing:.16em}
+.nx-hero-slide{position:relative;isolation:isolate;flex:0 0 100%;min-width:100%;min-height:272px;display:flex;align-items:center;padding:28px 30px 24px;scroll-snap-align:start;overflow:hidden}
+.nx-hero-copy{position:relative;z-index:2;width:100%;max-width:700px;margin-right:auto}
+.nx-hero-copy>small{display:block;color:#69e3e0;font-size:11px;font-weight:900;letter-spacing:.2em}
+.nx-hero-copy h2{max-width:680px;margin:12px 0 12px;color:#f5fbff;font-size:clamp(25px,3.5vw,40px);font-weight:850;line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
+.nx-hero-copy p{max-width:560px;margin:0;color:#d7e7f1;font-size:14px;line-height:1.6;text-shadow:0 1px 8px rgba(0,0,0,.24)}
+.nx-hero-art{position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none}
+.nx-hero-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,17,39,.95) 0%,rgba(2,17,39,.82) 46%,rgba(2,17,39,.57) 100%),linear-gradient(0deg,rgba(2,17,39,.32),rgba(2,17,39,.08))}
+.nx-hero-art img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center;opacity:.58;filter:saturate(.88) brightness(.92)}
+.nx-hero-controls{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 22px 14px}
+.nx-hero-controls>span{color:rgba(190,222,236,.78);font-size:8px;font-weight:800;letter-spacing:.16em}
 .nx-hero-indicators{display:flex;align-items:center;gap:7px}
 .nx-hero-indicators button{width:7px;height:7px;min-height:7px;padding:0;border-radius:99px;background:rgba(208,235,245,.35);transition:width .22s ease,background .22s ease}
 .nx-hero-indicators button.active{width:23px;background:#5fe0d8}
@@ -1131,21 +1129,19 @@ body.user-portal-active .nx-home-actions button,body.user-portal-active .nx-home
  .nx-global-brand img{width:37px;height:41px}
  .nx-live-chip{min-height:38px;padding:0 12px;font-size:11px;gap:7px}
  .nx-home{gap:14px}
- .nx-hero-slide{min-height:216px;grid-template-columns:minmax(0,1fr) minmax(120px,.82fr);padding:18px 14px 14px;gap:1px}
- .nx-hero-copy h2{font-size:clamp(16px,4.5vw,21px)}
- .nx-hero-copy p{font-size:10px}
- .nx-hero-art img{max-height:178px}
- .nx-hero-controls{padding:0 14px 12px}
+ .nx-hero-slide{min-height:238px;padding:21px 19px 18px}
+ .nx-hero-copy h2{font-size:clamp(22px,6vw,30px)}
+ .nx-hero-copy p{font-size:12px}
+ .nx-hero-controls{padding:0 18px 13px}
 }
 @media(max-width:390px){
  .nx-global-header .topin{height:60px}
  .nx-global-brand{font-size:17px}
  .nx-global-brand img{width:33px;height:37px}
  .nx-live-chip{padding:0 9px;font-size:9px}
- .nx-hero-slide{min-height:198px;grid-template-columns:minmax(0,1fr) minmax(105px,.72fr);padding:15px 11px 12px}
- .nx-hero-copy h2{font-size:16px}
- .nx-hero-copy p{font-size:9px}
- .nx-hero-art img{max-height:145px}
+ .nx-hero-slide{min-height:226px;padding:18px 15px 15px}
+ .nx-hero-copy h2{font-size:clamp(20px,6vw,25px)}
+ .nx-hero-copy p{font-size:11px}
  .nx-home-accountcopy b{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -1364,13 +1360,13 @@ function walletValue(){return state.wallet.reduce((sum,w)=>sum+(Number(w.availab
 function maskPhone(value){ const digits=String(value||'').replace(/\\D/g,''); return digits.length>6?digits.slice(0,3)+'***'+digits.slice(-3):digits||'-'; }
 
 const HERO_SLIDES=[
- {name:'Market Connectivity',title:'Menghubungkan pasar, menciptakan peluang',description:'Akses informasi pasar dan instrumen dalam satu ruang kerja NEXUS.',image:'/hero/market-connectivity.svg',alt:'Ilustrasi jaringan pasar dan konektivitas NEXUS'},
- {name:'Data Protection',title:'Perlindungan Data yang Terpercaya',description:'Akun dilindungi melalui autentikasi, pengelolaan sesi, dan pencatatan aktivitas.',image:'/hero/data-protection.svg',alt:'Ilustrasi perisai keamanan dan lapisan data NEXUS'},
- {name:'Alternative Transactions',title:'Metode Deposit dan Penarikan Alternatif',description:'Ajukan transaksi, pantau statusnya, dan lihat proses peninjauan melalui dashboard.',image:'/hero/alternative-transactions.svg',alt:'Ilustrasi metode transaksi dan alur deposit withdraw NEXUS'},
- {name:'Expert Support',title:'Dukungan para ahli',description:'Pahami fitur, alur transaksi, dan informasi akun melalui pusat bantuan NEXUS.',image:'/hero/expert-support.svg',alt:'Ilustrasi dukungan ahli dan komunikasi NEXUS'}
+ {name:'Market Connectivity',title:'Menghubungkan pasar, menciptakan peluang',description:'Akses informasi pasar dan instrumen dalam satu ruang kerja NEXUS.',image:'/hero/market-connectivity.svg'},
+ {name:'Data Protection',title:'Perlindungan Data yang Terpercaya',description:'Akun dilindungi melalui autentikasi, pengelolaan sesi, dan pencatatan aktivitas.',image:'/hero/data-protection.svg'},
+ {name:'Alternative Transactions',title:'Metode Deposit dan Penarikan Alternatif',description:'Ajukan transaksi, pantau statusnya, dan lihat proses peninjauan melalui dashboard.',image:'/hero/alternative-transactions.svg'},
+ {name:'Expert Support',title:'Dukungan para ahli',description:'Pahami fitur, alur transaksi, dan informasi akun melalui pusat bantuan NEXUS.',image:'/hero/expert-support.svg'}
 ];
 function heroCarouselView(){
- return '<section class="nx-hero-carousel" id="nx-hero-carousel" aria-label="NEXUS highlights"><div class="nx-hero-track" id="nx-hero-track">'+HERO_SLIDES.map(function(slide,index){return '<article class="nx-hero-slide" data-hero-slide="'+index+'" aria-label="'+(index+1)+' dari '+HERO_SLIDES.length+' · '+esc(slide.name)+'"><div class="nx-hero-copy"><small>'+esc(slide.name.toUpperCase())+'</small><h2>'+esc(slide.title)+'</h2><p>'+esc(slide.description)+'</p><span class="nx-hero-brandline"><img src="/nexus-mark.svg" alt="" width="23" height="25"> NEXUS</span></div><div class="nx-hero-art"><img src="'+slide.image+'" alt="'+esc(slide.alt)+'" loading="'+(index===0?'eager':'lazy')+'"></div></article>';}).join('')+'</div><div class="nx-hero-controls"><div class="nx-hero-indicators">'+HERO_SLIDES.map(function(slide,index){return '<button type="button" data-hero-go="'+index+'" aria-label="Tampilkan slide '+(index+1)+'" aria-pressed="'+(index===0?'true':'false')+'"></button>';}).join('')+'</div><span>GESER UNTUK MELIHAT</span></div></section>';
+ return '<section class="nx-hero-carousel" id="nx-hero-carousel" aria-label="Highlights"><div class="nx-hero-track" id="nx-hero-track">'+HERO_SLIDES.map(function(slide,index){return '<article class="nx-hero-slide" data-hero-slide="'+index+'" aria-label="'+(index+1)+' dari '+HERO_SLIDES.length+' · '+esc(slide.name)+'"><div class="nx-hero-art" aria-hidden="true"><img src="'+slide.image+'" alt="" loading="'+(index===0?'eager':'lazy')+'"></div><div class="nx-hero-copy"><small>'+esc(slide.name.toUpperCase())+'</small><h2>'+esc(slide.title)+'</h2><p>'+esc(slide.description)+'</p></div></article>';}).join('')+'</div><div class="nx-hero-controls"><div class="nx-hero-indicators">'+HERO_SLIDES.map(function(slide,index){return '<button type="button" data-hero-go="'+index+'" aria-label="Tampilkan slide '+(index+1)+'" aria-pressed="'+(index===0?'true':'false')+'"></button>';}).join('')+'</div><span>GESER UNTUK MELIHAT</span></div></section>';
 }
 function heroReducedMotion(){return Boolean(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function heroSetActive(index){
