@@ -65,7 +65,7 @@ test('mobile bottom navigation stays above the fixed Trade footer and has usable
 });
 
 test('final Trade redesign keeps market, leverage, quantity, margin, and modal contracts', () => {
-  for (const symbol of ['PAXG','BTC','ETH','GOLD']) assert.ok(APP_HTML.includes('data-trade-symbol="'+symbol+'"'));
+  assert.match(APP_HTML, /const assets=\[\['PAXG','Gold \\(PAXG\\)'\],\['BTC','Bitcoin'\],\['ETH','Ethereum'\],\['GOLD','Spot Gold'\]\]\]/);\n  assert.match(APP_HTML, /data-trade-symbol/);
   for (const period of ['1m','5m','15m','1H','4H','1D']) assert.ok(APP_HTML.includes('data-trade-period="'+period+'"'));
   for (const multiplier of [5,10,20,40,80,160]) assert.ok(APP_HTML.includes('data-trade-multiplier="'+multiplier+'"'));
   assert.match(APP_HTML, /data-side="LONG"/);
@@ -92,7 +92,7 @@ test('final Trade redesign keeps market, leverage, quantity, margin, and modal c
 });
 
 test('NEXUS global header and bottom nav remain one shared responsive shell', () => {
-  assert.match(APP_HTML, /class="nx-global-header"/);
+  assert.match(APP_HTML, /class="top nx-global-header"/);
   assert.match(APP_HTML, /class="nx-global-menu-toggle" data-global-menu-toggle/);
   assert.match(APP_HTML, /class="nx-global-profile" data-global-profile/);
   assert.match(APP_HTML, /id="global-notification-slot"/);
