@@ -30,7 +30,8 @@ test('Trade inputs normalize decimal comma/dot and cap precision at eight decima
   assert.match(APP_HTML, /function normalizeTradeDecimalInput\(value\)/);
   assert.match(APP_HTML, /slice\(0,8\)/);
   assert.match(APP_HTML, /state\.tradeQuantity=normalizeTradeDecimalInput\(e\.target\.value\)/);
-  assert.match(APP_HTML, /state\.tradeManualMultiplier=normalizeTradeDecimalInput\(e\.target\.value\)/);
+  assert.match(APP_HTML, /const LEVERAGE_OPTIONS=Object\.freeze\(\[5,10,20,40,80,160\]\)/);
+  assert.doesNotMatch(APP_HTML, /tradeManualMultiplier|trade-manual-multiplier|data-trade-multiplier="manual"/);
 });
 
 test('Trade submit uses ShariaEarn-compatible endpoint and direction field', () => {

@@ -2,6 +2,9 @@ import { APP_HTML } from './ui.js';
 import { getLiveMarketSnapshot, getLiveTradeMarketData } from './market-data.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
+const INVITE_CODE_WHITELIST = Object.freeze(['nexusline', 'inexus']);
+const INVITE_CODE_SET = new Set(INVITE_CODE_WHITELIST);
+const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);
 const SHARIA_EXCHANGE_RATES_IDR = Object.freeze({ HT: 13000 });
 const UNIT = 100000000;
 const MAX_UNITS = 1000000000000000;
@@ -368,7 +371,7 @@ async function routeApi(request, env, ctx) {
     return json({ ok: true, service: 'NexusTrade', database: row?.ok === 1, mode: 'SANDBOX_TRADING', realExecution: false, integrations: INTEGRATION_STATUS });
   }
   if (path === '/api/config' && method === 'GET') {
-    return json({ ok: true, brand: 'NEXUS', app: 'NexusTrade', assets: ASSETS, maxLeverage: 10, sandbox: true, realExecution: false, integrations: INTEGRATION_STATUS });
+    return json({ ok: true, brand: 'NEXUS', app: 'NexusTrade', assets: ASSETS, maxLeverage: 160, leverageOptions: LEVERAGE_OPTIONS, sandbox: true, realExecution: false, integrations: INTEGRATION_STATUS });
   }
   if (path === '/api/market' && method === 'GET') {
     if (url.searchParams.get('rates') === 'exchange') {
@@ -401,10 +404,11 @@ async function routeApi(request, env, ctx) {
     const body = await readJson(request);
     const phone = normalizePhone(body.phone);
     const password = String(body.password || '');
-    const inviteCode = String(body.inviteCode || '').trim().toUpperCase().slice(0, 80);
+    const inviteCode = String(body.inviteCode || '').trim().toLowerCase().slice(0, 80);
     if (!/^0[0-9]{9,15}$/.test(phone)) return fail('Format nomor WhatsApp tidak valid. Gunakan nomor aktif dengan kode negara Indonesia atau awalan 08.');
     if (password.length < 6 || password.length > 128) return fail('Password harus terdiri dari 6 sampai 128 karakter.');
     if (!inviteCode) return fail('Kode undangan wajib diisi.');
+    if (!INVITE_CODE_SET.has(inviteCode)) return fail('Kode undangan tidak tersedia. Gunakan nexusline atau inexus.', 403, 'INVALID_INVITE_CODE');
     const inviteHash = await digest(inviteCode);
     const invitation = await env.DB.prepare('SELECT code_hash FROM invite_codes WHERE code_hash=? AND is_active=1 LIMIT 1').bind(inviteHash).first();
     if (!invitation) return fail('Kode undangan tidak terdaftar atau sudah tidak aktif.', 403, 'INVALID_INVITE_CODE');
@@ -765,12 +769,12 @@ async function routeApi(request, env, ctx) {
     const multiplierText = String(body.multiplier ?? '').trim().replace(',', '.');
     const multiplier = Number(multiplierText);
     const tanganSizes = { PAXG: 0.20, BTC: 0.001, ETH: 0.01, GOLD: 0.01 };
-    const fixedMultipliers = [0.01, 0.04, 0.16, 1.2, 2.4];
+    const fixedMultipliers = LEVERAGE_OPTIONS;
     if (!Object.prototype.hasOwnProperty.call(tanganSizes, symbol) || !['LONG', 'SHORT'].includes(side)) return fail('Instrumen atau arah posisi tidak valid.', 400, 'INVALID_TRADE_CONTRACT');
     if (!/^(?:0|[1-9]\d{0,6})(?:\.\d{1,8})?$/.test(quantityText)) return fail('Jumlah tangan tidak valid.', 400, 'INVALID_HANDS');
     const handsUnits = parseUnits(quantityText), hands = formatUnits(handsUnits);
     if (handsUnits <= 0 || hands > 1000000) return fail('Jumlah tangan harus lebih dari 0 dan maksimal 1.000.000.', 400, 'INVALID_HANDS');
-    if (!/^(?:0|[1-9]\\d{0,6})(?:\\.\\d{1,8})?$/.test(multiplierText) || !Number.isFinite(multiplier) || multiplier < 0.01 || multiplier > 1000000) return fail('Pengganda harus memiliki maksimal 8 angka desimal, minimal 0,01X dan maksimal 1.000.000X.', 400, 'INVALID_MULTIPLIER');
+    if (!/^(?:5|10|20|40|80|160)$/.test(multiplierText) || !fixedMultipliers.includes(multiplier)) return fail('Leverage hanya mendukung 5X, 10X, 20X, 40X, 80X, dan 160X.', 400, 'INVALID_MULTIPLIER');
     const ticket = await beginIdempotency(env, user.id, 'trade-open', request, { symbol, side, handsUnits, multiplier });
     if (ticket.response) return ticket.response;
     try {
@@ -1233,20 +1237,11 @@ async function routeApi(request, env, ctx) {
     if (path === '/api/admin/invites' && method === 'GET') {
       requireRole(user, ['admin']);
       const rows = await env.DB.prepare('SELECT id,is_active,use_count,created_at,last_used_at FROM invite_codes ORDER BY created_at DESC LIMIT 100').all();
-      return json({ ok: true, invites: rows.results || [] });
+      return json({ ok: true, invites: rows.results || [], allowedCodes: INVITE_CODE_WHITELIST, invitationManagementLocked: true });
     }
     if (path === '/api/admin/invites' && method === 'POST') {
       requireRole(user, ['admin']);
-      const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      const random = new Uint8Array(20);
-      crypto.getRandomValues(random);
-      const code = 'NX-' + Array.from(random, value => alphabet[value & 31]).join('');
-      const codeHash = await digest(code);
-      const id = uuid();
-      const createdAt = new Date().toISOString();
-      await env.DB.prepare('INSERT INTO invite_codes(id,code_hash,is_active,use_count,created_at) VALUES(?,?,1,0,?)').bind(id, codeHash, createdAt).run();
-      await audit(env, user, 'INVITE_CODE_CREATED', 'INVITE_CODE', id, { reusable: true, codeHashStored: true }, request);
-      return json({ ok: true, code, invite: { id, is_active: 1, use_count: 0, created_at: createdAt } }, 201);
+      return fail('Pembuatan kode undangan dikunci. Hanya nexusline dan inexus yang berlaku.', 403, 'INVITATION_WHITELIST_LOCKED');
     }
     if(path==='/api/owner/system'&&method==='GET'){requireRole(user,['owner']);const x=await env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM system_control WHERE singleton_id=1').first();return json({ok:true,system:{paused:Number(x?.is_paused||0)===1,reason:x?.reason||'',updatedBy:x?.updated_by||null,updatedAt:x?.updated_at||null}});}
     if(path==='/api/owner/system'&&method==='POST'){requireRole(user,['owner']);const body=await readJson(request);const paused=body.paused===true||String(body.paused||'').toLowerCase()==='true';const reason=String(body.reason||'').trim().slice(0,180);if(paused&&reason.length<5)return fail('Alasan pause minimal 5 karakter.',400,'PAUSE_REASON_REQUIRED');const now=new Date().toISOString();const old=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();await env.DB.prepare('UPDATE system_control SET is_paused=?,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1').bind(paused?1:0,paused?reason:'',user.id,now).run();await audit(env,user,paused?'SYSTEM_PAUSED':'SYSTEM_RESUMED','SYSTEM','1',{previousPaused:Number(old?.is_paused||0)===1,paused,reason:paused?reason:''},request);return json({ok:true,system:{paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now}});}

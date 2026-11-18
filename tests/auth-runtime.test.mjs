@@ -5,8 +5,11 @@ import app from '../src/index.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
-const INVITE = 'NXSK82MHOGE0';
+const INVITE = 'nexusline';
 const INVITE_HASH = createHash('sha256').update(INVITE).digest('base64');
+const SECOND_INVITE = 'inexus';
+const SECOND_INVITE_HASH = createHash('sha256').update(SECOND_INVITE).digest('base64');
+const LEGACY_INVITE = 'NXSK82MHOGE0';
 const sourceText = (await import('node:fs')).readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
 
 class FakeD1 {
@@ -47,7 +50,7 @@ class FakeD1 {
     if (sql.includes('SELECT code_hash FROM invite_codes')) {
       const issued = this.invites.find(row => row.code_hash === args[0]);
       if (issued) return issued.is_active === 1 ? { code_hash: issued.code_hash } : null;
-      return args[0] === INVITE_HASH ? { code_hash: INVITE_HASH } : null;
+      return [INVITE_HASH, SECOND_INVITE_HASH].includes(args[0]) ? { code_hash: args[0] } : null;
     }
     if (sql.includes('SELECT id FROM users WHERE phone=? LIMIT 1')) {
       const user = this.users.find(row => row.phone === args[0]);
@@ -124,7 +127,7 @@ class FakeD1 {
       if (sql.startsWith('UPDATE invite_codes')) {
         const issued = this.invites.find(row => row.code_hash === args[1]);
         if (issued && issued.is_active === 1) { issued.use_count += 1; issued.last_used_at = args[0]; lastChanges = 1; }
-        else if (!issued && args[1] === INVITE_HASH) { this.inviteUses += 1; lastChanges = 1; }
+        else if (!issued && [INVITE_HASH, SECOND_INVITE_HASH].includes(args[1])) { this.inviteUses += 1; lastChanges = 1; }
         else lastChanges = 0;
       } else if (sql.startsWith('INSERT INTO users')) {
         if (lastChanges === 1) {
@@ -205,20 +208,28 @@ test('registration creates an account, wallet, ledger, session, and a reusable l
   assert.equal(DB.sessions.length, 2);
 });
 
-test('an active invitation code can create multiple distinct accounts', async () => {
+test('only nexusline and inexus are accepted after case and whitespace normalisation', async () => {
   const DB = new FakeD1();
   const env = { DB };
   const first = await app.fetch(request('/api/auth/register', {
-    phone:'081234567890', password:'NexusTest!2026', inviteCode:INVITE
+    phone:'081234567890', password:'NexusTest!2026', inviteCode:' NEXUSLINE '
   }), env, {});
   assert.equal(first.status, 201);
   const second = await app.fetch(request('/api/auth/register', {
-    phone:'081234567891', password:'NexusTest!2026', inviteCode:INVITE
+    phone:'081234567891', password:'NexusTest!2026', inviteCode:' INEXUS '
   }), env, {});
   assert.equal(second.status, 201);
   assert.equal(DB.inviteUses, 2);
   assert.equal(DB.users.length, 2);
   assert.equal(DB.wallets.length, 12);
+
+  const legacy = await app.fetch(request('/api/auth/register', {
+    phone:'081234567892', password:'NexusTest!2026', inviteCode:LEGACY_INVITE
+  }), env, {});
+  assert.equal(legacy.status, 403);
+  assert.equal((await legacy.json()).error.code, 'INVALID_INVITE_CODE');
+  assert.equal(DB.users.length, 2);
+  assert.equal(DB.inviteUses, 2);
 });
 
 test('Admin and Owner credentials establish separate role-validated sessions', async () => {
@@ -257,7 +268,7 @@ test('Admin and Owner credentials establish separate role-validated sessions', a
 });
 
 
-test('Admin can issue a reusable invitation and the code is stored only as a hash', async () => {
+test('Admin invitation API is locked to the two-code whitelist and cannot issue extra codes', async () => {
   const DB = new FakeD1();
   const env = {
     DB,
@@ -273,42 +284,23 @@ test('Admin can issue a reusable invitation and the code is stored only as a has
   const adminCookie = login.headers.get('Set-Cookie').split(';')[0];
 
   const created = await app.fetch(request('/api/admin/invites', {}, { Cookie:adminCookie }), env, {});
-  assert.equal(created.status, 201);
-  const issued = await created.json();
-  assert.ok(/^NX-[A-HJ-NP-Z2-9]{20}$/.test(issued.code));
-  assert.equal(DB.invites.length, 1);
-  assert.equal(DB.invites[0].code_hash, createHash('sha256').update(issued.code).digest('base64'));
-  assert.equal(DB.invites[0].is_active, 1);
-  assert.equal(DB.invites[0].use_count, 0);
-  assert.ok(DB.audit.some(row => row[2] === 'INVITE_CODE_CREATED'));
+  assert.equal(created.status, 403);
+  assert.equal((await created.json()).error.code, 'INVITATION_WHITELIST_LOCKED');
+  assert.equal(DB.invites.length, 0);
 
   const listed = await app.fetch(request('/api/admin/invites', undefined, { Cookie:adminCookie }), env, {});
   assert.equal(listed.status, 200);
   const listBody = await listed.json();
-  assert.equal(listBody.invites.length, 1);
-  assert.equal(listBody.invites[0].use_count, 0);
+  assert.deepEqual(listBody.allowedCodes, ['nexusline', 'inexus']);
+  assert.equal(listBody.invitationManagementLocked, true);
+  assert.equal(listBody.invites.length, 0);
   assert.equal(JSON.stringify(listBody).includes('code_hash'), false);
-  assert.equal(JSON.stringify(listBody).includes(issued.code), false);
 
-  const registered = await app.fetch(request('/api/auth/register', {
-    phone:'089999900001', password:'NexusQA!2026', inviteCode:issued.code
+  const legacy = await app.fetch(request('/api/auth/register', {
+    phone:'089999900001', password:'NexusQA!2026', inviteCode:LEGACY_INVITE
   }), env, {});
-  assert.equal(registered.status, 201);
-  assert.equal(DB.invites[0].use_count, 1);
-
-  const reused = await app.fetch(request('/api/auth/register', {
-    phone:'089999900002', password:'NexusQA!2026', inviteCode:issued.code
-  }), env, {});
-  assert.equal(reused.status, 201);
-  assert.equal(DB.invites[0].use_count, 2);
-
-  DB.invites[0].is_active = 0;
-  const disabled = await app.fetch(request('/api/auth/register', {
-    phone:'089999900003', password:'NexusQA!2026', inviteCode:issued.code
-  }), env, {});
-  assert.equal(disabled.status, 403);
-  assert.equal((await disabled.json()).error.code, 'INVALID_INVITE_CODE');
-  assert.equal(DB.invites[0].use_count, 2);
+  assert.equal(legacy.status, 403);
+  assert.equal((await legacy.json()).error.code, 'INVALID_INVITE_CODE');
 
   const ownerLogin = await app.fetch(request('/api/owner/login', {
     username:env.OWNER_USERNAME, password:env.OWNER_PASSWORD

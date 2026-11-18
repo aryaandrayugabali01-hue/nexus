@@ -16,6 +16,7 @@ const auditTraceSchema = await readFile(new URL('../migrations/0009_audit_entity
 const notificationSchema = await readFile(new URL('../migrations/0011_user_notifications.sql', import.meta.url), 'utf8');
 const tradeRateLimitSchema = await readFile(new URL('../migrations/0012_trade_open_rate_limit.sql', import.meta.url), 'utf8');
 const withdrawalProofSchema = await readFile(new URL('../migrations/0013_withdrawal_payout_proof.sql', import.meta.url), 'utf8');
+const invitationWhitelistSchema = await readFile(new URL('../migrations/0014_invitation_whitelist.sql', import.meta.url), 'utf8');
 
 test('Nexus identity and independent Worker/D1 configuration', async () => {
   const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
@@ -51,7 +52,9 @@ test('wallet schema uses fixed-point integer units and immutable ledger', () => 
 test('decimal parsing, hands quantity and multiplier validation', () => {
   assert.ok(worker.includes("replace(',', '.')"));
   assert.match(worker, /handsUnits <= 0/);
-  assert.match(worker, /multiplier > 1000000/);
+  assert.ok(worker.includes('const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);'));
+  assert.ok(worker.includes('const fixedMultipliers = LEVERAGE_OPTIONS;'));
+  assert.ok(worker.includes('fixedMultipliers.includes(multiplier)'));
   assert.match(worker, /getLiveTradeMarketData\(symbol, '1m'\)/);
 });
 
@@ -192,7 +195,7 @@ test('first bank binding verifies only after deposit approval and audit logs are
 });
 
 
-test('invitation codes are validated by SHA-256 hash and never stored in clear text', () => {
+test('registration invite whitelist uses SHA-256 and preserves revoked records for audit', () => {
   for (const hash of [
     'MC9y6tbPkNH2u9DljbNaKrcB92a/lHQvmwLTei2p6DA=',
     'WFwGEX3CBQ21jJZEhVAhCaw310IZs19D4ajYSRkNrMs=',
@@ -201,13 +204,20 @@ test('invitation codes are validated by SHA-256 hash and never stored in clear t
     '+TxZSL6pzwcH2EVyueyaDlzw12C0sQ5wwYZC3K8hFFU='
   ]) assert.ok(inviteSchema.includes(hash));
   assert.match(inviteSchema, /code_hash TEXT NOT NULL UNIQUE/);
+  assert.ok(invitationWhitelistSchema.includes('DMC+hpKCHALAQ33QYMji7CNldpwHnRpx4GOzMz8U5rA='));
+  assert.ok(invitationWhitelistSchema.includes('bWkQlh9Orf4UB1nrDylu5iYvhK/2lrtvrNEbq4BiGhM='));
+  assert.match(invitationWhitelistSchema, /invite_codes_whitelist_insert/);
+  assert.match(invitationWhitelistSchema, /invite_codes_whitelist_activate/);
+  assert.ok(worker.includes("const INVITE_CODE_WHITELIST = Object.freeze(['nexusline', 'inexus'])"));
+  assert.ok(worker.includes("trim().toLowerCase().slice(0, 80)"));
+  assert.ok(worker.includes('INVITE_CODE_SET.has(inviteCode)'));
   assert.ok(worker.includes('const inviteHash = await digest(inviteCode)'));
   assert.ok(worker.includes('WHERE code_hash=? AND is_active=1 LIMIT 1'));
   assert.ok(worker.includes('UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1'));
-  assert.match(inviteSchema, /active and reusable/i);
-  assert.ok(ui.includes('Kode undangan yang masih aktif dapat digunakan berulang kali'));
   assert.ok(worker.includes('inviteCodeHash: inviteHash'));
-  assert.doesNotMatch(inviteSchema, /NXSK82MHOGE0|NXO5J94L0GTO|NXO2VW4D6TTY|NX215215F32Y|NXVUKGW3RJ13/);
+  assert.doesNotMatch(invitationWhitelistSchema, /nexusline|inexus/i);
+  assert.ok(ui.includes('nexusline') && ui.includes('inexus'));
+  assert.doesNotMatch(ui, /admin-invite-form/);
 });
 
 test('deposit evidence validates actual JPEG, PNG and WEBP file signatures', () => {
@@ -252,22 +262,51 @@ test('trade opening follows ShariaEarn hands, multiplier and live market contrac
   assert.match(APP_HTML, /Order Book/);
 });
 
+test('NEXUS dashboard has four independent vector slides with motion and mobile controls', async () => {
+  const files = [
+    '../public/hero/market-connectivity.svg',
+    '../public/hero/data-protection.svg',
+    '../public/hero/alternative-transactions.svg',
+    '../public/hero/expert-support.svg'
+  ];
+  for (const file of files) {
+    const svg = await readFile(new URL(file, import.meta.url), 'utf8');
+    assert.match(svg, /^<svg[\s\S]*<\/svg>$/);
+    assert.match(svg, /viewBox="0 0 760 440"/);
+    assert.match(svg, /<title/);
+    assert.match(svg, /<desc/);
+    assert.match(svg, /<linearGradient/);
+    assert.match(svg, /<filter/);
+    assert.match(svg, /#23c4cb/);
+    assert.match(svg, /#1fa544/);
+    assert.match(svg, /#e40035/);
+  }
+  assert.match(APP_HTML, /HERO_SLIDES=\[/);
+  assert.equal((APP_HTML.match(/name:'(?:Market Connectivity|Data Protection|Alternative Transactions|Expert Support)'/g)||[]).length,4);
+  assert.match(APP_HTML, /nx-hero-track/);
+  assert.match(APP_HTML, /scroll-snap-type:x mandatory/);
+  assert.match(APP_HTML, /window\.setInterval\(function\(\){heroGoTo/);
+  assert.match(APP_HTML, /prefers-reduced-motion: reduce/);
+  assert.match(APP_HTML, /id="nx-hero-carousel"/);
+});
+
 test('Owner transaction IP lookups have a supporting audit entity index', () => {
   assert.match(auditTraceSchema, /CREATE INDEX IF NOT EXISTS idx_audit_entity_action_created/);
   assert.match(auditTraceSchema, /audit_logs\(entity_id, action, created_at DESC\)/);
 });
 
 
-test('Admin invitation manager issues reusable codes and never exposes stored hashes', () => {
+test('Admin invitation manager exposes fixed whitelist and disables code creation', () => {
   assert.ok(worker.includes("path === '/api/admin/invites' && method === 'GET'"));
   assert.ok(worker.includes("path === '/api/admin/invites' && method === 'POST'"));
   assert.ok(worker.includes("requireRole(user, ['admin'])"));
-  assert.ok(worker.includes("codeHashStored: true"));
+  assert.ok(worker.includes('INVITATION_WHITELIST_LOCKED'));
+  assert.ok(worker.includes('invitationManagementLocked: true'));
   assert.ok(ui.includes('data-admin-panel="invites"'));
-  assert.ok(ui.includes('admin-invite-form'));
-  assert.ok(ui.includes('Kode Undangan User'));
+  assert.ok(ui.includes('Whitelist Kode Undangan'));
+  assert.ok(ui.includes('nexusline') && ui.includes('inexus'));
+  assert.doesNotMatch(ui, /admin-invite-form/);
 });
-
 
 test('ShariaEarn Trade reference: live refresh, mobile two-panel layout and persistent position notifications', () => {
   assert.match(APP_HTML, /nx-trade-market-grid/);
@@ -325,8 +364,9 @@ test('Trade settlement remains Admin-only and transaction history returns 50 lat
 });
 
 
-test('Trade server enforces multiplier precision and rejects a changed confirmation quote', () => {
+test('Trade server enforces the fixed six leverage values and rejects a changed confirmation quote', () => {
   assert.match(worker, /multiplierText/);
+  assert.ok(worker.includes('const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);'));
   assert.ok(worker.includes("test(multiplierText)"));
   assert.ok(worker.includes("expectedPrice"));
   assert.ok(worker.includes("expectedMargin"));
