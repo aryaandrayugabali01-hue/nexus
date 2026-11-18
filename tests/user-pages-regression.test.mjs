@@ -135,3 +135,15 @@ test('upload labels explain automatic JPEG conversion and the final 1.35 MB limi
   assert.match(ui, /Gambar otomatis dikonversi ke JPEG dan diperkecil hingga maksimal 1,35 MB/);
   assert.match(ui, /otomatis dikonversi ke JPEG, maksimal 1,35 MB/);
 });
+
+test('Transaction history filters use a collection query and search input stays aligned on mobile', () => {
+  const transactionView = blockBetween(ui, 'function transactionsView(){', 'function readProofDataUrl(');
+  assert.match(transactionView, /id="transaction-search" type="search"/);
+  assert.match(transactionView, /class="nx-search"/);
+  const clickHandler = blockBetween(ui, "document.addEventListener('click',async e=>", "document.addEventListener('input',e=>");
+  assert.match(clickHandler, /\$\$\('\[data-tx-filter\]'\)\.forEach/);
+  assert.doesNotMatch(clickHandler, /(?<!\$)\$\('\[data-tx-filter\]'\)\.forEach/);
+  assert.match(ui, /\.nx-search\{[\s\S]*?min-width:0;height:54px/);
+  assert.match(ui, /\.nx-search input,\.nx-search input\[type="search"\]\{[\s\S]*?flex:1 1 auto;width:100%;min-width:0/);
+  assert.match(ui, /\.nx-search input::placeholder\{color:#829bb5/);
+});
