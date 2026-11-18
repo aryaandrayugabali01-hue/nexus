@@ -262,7 +262,7 @@ test('trade opening follows ShariaEarn hands, multiplier and live market contrac
   assert.match(APP_HTML, /Order Book/);
 });
 
-test('NEXUS dashboard has four independent vector slides with motion and mobile controls', async () => {
+test('Hero carousel uses four image-backed slides and accessible mobile controls', async () => {
   const files = [
     '../public/hero/market-connectivity.svg',
     '../public/hero/data-protection.svg',
@@ -277,9 +277,8 @@ test('NEXUS dashboard has four independent vector slides with motion and mobile 
     assert.match(svg, /<desc/);
     assert.match(svg, /<linearGradient/);
     assert.match(svg, /<filter/);
-    assert.match(svg, /#23c4cb/);
-    assert.match(svg, /#1fa544/);
-    assert.match(svg, /#e40035/);
+    assert.match(svg, /<path/);
+    assert.doesNotMatch(svg, /NEXUS|#23c4cb|#1fa544|#e40035/i);
   }
   assert.match(APP_HTML, /HERO_SLIDES=\[/);
   assert.equal((APP_HTML.match(/name:'(?:Market Connectivity|Data Protection|Alternative Transactions|Expert Support)'/g)||[]).length,4);
@@ -288,6 +287,11 @@ test('NEXUS dashboard has four independent vector slides with motion and mobile 
   assert.match(APP_HTML, /window\.setInterval\(function\(\){heroGoTo/);
   assert.match(APP_HTML, /prefers-reduced-motion: reduce/);
   assert.match(APP_HTML, /id="nx-hero-carousel"/);
+  assert.match(APP_HTML, /\.nx-hero-art\{position:absolute/);
+  assert.match(APP_HTML, /object-fit:cover/);
+  const heroView = APP_HTML.match(/function heroCarouselView\(\)\{([\\s\\S]*?)\\n\}/)?.[1] || '';
+  assert.match(heroView, /class="nx-hero-art" aria-hidden="true"/);
+  assert.doesNotMatch(heroView, /nexus-mark\.svg|nx-hero-brandline/);
 });
 
 test('Owner transaction IP lookups have a supporting audit entity index', () => {
