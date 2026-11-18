@@ -205,7 +205,7 @@ test('Trade coin logos stay contained across desktop and mobile and quote remain
 
 test('Trade LONG SHORT dock is portaled outside the scrolling app container', () => {
   assert.match(APP_HTML, /function syncTradeActionDock\(\)/);
-  assert.match(APP_HTML, /document\.body\.appendChild\(inApp\)/);
+  assert.match(APP_HTML, /if\(external&&external!==inApp\)external\.remove\(\)/);\n  assert.match(APP_HTML, /document\.body\.appendChild\(inApp\)/);
   assert.match(APP_HTML, /app\.innerHTML=\(views\[state\.page\]\|\|homeView\)\(\);syncTradeActionDock\(\)/);
   assert.match(APP_HTML, /app\.innerHTML=authView\(\);syncTradeActionDock\(\);return/);
   assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-action-footer\{/);
