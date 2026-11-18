@@ -123,7 +123,8 @@ test('Trade page follows compact reference proportions on mobile and preserves c
   assert.ok(view.indexOf('Pilih Posisi')<view.indexOf('id="open-trade"'));
   assert.ok(view.indexOf('id="open-trade"')<view.indexOf('Posisi Terbuka'));
   assert.ok(view.indexOf('Posisi Terbuka')<view.indexOf('Order Book'));
-  assert.match(view,/coinLogo\(state\.symbol,'nx-trade-symbol-logo'\)/);
+  assert.ok(view.includes('class="nx-trade-pair-title"><b>'));
+  assert.doesNotMatch(view,/coinLogo\(state\.symbol,'nx-trade-symbol-logo'\)/);
 });
 
 test('live Trade refresh keeps price chart type, sparkline, chart price, Order Book status and margin synchronized', () => {
@@ -192,9 +193,9 @@ test('Trade page reserves space for the shared bottom navigation without a large
   assert.ok(APP_HTML.includes("body.trade-page-active .main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}"));
 });
 
-test('Trade coin logos stay contained across desktop and mobile and keep quote prices clear', () => {
-  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-assets \.nx-coin-badge\{[^}]*width:42px!important/);
-  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-quote \.nx-coin-badge\{display:none!important/);
-  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-assets \.nx-coin-badge\{width:30px!important/);
-  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-chart\{height:210px!important;min-height:210px!important\}/);
+test('Trade coin logos stay contained across desktop and mobile and quote remains compact', () => {
+  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-assets \.nx-coin-badge\{[^}]*width:32px!important/);
+  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-pair-title \.nx-coin-badge,body\.trade-page-active \.nx-trade-symbol-logo\{display:none!important/);
+  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-assets \.nx-coin-badge\{width:27px!important/);
+  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-chart\{height:clamp\(205px,60vw,270px\)!important;min-height:205px!important\}/);
 });

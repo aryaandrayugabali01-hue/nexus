@@ -22,9 +22,11 @@ test('Home market, ticker and portfolio render self-hosted coin logos', () => {
   assert.ok(APP_HTML.includes('src="/coins/'));
 });
 
-test('Trade, Exchange and transaction history show the matching coin logo', () => {
-  assert.ok(APP_HTML.includes("coinLogo(state.symbol,'nx-trade-symbol-logo')"));
+test('Trade asset selector, Exchange and transaction history show matching coin logos while quote stays text-only', () => {
+  assert.ok(APP_HTML.includes("coinLogo(item[0],'nx-trade-asset-logo')"));
   assert.ok(APP_HTML.includes("coinLogo(from,'nx-exchange-coin')"));
   assert.ok(APP_HTML.includes("coinLogo(to,'nx-exchange-coin')"));
   assert.ok(APP_HTML.includes("coinLogo(detail.symbol||asset,'nx-tx-coin')"));
+  assert.ok(APP_HTML.includes('class="nx-trade-pair-title"><b>'));
+  assert.ok(!APP_HTML.includes("coinLogo(state.symbol,'nx-trade-symbol-logo')"));
 });
