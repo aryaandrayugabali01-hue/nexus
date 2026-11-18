@@ -240,7 +240,7 @@ test('read-only trade market endpoint supports Binance candles, depth, ticker an
   assert.ok(worker.includes("url.searchParams.get('symbol')"));
   assert.ok(worker.includes("url.searchParams.get('interval')"));
   assert.ok(worker.includes("await getLiveTradeMarketData(requestedSymbol, interval)"));
-  assert.ok(marketModule.includes("source: 'Binance Spot'"));
+  assert.ok(marketModule.includes("source: symbol === 'GOLD' ? 'Binance Spot · PAXG proxy' : 'Binance Spot'"));
   assert.ok(marketModule.includes("source: 'Kraken'"));
   assert.ok(marketModule.includes('/klines?'));
   assert.ok(marketModule.includes('/depth?'));
