@@ -52,12 +52,14 @@ Requirements: Node.js 20+ and npm.
 ```sh
 npm install
 cp .dev.vars.example .dev.vars
-# Set a private NEXUS_BOOTSTRAP_KEY (at least 32 random characters) in .dev.vars
+# Replace the local Admin and Owner credential placeholders with private values.
 npm run db:local
 npm run dev
 ```
 
-Register a user, then open **Profile → Owner initialization** and enter the bootstrap key. This one-time action assigns the first account as owner. Keep the key private and rotate/remove it after initialization.
+Open `/admin/login` with the local Admin credentials or `/owner/login` with the local Owner credentials. The first successful login provisions that role's internal control account in the local D1 database. Admin and Owner remain separate portals and sessions. The Profile-based Owner initialization screen is not part of the current UI.
+
+`NEXUS_BOOTSTRAP_KEY` is retained only for the legacy `/api/owner/bootstrap` fallback when Owner login secrets are not configured. It is not the normal Owner setup flow.
 
 ## Production operations
 
