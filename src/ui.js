@@ -1915,6 +1915,25 @@ body.trade-page-active .nx-trade-action-footer .nx-trade-open:disabled{opacity:.
 body.trade-page-active .nx-trade-action-footer .nx-trade-open small{font-size:.78em!important;font-weight:700!important}
 @media(max-width:520px){body.trade-page-active .nx-trade-page{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}body.trade-page-active .nx-trade-action-footer{bottom:calc(84px + env(safe-area-inset-bottom))!important;padding:8px 9px calc(9px + env(safe-area-inset-bottom))!important;gap:7px!important}body.trade-page-active .nx-trade-action-footer .nx-trade-open{min-height:54px!important;border-radius:12px!important;font-size:13px!important}}
 @media(min-width:521px){body.trade-page-active .nx-trade-page{padding-bottom:180px!important}}
+
+/* Hotfix: keep LONG / SHORT dock fixed while the Trade page scrolls */
+body.trade-page-active #app .nx-trade-action-footer{
+  position:fixed!important;inset-inline:0!important;left:0!important;right:0!important;
+  bottom:calc(84px + env(safe-area-inset-bottom))!important;top:auto!important;
+  transform:none!important;z-index:120!important;width:min(100%,720px)!important;
+  margin:0 auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;padding:8px 10px calc(9px + env(safe-area-inset-bottom))!important;
+  border:0!important;border-top:1px solid rgba(27,208,255,.28)!important;
+  border-radius:15px 15px 0 0!important;background:rgba(3,15,31,.97)!important;
+  box-shadow:0 -8px 24px rgba(0,0,0,.28)!important;backdrop-filter:blur(14px)!important;
+}
+body.trade-page-active #app .nx-trade-page{
+  padding-bottom:calc(190px + env(safe-area-inset-bottom))!important;
+}
+@media(min-width:761px){
+  body.trade-page-active #app .nx-trade-action-footer{bottom:14px!important}
+  body.trade-page-active #app .nx-trade-page{padding-bottom:180px!important}
+}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
