@@ -768,7 +768,7 @@ async function routeApi(request, env, ctx) {
     const quantityText = String(body.quantity ?? '').trim().replace(',', '.');
     const multiplierText = String(body.multiplier ?? '').trim().replace(',', '.');
     const multiplier = Number(multiplierText);
-    const tanganSizes = { PAXG: 0.20, BTC: 0.001, ETH: 0.01, GOLD: 0.01 };
+    const tanganSizes = { PAXG: 0.20, BTC: 0.001, ETH: 0.01, BNB: 0.01, SOL: 0.1, XRP: 10, GOLD: 0.01 };
     const fixedMultipliers = LEVERAGE_OPTIONS;
     if (!Object.prototype.hasOwnProperty.call(tanganSizes, symbol) || !['LONG', 'SHORT'].includes(side)) return fail('Instrumen atau arah posisi tidak valid.', 400, 'INVALID_TRADE_CONTRACT');
     if (!/^(?:0|[1-9]\d{0,6})(?:\.\d{1,8})?$/.test(quantityText)) return fail('Jumlah tangan tidak valid.', 400, 'INVALID_HANDS');
