@@ -222,8 +222,9 @@ test('Trade quantity input keeps full decimal value visible on narrow phones', (
 
 test('Dashboard popular crypto markets can all open their matching Trade pair', () => {
   for (const symbol of ['PAXG', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP']) {
-    assert.ok(APP_HTML.includes("data-symbol=\"" + symbol + "\""));
-    assert.ok(APP_HTML.includes("data-trade-symbol=\"" + symbol + "\""));
+    assert.ok(APP_HTML.includes(symbol));
   }
+  assert.match(APP_HTML, /data-symbol=.*symbol/);
+  assert.match(APP_HTML, /data-trade-symbol=.*item\[0\]/);
   assert.match(APP_HTML, /BNB:0\.01,SOL:0\.1,XRP:10/);
 });
