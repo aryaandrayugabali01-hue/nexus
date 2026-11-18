@@ -269,6 +269,35 @@ body.trade-page-active .navbtn.active{background:transparent;color:#19d49a}
  .nx-trade-chart{height:370px;min-height:370px}
 }
 
+/* Mobile quantity input: reserve enough width for the complete decimal value */
+@media(max-width:520px){
+ body.trade-page-active #app .nx-trade-quantity-card{
+  grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)!important;
+  gap:8px!important;
+ }
+ body.trade-page-active .nx-trade-quantity{
+  min-width:0!important;
+  grid-template-columns:36px minmax(0,1fr) 36px!important;
+ }
+ body.trade-page-active .nx-trade-quantity input{
+  min-width:0!important;
+  padding:0 1px!important;
+  font-size:clamp(16px,4.7vw,20px)!important;
+  letter-spacing:-.045em!important;
+  font-variant-numeric:tabular-nums!important;
+ }
+ body.trade-page-active .nx-trade-quantity button{font-size:23px!important}
+}
+@media(max-width:360px){
+ body.trade-page-active #app .nx-trade-quantity-card{
+  grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)!important;
+  gap:6px!important;
+ }
+ body.trade-page-active .nx-trade-quantity{
+  grid-template-columns:32px minmax(0,1fr) 32px!important;
+ }
+ body.trade-page-active .nx-trade-quantity input{font-size:16px!important}
+}
 /* Owner console: readable audit cards on phones */
 .owner-console{display:grid;gap:14px;padding-bottom:24px}
 .owner-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
