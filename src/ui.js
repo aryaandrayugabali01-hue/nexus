@@ -2646,9 +2646,10 @@ function syncTradeActionDock(){
  const inApp=app?.querySelector('.nx-trade-action-footer');
  const external=document.querySelector('body > .nx-trade-action-footer[data-trade-dock-root]');
  if(active&&inApp){
+  if(external&&external!==inApp)external.remove();
   inApp.dataset.tradeDockRoot='true';
   document.body.appendChild(inApp);
- }else if(!active&&external){
+ }else if(external){
   external.remove();
  }
 }
