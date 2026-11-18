@@ -17,6 +17,7 @@ const notificationSchema = await readFile(new URL('../migrations/0011_user_notif
 const tradeRateLimitSchema = await readFile(new URL('../migrations/0012_trade_open_rate_limit.sql', import.meta.url), 'utf8');
 const withdrawalProofSchema = await readFile(new URL('../migrations/0013_withdrawal_payout_proof.sql', import.meta.url), 'utf8');
 const invitationWhitelistSchema = await readFile(new URL('../migrations/0014_invitation_whitelist.sql', import.meta.url), 'utf8');
+const transactionNotificationSchema = await readFile(new URL('../migrations/0015_transaction_notifications.sql', import.meta.url), 'utf8');
 
 test('Nexus identity and independent Worker/D1 configuration', async () => {
   const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
@@ -314,6 +315,16 @@ test('Admin invitation manager exposes fixed whitelist and disables code creatio
   assert.doesNotMatch(ui, /admin-invite-form/);
 });
 
+test('Header uses the full Nexus wordmark and a working notification bell without a live ticker label', () => {
+  assert.match(APP_HTML, /class="nx-global-brand"[^>]*>[\s\S]*?src="\/nexus-wordmark\.svg"/);
+  assert.doesNotMatch(APP_HTML, /LIVE TICKER|nx-live-chip|id="live-status"/);
+  assert.match(APP_HTML, /id="global-notification-slot"/);
+  assert.match(APP_HTML, /aria-controls="global-notifications-root"/);
+  assert.match(APP_HTML, /aria-expanded=/);
+  assert.match(APP_HTML, /nx-trade-bell-dot/);
+  assert.match(APP_HTML, /Tandai semua dibaca/);
+});
+
 test('ShariaEarn Trade reference: live refresh, mobile two-panel layout and persistent position notifications', () => {
   assert.match(APP_HTML, /nx-trade-market-grid/);
   assert.match(APP_HTML, /nx-trade-chart-panel/);
@@ -328,7 +339,7 @@ test('ShariaEarn Trade reference: live refresh, mobile two-panel layout and pers
   assert.match(APP_HTML, /data-notifications-read-all/);
 });
 
-test('Trade opened and settled events create deduplicated persistent User notifications', () => {
+test('Transaction and trade lifecycle events create deduplicated persistent User notifications', () => {
   assert.match(notificationSchema, /CREATE TABLE IF NOT EXISTS user_notifications/);
   assert.match(notificationSchema, /dedupe_key TEXT NOT NULL UNIQUE/);
   assert.match(notificationSchema, /is_read INTEGER NOT NULL DEFAULT 0/);
@@ -339,6 +350,13 @@ test('Trade opened and settled events create deduplicated persistent User notifi
   assert.match(worker, /Trade Dibuka/);
   assert.match(worker, /Trade Profit/);
   assert.match(worker, /TRADE_SETTLEMENT/);
+  assert.match(transactionNotificationSchema, /deposit_notification_created/);
+  assert.match(transactionNotificationSchema, /deposit_notification_approved/);
+  assert.match(transactionNotificationSchema, /deposit_notification_rejected/);
+  assert.match(transactionNotificationSchema, /withdrawal_notification_created/);
+  assert.match(transactionNotificationSchema, /withdrawal_notification_approved/);
+  assert.match(transactionNotificationSchema, /withdrawal_notification_rejected/);
+  assert.match(transactionNotificationSchema, /INSERT OR IGNORE INTO user_notifications/);
 });
 
 
