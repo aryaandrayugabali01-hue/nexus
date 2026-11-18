@@ -1931,7 +1931,7 @@ body.trade-page-active #app .nx-trade-page{
   padding-bottom:calc(190px + env(safe-area-inset-bottom))!important;
 }
 @media(min-width:761px){
-  body.trade-page-active #app .nx-trade-action-footer{bottom:14px!important}
+  body.trade-page-active .nx-trade-action-footer{bottom:14px!important}
   body.trade-page-active #app .nx-trade-page{padding-bottom:180px!important}
 }
 </style></head>
