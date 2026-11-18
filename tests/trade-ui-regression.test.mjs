@@ -110,7 +110,7 @@ test('NEXUS global header and bottom nav remain one shared responsive shell', ()
 
 test('Trade page follows compact reference proportions on mobile and preserves control order', () => {
   const start=APP_HTML.indexOf('function tradeView(){');
-  const end=APP_HTML.indexOf('function tradeConfirmationModal(){',start);
+  const end=APP_HTML.indexOf('function assetPrice(',start);
   const view=APP_HTML.slice(start,end);
   assert.ok(start>=0&&end>start);
   assert.ok(view.indexOf('nx-trade-assets')<view.indexOf('nx-trade-quote'));
