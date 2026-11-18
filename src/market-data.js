@@ -38,7 +38,7 @@ function validOrderRows(rows, source, reverse = false) {
   const maxQty = Math.max(...selected.map(row => row.qty));
   const mapped = selected.map(row => ({
     price: row.price.toFixed(4),
-    qty: row.qty.toFixed(4),
+    qty: row.qty.toFixed(8),
     pct: maxQty > 0 ? row.qty / maxQty * 100 : 0
   }));
   return reverse ? mapped.reverse() : mapped;
@@ -75,7 +75,7 @@ async function getBinanceSnapshot(symbol, interval) {
         throw new Error('Binance ticker returned invalid market values');
       }
       return {
-        symbol, source: 'Binance Spot', price, change, high24h, low24h, volume24h,
+        symbol, source: symbol === 'GOLD' ? 'Binance Spot · PAXG proxy' : 'Binance Spot', price, change, high24h, low24h, volume24h,
         candles, asks: validOrderRows(depth.asks, 'Binance'),
         bids: validOrderRows(depth.bids, 'Binance'),
         updatedAt: new Date().toISOString(), stale: false
@@ -119,7 +119,7 @@ async function getKrakenSnapshot(symbol, interval) {
     throw new Error('Kraken ticker returned invalid market values');
   }
   return {
-    symbol, source: 'Kraken', price, change, high24h, low24h, volume24h,
+    symbol, source: symbol === 'GOLD' ? 'Kraken · PAXG proxy' : 'Kraken', price, change, high24h, low24h, volume24h,
     candles,
     asks: validOrderRows(book.asks, 'Kraken'),
     bids: validOrderRows(book.bids, 'Kraken'),
