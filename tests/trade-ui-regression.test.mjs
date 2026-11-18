@@ -65,7 +65,7 @@ test('mobile bottom navigation stays above the fixed Trade footer and has usable
 });
 
 test('final Trade redesign keeps market, leverage, quantity, margin, and modal contracts', () => {
-  assert.ok(APP_HTML.includes("const assets=[['PAXG','Gold (PAXG)'],['BTC','Bitcoin'],['ETH','Ethereum'],['GOLD','Spot Gold']]"));
+  assert.ok(APP_HTML.includes("const assets=[['PAXG','Gold (PAXG)'],['BTC','Bitcoin'],['ETH','Ethereum'],['GOLD','Gold · PAXG proxy']]"));
   assert.ok(APP_HTML.includes("data-trade-symbol=\"'+item[0]+'\""));
   for (const period of ['1m','5m','15m','1H','4H','1D']) assert.ok(APP_HTML.includes("data-trade-period=\"'+p+'\""));
   for (const multiplier of [5,10,20,40,80,160]) assert.ok(APP_HTML.includes("data-trade-multiplier=\"'+v+'\""));
