@@ -1963,6 +1963,29 @@ body.trade-page-active #app .nx-trade-page{
   body.trade-page-active .nx-trade-action-footer{bottom:14px!important}
   body.trade-page-active #app .nx-trade-page{padding-bottom:180px!important}
 }
+
+/* Transaction history: consistent neon-blue search field with a single aligned input */
+.nx-history-tools{width:100%;min-width:0}
+.nx-search{
+ display:flex;align-items:center;gap:12px;width:100%;min-width:0;height:54px;
+ padding:0 16px;border:1px solid rgba(34,211,238,.34);border-radius:16px;
+ background:linear-gradient(135deg,#0b2038,#07172a);box-shadow:inset 0 0 18px rgba(0,0,0,.16)
+}
+.nx-search>span{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;
+ color:#22d3ee;font-size:25px;line-height:1}
+.nx-search input,.nx-search input[type="search"]{
+ display:block;flex:1 1 auto;width:100%;min-width:0;height:100%;margin:0;padding:0 2px;
+ border:0!important;border-radius:0!important;outline:0;background:transparent!important;
+ color:#edf7ff;font-size:14px;line-height:1.3;box-shadow:none!important;
+ -webkit-appearance:none;appearance:none
+}
+.nx-search input::placeholder{color:#829bb5;opacity:1}
+.nx-search input:focus{border:0!important;outline:0;box-shadow:none!important}
+.nx-history-filters{min-width:0;max-width:100%;padding-bottom:4px}
+@media(max-width:480px){
+ .nx-search{height:52px;padding:0 13px;gap:10px}
+ .nx-search input,.nx-search input[type="search"]{font-size:13px}
+}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
