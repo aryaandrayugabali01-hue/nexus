@@ -107,3 +107,21 @@ test('NEXUS global header and bottom nav remain one shared responsive shell', ()
   assert.match(APP_HTML, /nx-trade-asset:hover/);
   assert.match(APP_HTML, /navbtn.active/);
 });
+
+test('Trade page follows compact reference proportions on mobile and preserves control order', () => {
+  const start=APP_HTML.indexOf('function tradeView(){');
+  const end=APP_HTML.indexOf('function tradeConfirmationModal(){',start);
+  const view=APP_HTML.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.ok(view.indexOf('nx-trade-assets')<view.indexOf('nx-trade-quote'));
+  assert.ok(view.indexOf('nx-trade-quote')<view.indexOf('nx-trade-chart-panel'));
+  assert.ok(view.indexOf('nx-trade-chart-panel')<view.indexOf('nx-trade-balance-strip'));
+  assert.ok(view.indexOf('nx-trade-balance-strip')<view.indexOf('Pilih Leverage'));
+  assert.ok(view.indexOf('Pilih Leverage')<view.indexOf('Jumlah Tangan'));
+  assert.ok(view.indexOf('Jumlah Tangan')<view.indexOf('Estimasi Margin'));
+  assert.ok(view.indexOf('nx-trade-hint')<view.indexOf('Pilih Posisi'));
+  assert.ok(view.indexOf('Pilih Posisi')<view.indexOf('id="open-trade"'));
+  assert.ok(view.indexOf('id="open-trade"')<view.indexOf('Posisi Terbuka'));
+  assert.ok(view.indexOf('Posisi Terbuka')<view.indexOf('Order Book'));
+  assert.doesNotMatch(view,/coinLogo\\(state\\.symbol,'nx-trade-symbol-logo'\\)/);
+});
