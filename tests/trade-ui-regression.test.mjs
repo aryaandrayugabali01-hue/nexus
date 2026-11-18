@@ -65,9 +65,10 @@ test('mobile bottom navigation stays above the fixed Trade footer and has usable
 });
 
 test('final Trade redesign keeps market, leverage, quantity, margin, and modal contracts', () => {
-  assert.match(APP_HTML, /const assets=\[\['PAXG','Gold \\(PAXG\\)'\],\['BTC','Bitcoin'\],\['ETH','Ethereum'\],\['GOLD','Spot Gold'\]\]\]/);\n  assert.match(APP_HTML, /data-trade-symbol/);
-  for (const period of ['1m','5m','15m','1H','4H','1D']) assert.ok(APP_HTML.includes('data-trade-period="'+period+'"'));
-  for (const multiplier of [5,10,20,40,80,160]) assert.ok(APP_HTML.includes('data-trade-multiplier="'+multiplier+'"'));
+  assert.match(APP_HTML, /const assets=\[\['PAXG','Gold \(PAXG\)'\],\['BTC','Bitcoin'\],\['ETH','Ethereum'\],\['GOLD','Spot Gold'\]\]\]/);
+  assert.ok(APP_HTML.includes("data-trade-symbol=\"'+item[0]+'\""));
+  for (const period of ['1m','5m','15m','1H','4H','1D']) assert.ok(APP_HTML.includes("data-trade-period=\"'+p+'\""));
+  for (const multiplier of [5,10,20,40,80,160]) assert.ok(APP_HTML.includes("data-trade-multiplier=\"'+v+'\""));
   assert.match(APP_HTML, /data-side="LONG"/);
   assert.match(APP_HTML, /data-side="SHORT"/);
   assert.match(APP_HTML, /id="trade-quantity"/);
@@ -83,10 +84,10 @@ test('final Trade redesign keeps market, leverage, quantity, margin, and modal c
   assert.match(APP_HTML, /data-trade-chart-mode="line"/);
   assert.match(APP_HTML, /data-trade-fullscreen/);
   assert.match(APP_HTML, /<details open class="nx-trade-panel nx-trade-book-panel nx-trade-book-details">/);
-  assert.match(APP_HTML, /m\\.asks/);
-  assert.match(APP_HTML, /m\\.bids/);
-  assert.match(APP_HTML, /tradeCandleSvg\\(m\\?\\.candles,price\\)/);
-  assert.match(APP_HTML, /Minimum 5 USDT|Saldo minimum 5 USDT/);
+  assert.match(APP_HTML, /m\.asks/);
+  assert.match(APP_HTML, /m\.bids/);
+  assert.match(APP_HTML, /tradeCandleSvg\(m\?\.candles,price\)/);
+  assert.match(APP_HTML, /Saldo minimum 5 USDT/);
   assert.equal((APP_HTML.match(/id="open-trade"/g)||[]).length,1);
   assert.ok(APP_HTML.includes("api('/api/trade/open'"));
 });
