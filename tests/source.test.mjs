@@ -323,6 +323,9 @@ test('Header uses the full Nexus wordmark and a working notification bell withou
   assert.match(APP_HTML, /aria-expanded=/);
   assert.match(APP_HTML, /nx-trade-bell-dot/);
   assert.match(APP_HTML, /Tandai semua dibaca/);
+  assert.match(APP_HTML, /const previousIds=new Set/);
+  assert.match(APP_HTML, /const newItems=nextItems\.filter/);
+  assert.match(APP_HTML, /toast\(message\)/);
 });
 
 test('ShariaEarn Trade reference: live refresh, mobile two-panel layout and persistent position notifications', () => {
