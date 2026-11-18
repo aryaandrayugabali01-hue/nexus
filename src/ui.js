@@ -1833,6 +1833,21 @@ body.trade-page-active .main{width:100%!important;max-width:none!important;paddi
 @media(prefers-reduced-motion:reduce){
  .nx-trade-asset,.nx-trade-multipliers button,.nx-trade-side,.navbtn{transition:none!important}
 }
+
+/* Android Trade fit: contain coin marks and keep the quote price clear. */
+@media(max-width:760px){
+ body.trade-page-active .nx-trade-assets .nx-coin-badge{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:30px!important;height:30px!important;min-width:30px!important;max-width:30px!important;min-height:30px!important;max-height:30px!important;flex:0 0 30px!important;overflow:hidden!important}
+ body.trade-page-active .nx-trade-assets .nx-coin-badge img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+ body.trade-page-active .nx-trade-quote .nx-coin-badge{display:none!important;width:0!important;height:0!important;min-width:0!important;max-width:0!important;flex:0 0 0!important;overflow:hidden!important}
+ body.trade-page-active .nx-trade-asset{height:76px!important;min-height:76px!important;max-height:76px!important;gap:4px!important;padding:6px 2px!important}
+ body.trade-page-active .nx-trade-quote{min-height:80px!important;align-items:center!important}
+}
+@media(max-width:390px){
+ body.trade-page-active .nx-trade-assets .nx-coin-badge{width:24px!important;height:24px!important;min-width:24px!important;max-width:24px!important;min-height:24px!important;max-height:24px!important;flex:0 0 24px!important}
+ body.trade-page-active .nx-trade-asset small{font-size:8px!important;line-height:1.1!important}
+ body.trade-page-active .nx-trade-chart{height:210px!important;min-height:210px!important}
+}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
