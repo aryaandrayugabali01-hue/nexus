@@ -21,8 +21,9 @@ test('re-entering Trade restarts its market refresh without recursive requests',
 test('Trade opens with Long and Home instrument entry resets the direction to Long', () => {
   assert.match(APP_HTML, /side:'LONG'/);
   assert.match(APP_HTML, /if\(b\.dataset\.symbol\)\{state\.symbol=b\.dataset\.symbol;if\(state\.page==='trade'\)state\.side='LONG';\}/);
-  assert.match(APP_HTML, /data-side="LONG" aria-pressed=/);
-  assert.match(APP_HTML, /data-side="SHORT" aria-pressed=/);
+  assert.match(APP_HTML, /data-open-trade-side="LONG"/);
+  assert.match(APP_HTML, /data-open-trade-side="SHORT"/);
+  assert.match(APP_HTML, /state\.side=b\.getAttribute\('data-open-trade-side'\)/);
   assert.match(APP_HTML, /tradeQuantity:''/);
 });
 
@@ -61,7 +62,7 @@ test('mobile bottom navigation stays above the fixed Trade footer and has usable
   assert.match(navButtons, /min-height:64px/);
   assert.match(navButtons, /touch-action:manipulation/);
   assert.match(footer, /bottom:calc\(84px \+ env\(safe-area-inset-bottom\)\)/);
-  assert.match(footer, /z-index:50/);
+  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-action-footer\{[^}]*z-index:79!important/);
 });
 
 test('final Trade redesign keeps market, leverage, quantity, margin, and modal contracts', () => {
@@ -69,8 +70,8 @@ test('final Trade redesign keeps market, leverage, quantity, margin, and modal c
   assert.ok(APP_HTML.includes("data-trade-symbol=\"'+item[0]+'\""));
   for (const period of ['1m','5m','15m','1H','4H','1D']) assert.ok(APP_HTML.includes("data-trade-period=\"'+p+'\""));
   for (const multiplier of [5,10,20,40,80,160]) assert.ok(APP_HTML.includes("data-trade-multiplier=\"'+v+'\""));
-  assert.match(APP_HTML, /data-side="LONG"/);
-  assert.match(APP_HTML, /data-side="SHORT"/);
+  assert.match(APP_HTML, /data-open-trade-side="LONG"/);
+  assert.match(APP_HTML, /data-open-trade-side="SHORT"/);
   assert.match(APP_HTML, /id="trade-quantity"/);
   assert.match(APP_HTML, /data-trade-qty-step="-"/);
   assert.match(APP_HTML, /data-trade-qty-step="\+"/);
@@ -83,12 +84,13 @@ test('final Trade redesign keeps market, leverage, quantity, margin, and modal c
   assert.match(APP_HTML, /data-trade-chart-mode="candles"/);
   assert.match(APP_HTML, /data-trade-chart-mode="line"/);
   assert.match(APP_HTML, /data-trade-fullscreen/);
-  assert.match(APP_HTML, /<details open class="nx-trade-panel nx-trade-book-panel nx-trade-book-details">/);
+  assert.doesNotMatch(APP_HTML.slice(APP_HTML.indexOf('function tradeView(){'),APP_HTML.indexOf('function assetPrice(')), /nx-trade-book-details|nx-trade-positions/);
   assert.match(APP_HTML, /m\.asks/);
   assert.match(APP_HTML, /m\.bids/);
   assert.match(APP_HTML, /tradeCandleSvg\(m\?\.candles,price\)/);
   assert.match(APP_HTML, /Saldo minimum 5 USDT/);
-  assert.equal((APP_HTML.match(/id="open-trade"/g)||[]).length,1);
+  assert.equal((APP_HTML.match(/id="open-trade"/g)||[]).length,0);
+  assert.equal((APP_HTML.match(/data-open-trade-side="(?:LONG|SHORT)"/g)||[]).length,2);
   assert.ok(APP_HTML.includes("api('/api/trade/open'"));
 });
 
@@ -108,7 +110,7 @@ test('NEXUS global header and bottom nav remain one shared responsive shell', ()
   assert.match(APP_HTML, /navbtn.active/);
 });
 
-test('Trade page follows compact reference proportions on mobile and preserves control order', () => {
+test('Trade page follows compact reference proportions and fixed LONG/SHORT action order', () => {
   const start=APP_HTML.indexOf('function tradeView(){');
   const end=APP_HTML.indexOf('function assetPrice(',start);
   const view=APP_HTML.slice(start,end);
@@ -119,10 +121,9 @@ test('Trade page follows compact reference proportions on mobile and preserves c
   assert.ok(view.indexOf('nx-trade-balance-strip')<view.indexOf('Pilih Leverage'));
   assert.ok(view.indexOf('Pilih Leverage')<view.indexOf('Jumlah Tangan'));
   assert.ok(view.indexOf('Jumlah Tangan')<view.indexOf('Estimasi Margin'));
-  assert.ok(view.indexOf('nx-trade-hint')<view.indexOf('Pilih Posisi'));
-  assert.ok(view.indexOf('Pilih Posisi')<view.indexOf('id="open-trade"'));
-  assert.ok(view.indexOf('id="open-trade"')<view.indexOf('Posisi Terbuka'));
-  assert.ok(view.indexOf('Posisi Terbuka')<view.indexOf('Order Book'));
+  assert.ok(view.indexOf('nx-trade-hint')<view.indexOf('nx-trade-action-footer'));
+  assert.ok(view.indexOf('data-open-trade-side="LONG"')<view.indexOf('data-open-trade-side="SHORT"'));
+  assert.doesNotMatch(view,/Pilih Posisi|Posisi Terbuka|nx-trade-book-details|id="open-trade"/);
   assert.ok(view.includes('class="nx-trade-pair-title"><b>'));
   assert.doesNotMatch(view,/coinLogo\(state\.symbol,'nx-trade-symbol-logo'\)/);
 });
