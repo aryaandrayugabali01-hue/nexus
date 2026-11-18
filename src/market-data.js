@@ -132,7 +132,7 @@ function aggregateKrakenMonthlyCandles(rows) {
 async function getKrakenSnapshot(symbol, interval) {
   const intervalMinutes = { '1m': 1, '5m': 5, '15m': 15, '1h': 60, '4h': 240, '1d': 1440, '1w': 10080, '1M': 1440 }[interval];
   if (!intervalMinutes) throw new Error('Unsupported Kraken chart interval');
-  const pair = symbol === 'BTC' ? 'XBTUSD' : symbol === 'ETH' ? 'ETHUSD' : 'PAXGUSD';
+  const pair = ({ BTC: 'XBTUSD', ETH: 'ETHUSD', BNB: 'BNBUSD', SOL: 'SOLUSD', XRP: 'XRPUSD', PAXG: 'PAXGUSD', GOLD: 'PAXGUSD' })[symbol];
   const [ohlc, depth, ticker] = await Promise.all([
     requestJson('https://api.kraken.com/0/public/OHLC?pair=' + pair + '&interval=' + intervalMinutes, 'Kraken candles'),
     requestJson('https://api.kraken.com/0/public/Depth?pair=' + pair + '&count=10', 'Kraken order book'),
@@ -335,7 +335,7 @@ export async function getLiveTradeMarketData(symbol, intervalKey = '1m') {
   const normalized = String(symbol || '').trim().toUpperCase();
   const interval = TRADE_INTERVALS[intervalKey];
   if (!interval) throw Object.assign(new Error('Interval chart tidak valid.'), { status: 400, code: 'INVALID_MARKET_INTERVAL' });
-  if (!['PAXG', 'BTC', 'ETH', 'GOLD'].includes(normalized)) {
+  if (!['PAXG', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'GOLD'].includes(normalized)) {
     throw Object.assign(new Error('Data pasar live belum tersedia untuk simbol ini.'), { status: 400, code: 'UNSUPPORTED_MARKET_SYMBOL' });
   }
   const cacheKey = normalized + ':' + interval;
