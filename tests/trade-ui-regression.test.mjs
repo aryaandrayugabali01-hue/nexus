@@ -186,3 +186,8 @@ test('GOLD Trade instrument discloses the PAXG proxy instead of claiming spot go
   const marketSource=worker.slice(worker.indexOf("const INTEGRATION_STATUS"));
   assert.ok(marketSource.includes("getLiveTradeMarketData"));
 });
+
+
+test('Trade page reserves space for the shared bottom navigation without a large desktop dead zone', () => {
+  assert.ok(APP_HTML.includes("body.trade-page-active .main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}"));
+});
