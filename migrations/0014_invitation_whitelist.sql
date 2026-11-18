@@ -9,8 +9,8 @@ WHERE code_hash NOT IN (
 
 INSERT OR IGNORE INTO invite_codes (id, code_hash, is_active, use_count)
 VALUES
-  ('invite-whitelist-nexusline', 'DMC+hpKCHALAQ33QYMji7CNldpwHnRpx4GOzMz8U5rA=', 1, 0),
-  ('invite-whitelist-inexus', 'bWkQlh9Orf4UB1nrDylu5iYvhK/2lrtvrNEbq4BiGhM=', 1, 0);
+  ('invite-whitelist-01', 'DMC+hpKCHALAQ33QYMji7CNldpwHnRpx4GOzMz8U5rA=', 1, 0),
+  ('invite-whitelist-02', 'bWkQlh9Orf4UB1nrDylu5iYvhK/2lrtvrNEbq4BiGhM=', 1, 0);
 
 UPDATE invite_codes
 SET is_active = 1

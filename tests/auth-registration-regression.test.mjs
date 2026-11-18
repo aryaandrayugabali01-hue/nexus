@@ -21,12 +21,16 @@ test('all five owner-issued invite codes match the production migration hashes',
   assert.deepEqual(invitationCodes.map(code => createHash('sha256').update(code).digest('base64')), hashes);
 });
 
-test('active invite codes are reusable and each successful registration increments usage atomically', () => {
+test('only the two whitelisted invite codes are reusable and usage increments atomically', () => {
   assert.ok(worker.includes('WHERE code_hash=? AND is_active=1 LIMIT 1'));
   assert.ok(worker.includes('UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1'));
   assert.ok(worker.includes("registrationBatch[1]?.meta?.changes > 0"));
   assert.ok(worker.includes('await rateLimitAuth(env, registrationKey, true)'));
-  assert.ok(ui.includes('Kode dapat digunakan berulang kali'));
+  assert.ok(worker.includes("const INVITE_CODE_WHITELIST = Object.freeze(['nexusline', 'inexus'])"));
+  assert.ok(worker.includes("trim().toLowerCase().slice(0, 80)"));
+  assert.ok(worker.includes('INVITATION_WHITELIST_LOCKED'));
+  assert.ok(ui.includes('nexusline atau inexus'));
+  assert.doesNotMatch(ui, /admin-invite-form/);
 });
 
 test('Owner activity query binds every SQL placeholder', () => {

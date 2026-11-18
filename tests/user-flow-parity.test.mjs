@@ -6,7 +6,7 @@ import { APP_HTML } from '../src/ui.js';
 const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
 const ui = APP_HTML;
 
-test('User registration follows ShariaEarn phone entry and accepts reusable invitations', () => {
+test('User registration follows ShariaEarn phone entry and accepts only the two NEXUS invitation codes', () => {
   assert.ok(ui.includes("state.registerStep==='phone'"));
   assert.ok(ui.includes("state.registerStep='password'"));
   assert.ok(ui.includes("state.registerPhone=normalizedPhone"));
@@ -17,7 +17,10 @@ test('User registration follows ShariaEarn phone entry and accepts reusable invi
   assert.ok(!ui.includes('confirmStep'));
   assert.ok(worker.includes("WHERE code_hash=? AND is_active=1 LIMIT 1"));
   assert.ok(worker.includes("UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1"));
-  assert.ok(ui.includes("Kode undangan yang masih aktif dapat digunakan berulang kali"));
+  assert.ok(ui.includes("Pendaftaran baru hanya menerima kode nexusline atau inexus"));
+  assert.ok(worker.includes("INVITE_CODE_WHITELIST"));
+  assert.ok(worker.includes("INVITE_CODE_SET.has(inviteCode)"));
+  assert.ok(worker.includes("INVALID_INVITE_CODE"));
   assert.ok(worker.includes("UPDATE invite_codes SET use_count=use_count+1"));
   assert.ok(worker.includes('const passwordHash = await hashPassword(password)'));
 });
@@ -30,7 +33,9 @@ test('User pages follow ShariaEarn Home quick actions and separate transaction p
   assert.ok(ui.includes('Mulai Trading Emas'));
   assert.ok(ui.includes('Pasar Populer'));
   assert.ok(ui.includes('home-portfolio'));
-  assert.ok(ui.includes('id="topbar"'));
+  assert.ok(ui.includes('class="nx-home-accountbar"'));
+  assert.ok(ui.includes('id="nx-hero-carousel"'));
+  assert.ok(ui.includes('class="nx-global-header"'));
 });
 
 test('wallet and other User data do not wait for the market feed', () => {
