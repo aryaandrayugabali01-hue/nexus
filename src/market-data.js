@@ -86,6 +86,49 @@ async function getBinanceSnapshot(symbol, interval) {
   }
   throw lastError || new Error('Binance market data unavailable');
 }
+function aggregateKrakenMonthlyCandles(rows) {
+  if (!Array.isArray(rows)) throw new Error('Kraken returned invalid daily candles for monthly aggregation');
+  const daily = rows.map(row => ({
+    timestamp: toNumber(row && row[0]) * 1000,
+    open: toNumber(row && row[1]),
+    high: toNumber(row && row[2]),
+    low: toNumber(row && row[3]),
+    close: toNumber(row && row[4]),
+    volume: toNumber(row && row[6])
+  })).filter(row =>
+    Number.isFinite(row.timestamp) &&
+    [row.open, row.high, row.low, row.close, row.volume].every(Number.isFinite) &&
+    row.open > 0 && row.high > 0 && row.low > 0 && row.close > 0 && row.volume >= 0
+  ).sort((a, b) => a.timestamp - b.timestamp);
+
+  const months = new Map();
+  for (const candle of daily) {
+    const date = new Date(candle.timestamp);
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth();
+    const key = year + '-' + month;
+    const current = months.get(key);
+    if (current) {
+      current.high = Math.max(current.high, candle.high);
+      current.low = Math.min(current.low, candle.low);
+      current.close = candle.close;
+      current.volume += candle.volume;
+    } else {
+      months.set(key, {
+        timestamp: Date.UTC(year, month, 1),
+        open: candle.open,
+        high: candle.high,
+        low: candle.low,
+        close: candle.close,
+        volume: candle.volume
+      });
+    }
+  }
+  return [...months.values()].map(candle => [
+    candle.timestamp, candle.open, candle.high, candle.low, candle.close, 0, candle.volume
+  ]);
+}
+
 async function getKrakenSnapshot(symbol, interval) {
   const intervalMinutes = { '1m': 1, '5m': 5, '15m': 15, '1h': 60, '4h': 240, '1d': 1440, '1w': 10080, '1M': 1440 }[interval];
   if (!intervalMinutes) throw new Error('Unsupported Kraken chart interval');
@@ -105,9 +148,12 @@ async function getKrakenSnapshot(symbol, interval) {
   if (!Array.isArray(rawCandles) || !book?.asks?.length || !book?.bids?.length || !quote) {
     throw new Error('Kraken response is incomplete');
   }
-  const candles = validCandleRows(rawCandles.slice(-60).map(row => [
-    Number(row[0]) * 1000, row[1], row[2], row[3], row[4], row[5], row[6]
-  ]), 'Kraken');
+  const candleRows = interval === '1M'
+    ? aggregateKrakenMonthlyCandles(rawCandles)
+    : rawCandles.slice(-60).map(row => [
+      Number(row[0]) * 1000, row[1], row[2], row[3], row[4], row[5], row[6]
+    ]);
+  const candles = validCandleRows(candleRows, 'Kraken');
   const price = toNumber(quote.c?.[0]);
   const opening = toNumber(quote.o);
   const change = opening > 0 ? (price - opening) / opening * 100 : Number.NaN;
