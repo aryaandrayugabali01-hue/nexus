@@ -1676,6 +1676,9 @@ body.trade-page-active .navbtn.active{color:#2df6e5!important;background:linear-
  .nx-trade-assets{grid-template-columns:repeat(4,minmax(0,1fr))!important}
  .nx-trade-chart{height:clamp(245px,27vw,310px)!important}
 }
+
+/* Final Trade shell spacing: reserve only the shared bottom navigation height. */
+body.trade-page-active .main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
