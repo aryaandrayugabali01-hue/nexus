@@ -115,3 +115,21 @@ test('Kraken 1M fallback aggregates daily candles into calendar-month candles', 
   }
 });
 
+
+test('BNB, SOL and XRP are supported by live Trade market data', async () => {
+  for (const symbol of ['BNB', 'SOL', 'XRP']) {
+    resetCache();
+    globalThis.fetch = mockBinance(symbol + 'USDT');
+    try {
+      const market = await getLiveTradeMarketData(symbol, '1m');
+      assert.equal(market.symbol, symbol);
+      assert.equal(market.source, 'Binance Spot');
+      assert.equal(market.stale, false);
+      assert.ok(market.candles.length >= 2);
+      assert.ok(market.asks.length > 0 && market.bids.length > 0);
+    } finally {
+      globalThis.fetch = originalFetch;
+      resetCache();
+    }
+  }
+});
