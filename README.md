@@ -1,6 +1,6 @@
 # NexusTrade
 
-**NEXUS · NexusTrade** is an independently implemented Cloudflare Worker + D1 application with its own production codebase and infrastructure.
+**NEXUS · NexusTrade** is a new, independently implemented Cloudflare Worker + D1 application. It is not a continuation, fork, or deployment recovery of ShariaEarn++.
 
 ## Independent infrastructure
 
@@ -11,7 +11,7 @@
 - D1 UUID: `d67caf1c-4768-4dcb-bd3e-f80a0a5b050b`
 - Cloudflare account: `aryaandrayugabali01@gmail.com`
 
-Other platform projects run separately under their own owners, providers and infrastructure. NexusTrade uses only its own Cloudflare D1 binding. No credentials, secrets, data or production resources are shared.
+ShariaEarn++ runs separately on Neon PostgreSQL under a different owner, provider and project. NexusTrade uses only its own Cloudflare D1 binding. No ShariaEarn++ data, credentials, secrets or production resources are shared.
 
 ## Product boundary
 
@@ -70,9 +70,9 @@ npm run deploy
 
 GitHub Actions validates and deploys on every push to `main`; it can also be started with `workflow_dispatch`. Deployment requires the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
-## Functional behavior notes
+## ShariaEarn functional reference
 
-NexusTrade provides WhatsApp login and registration, IDR bank-deposit proof, locked bank-account withdrawal, and User trade submission with Admin settlement. The WhatsApp confirmation screen does not send or verify an OTP. Invitation codes are checked against the server-side invitation registry.
+The recovered ShariaEarn reference is indexed in `docs/SHARIAEARN_REFERENCE_MAP.md`. NexusTrade now follows its WhatsApp login/registration, IDR bank-deposit proof and locked bank-account withdrawal flow, and user trade pending/admin settlement flow. The recovered reference's WhatsApp confirmation UI does not actually send or verify an OTP; NexusTrade does not claim otherwise. Its invite-code API also stores the supplied code without validating it against an invitation registry.
 
 The bank receipt is stored on NexusTrade D1 and is visible to authenticated Admin/Owner roles. It is not independently checked against a bank statement. Admin approval only credits the internal sandbox IDR ledger. External bank payout remains manual.
 
@@ -84,8 +84,8 @@ npm test
 npm run db:local
 ```
 
-The test suite covers required APIs, identity/configuration, sandbox boundary, fixed-point ledger schema, decimal-comma input, leverage and role safeguards, mobile trade controls, idempotency protections, and WhatsApp phone-based login/registration. The registration flow includes a confirmation step, but WhatsApp OTP delivery and validation are not configured. A passing source test is not a substitute for deployed end-to-end testing.
+The test suite covers required APIs, identity/configuration, sandbox boundary, fixed-point ledger schema, decimal-comma input, leverage and role safeguards, mobile trade controls, idempotency protections, and WhatsApp phone-based login/registration. The ShariaEarn reference UI has a confirmation step but its recovered auth API does not implement WhatsApp OTP delivery or validation. A passing source test is not a substitute for deployed end-to-end testing.
 
 ## Naming and project independence
 
-Application name, brand, package, Worker, database and domain use NEXUS / NexusTrade. The product requirements are implemented independently; there is no shared runtime or data.
+Application name, brand, package, Worker, database and domain use NEXUS / NexusTrade. The ShariaEarn++ product reference was used only to understand product requirements; there is no shared runtime or data.

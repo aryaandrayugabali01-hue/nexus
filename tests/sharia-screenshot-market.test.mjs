@@ -20,11 +20,11 @@ test('BTC and ETH use live ticker rates multiplied by live USDT/IDR',()=>{
  assert.doesNotMatch(worker,/BTC:\s*650000000/);
  assert.doesNotMatch(worker,/ETH:\s*30000000/);
 });
-test('HT and TEST are not assigned unsupported conversion values',()=>{
- assert.match(worker,/symbol === 'HT' \|\| symbol === 'TEST'/);
- assert.match(worker,/belum tersedia dari sumber pasar live yang tervalidasi/);
- assert.doesNotMatch(worker,/HT:\s*13000|TEST:\s*18000/);
- assert.match(worker,/balance\('HT'\) > 0 \|\| balance\('TEST'\) > 0/);
+test('TEST is not assigned an unsupported conversion value',()=>{
+ assert.match(worker,/if \(symbol === 'TEST'\)/);
+ assert.match(worker,/Kurs TEST tidak tersedia pada daftar pasar acuan/);
+ assert.doesNotMatch(worker,/TEST:\s*18000/);
+ assert.match(worker,/balance\('TEST'\) > 0/);
  assert.match(worker,/valuationComplete: !hasUnpricedAsset/);
 });
 test('User registration does not advertise a 10,000 USDT credit',()=>{
