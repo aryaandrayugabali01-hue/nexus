@@ -1286,5 +1286,5 @@ export default {
   }
 };
 
-const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NEXUS"><rect width="64" height="64" rx="15" fill="#080e1c"/><g transform="translate(8 3) scale(.12 .132)"><path d="M20 10h82l278 420h-83z" fill="#23c4cb"/><path d="M230 0h160l-80 137z" fill="#1fa544"/><path d="M0 430h185L91 283z" fill="#e40035"/></g></svg>;
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NEXUS"><rect width="64" height="64" rx="15" fill="#080e1c"/><g transform="translate(8 3) scale(.12 .132)"><path d="M20 10h82l278 420h-83z" fill="#23c4cb"/><path d="M230 0h160l-80 137z" fill="#1fa544"/><path d="M0 430h185L91 283z" fill="#e40035"/></g></svg>`;
 const MANIFEST = JSON.stringify({ name: 'NexusTrade', short_name: 'NEXUS', start_url: '/', display: 'standalone', background_color: '#0a1020', theme_color: '#0a1020', icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }] });
