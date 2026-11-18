@@ -148,7 +148,7 @@ test('live candlestick chart adds market-derived MA overlays, price scale, local
   assert.match(chart,/movingAverage\\(9,'#ffe02f'\\)/);
   assert.match(chart,/movingAverage\\(21,'#1da7ff'\\)/);
   assert.match(chart,/candle\\.t/);
-  assert.match(chart,/timeZone:'Asia\\/Jakarta'/);
+  assert.ok(chart.includes("timeZone:'Asia/Jakarta'"));
   assert.match(chart,/maxVol/);
   assert.match(chart,/money\\(value,2\\)/);
   assert.match(chart,/nx-trade-candlestick-svg/);
