@@ -2023,8 +2023,8 @@ function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.remove(
 function amount(){return Number(String(state.margin).replace(',','.'))||0}
 function tradeNumber(value){const n=Number(String(value??'').replace(',','.'));return Number.isFinite(n)?n:0}
 function normalizeTradeDecimalInput(value){const normalized=String(value??'').replace(/\./g,',').replace(/[^\d,]/g,'');const parts=normalized.split(',');const whole=parts[0]||(parts.length>1?'0':'');return parts.length>1?whole+','+parts.slice(1).join('').slice(0,8):whole}
-function tradeTanganSize(symbol){return ({PAXG:0.20,BTC:0.001,ETH:0.01,GOLD:0.01})[symbol]||0}
-function tradeOrderQtyDigits(symbol){return symbol==='BTC'?8:symbol==='ETH'?6:4}
+function tradeTanganSize(symbol){return ({PAXG:0.20,BTC:0.001,ETH:0.01,BNB:0.01,SOL:0.1,XRP:10,GOLD:0.01})[symbol]||0}
+function tradeOrderQtyDigits(symbol){return symbol==='BTC'?8:symbol==='ETH'?6:symbol==='XRP'?2:4}
 function tradeBalance(){const row=state.wallet.find(x=>x.asset==='USDT');return Number(row?.available||0)}
 function updateTradeOpenButton(){const buttons=$$('[data-open-trade-side]'),q=tradeNumber(state.tradeQuantity),m=Number(state.tradeMultiplier),p=Number(state.tradeMarket?.price||0),size=tradeTanganSize(state.symbol),ready=Boolean(state.tradeMarket&&!state.tradeMarket.stale&&!state.tradeMarketLoading&&!state.tradeMarketError),required=q>0&&size>0&&LEVERAGE_OPTIONS.includes(m)&&p>0?Math.round((q*size*p/m+Number.EPSILON)*10000)/10000:0,sufficient=Number.isFinite(q)&&q>0&&q<=1000000&&size>0&&LEVERAGE_OPTIONS.includes(m)&&required>0&&required<=tradeBalance()&&tradeBalance()>=5&&ready&&!state.tradeBusy;buttons.forEach(button=>{button.disabled=!sufficient});const requiredText=required>0?money(required,4)+' USDT':'— USDT';const requiredLabel=$('#trade-required');if(requiredLabel)requiredLabel.textContent='Required: '+requiredText;const marginPreview=$('#trade-margin-preview');if(marginPreview)marginPreview.textContent=money(required,4)+' USDT';const marginSummary=$('#trade-margin-summary');if(marginSummary)marginSummary.textContent=money(required,4)+' USDT';const quantityPreview=$('#trade-quantity-preview');if(quantityPreview)quantityPreview.textContent=money(q*size,8)+' '+state.symbol;}
 async function loadTradeMarket(force=false){
@@ -2178,7 +2178,7 @@ function tradeView(){
  const validTradeInputs=Number.isFinite(quantity)&&quantity>0&&quantity<=1000000&&LEVERAGE_OPTIONS.includes(multiplier);
  const enough=validTradeInputs&&size>0&&balance>=5&&required>0&&required<=balance&&Boolean(m&&!m.stale)&&!state.tradeMarketLoading&&!state.tradeMarketError;
  const periods=['1m','5m','15m','1H','4H','1D'],multipliers=LEVERAGE_OPTIONS;
- const assets=[['PAXG','Gold (PAXG)'],['BTC','Bitcoin'],['ETH','Ethereum'],['GOLD','Gold · PAXG proxy']];
+ const assets=[['PAXG','Paxos Gold'],['BTC','Bitcoin'],['ETH','Ethereum'],['BNB','BNB'],['SOL','Solana'],['XRP','XRP'],['GOLD','Gold · PAXG proxy']];
  const orderRows=(rows,side)=>(rows||[]).slice(0,4).map(function(x){
   const pct=Math.max(4,Math.min(100,Number(x.pct)||0));
   return '<div class="nx-book-row '+(side==='ask'?'is-ask':'is-bid')+'"><i style="width:'+pct+'%"></i><span>'+money(x.price,4)+'</span><span>'+money(x.qty,tradeOrderQtyDigits(state.symbol))+'</span></div>';
@@ -2189,7 +2189,7 @@ function tradeView(){
  }).join('');
  const currentPrice=price?money(price,4):'—';
  const source=m?((m.stale?'STALE · ':'LIVE · ')+esc(m.source)+' · '+(m.updatedAt?new Date(m.updatedAt).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'Waktu tidak tersedia')):state.tradeMarketLoading?'Memuat data pasar…':'Offline';
- const quoteName=({'PAXG':'Paxos Gold','BTC':'Bitcoin','ETH':'Ethereum','GOLD':'Gold · PAXG proxy'})[state.symbol]||state.symbol;
+ const quoteName=({'PAXG':'Paxos Gold','BTC':'Bitcoin','ETH':'Ethereum','BNB':'BNB','SOL':'Solana','XRP':'XRP','GOLD':'Gold · PAXG proxy'})[state.symbol]||state.symbol;
  const selectedChart=state.tradeChartType==='line'?tradeLineSvg(m?.candles,price):tradeCandleSvg(m?.candles,price);
  const chartModeButtons='<button type="button" class="nx-trade-chart-mode '+(state.tradeChartType==='candles'?'active':'')+'" data-trade-chart-mode="candles" aria-label="Grafik candlestick">▥</button><button type="button" class="nx-trade-chart-mode '+(state.tradeChartType==='line'?'active':'')+'" data-trade-chart-mode="line" aria-label="Grafik garis">⌁</button>';
  return '<div class="nx-trade-page">'+
@@ -2327,7 +2327,7 @@ function homeView(){
   const change=Number(m.change24h||0),up=change>=0,d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;
   const path=up?'M2 17 L12 13 L22 15 L32 9 L42 7 L52 3':'M2 3 L12 8 L22 10 L32 8 L42 15 L52 19';
   const content=coinLogo(symbol,'nx-token')+'<span class="nx-market-name"><b>'+esc(meta[symbol][0])+'</b><small>Vol '+meta[symbol][1]+'</small></span><svg class="nx-market-spark" viewBox="0 0 56 22" aria-hidden="true"><path d="'+path+'" fill="none" stroke="'+(up?'#18d69b':'#f12655')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nx-market-price"><b>$'+usd(m.price,d)+'</b><small class="'+(up?'up':'down')+'">'+(up?'+':'')+usd(change,2)+'%</small></span><span class="nx-market-arrow">›</span>';
-  const canTrade=['PAXG','BTC','ETH'].includes(symbol);
+  const canTrade=['PAXG','BTC','ETH','BNB','SOL','XRP'].includes(symbol);
   return canTrade?'<button type="button" class="nx-market-row is-tradable" data-page="trade" data-symbol="'+symbol+'" aria-label="Buka Trade '+symbol+'/USDT">'+content+'</button>':'<div class="nx-market-row">'+content+'</div>';
  }).join('');
  const ticker=order.map(function(symbol){const m=byBase[symbol];if(!m)return '';const change=Number(m.change24h||0),d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;return '<span class="nx-ticker-item">'+coinLogo(symbol,'nx-ticker-icon')+'<b>'+symbol+'</b> $'+usd(m.price,d)+' <em class="'+(change>=0?'up':'down')+'">'+(change>=0?'+':'')+usd(change,2)+'%</em></span>';}).join('');
