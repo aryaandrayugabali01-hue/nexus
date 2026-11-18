@@ -131,13 +131,13 @@ test('live Trade refresh keeps price chart type, sparkline, chart price, Order B
   const end=APP_HTML.indexOf('function applyAdminTab()',start);
   const updater=APP_HTML.slice(start,end);
   assert.ok(start>=0&&end>start);
-  assert.match(updater,/state\\.tradeChartType==='line'\\?tradeLineSvg/);
-  assert.match(updater,/nx-trade-quote-spark/);
-  assert.match(updater,/nx-trade-chart-foot b/);
-  assert.match(updater,/nx-trade-book-details summary small/);
-  assert.match(updater,/updateTradeOpenButton\\(\\)/);
-  assert.match(APP_HTML,/id="trade-margin-summary"/);
-  assert.match(APP_HTML,/marginSummary\\.textContent=money\\(required,4\\)/);
+  assert.ok(updater.includes("state.tradeChartType==='line'?tradeLineSvg"));
+  assert.ok(updater.includes("nx-trade-quote-spark"));
+  assert.ok(updater.includes("nx-trade-chart-foot b"));
+  assert.ok(updater.includes("nx-trade-book-details summary small"));
+  assert.ok(updater.includes("updateTradeOpenButton()"));
+  assert.ok(APP_HTML.includes('id="trade-margin-summary"'));
+  assert.ok(APP_HTML.includes("marginSummary.textContent=money(required,4)"));
 });
 
 test('live candlestick chart adds market-derived MA overlays, price scale, local time axis and volume bars', () => {
@@ -145,11 +145,11 @@ test('live candlestick chart adds market-derived MA overlays, price scale, local
   const end=APP_HTML.indexOf('function notificationIconSvg()',start);
   const chart=APP_HTML.slice(start,end);
   assert.ok(start>=0&&end>start);
-  assert.match(chart,/movingAverage\\(9,'#ffe02f'\\)/);
-  assert.match(chart,/movingAverage\\(21,'#1da7ff'\\)/);
-  assert.match(chart,/candle\\.t/);
+  assert.ok(chart.includes("movingAverage(9,'#ffe02f')"));
+  assert.ok(chart.includes("movingAverage(21,'#1da7ff')"));
+  assert.ok(chart.includes('candle.t'));
   assert.ok(chart.includes("timeZone:'Asia/Jakarta'"));
-  assert.match(chart,/maxVol/);
-  assert.match(chart,/money\\(value,2\\)/);
-  assert.match(chart,/nx-trade-candlestick-svg/);
+  assert.ok(chart.includes('maxVol'));
+  assert.ok(chart.includes('money(value,2)'));
+  assert.ok(chart.includes('nx-trade-candlestick-svg'));
 });
