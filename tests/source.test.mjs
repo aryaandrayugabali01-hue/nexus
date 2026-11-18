@@ -121,7 +121,10 @@ test('registration rate limit and market UI avoid claiming a live OHLC chart', (
   assert.match(worker, /'register:'/);
   assert.match(worker, /registrationIp/);
   assert.match(worker, /Terlalu banyak percobaan registrasi/);
-  assert.match(APP_HTML, /LIVE TICKER/);
+  assert.doesNotMatch(APP_HTML, /LIVE TICKER|nx-live-chip|id="live-status"/);
+  assert.match(APP_HTML, /state\.marketLive=data\.isLive===true/);
+  assert.match(APP_HTML, /state\.marketStale=Boolean\(data\.stale\)/);
+  assert.match(APP_HTML, /state\.marketSource=String\(data\.source\|\|''\)/);
   assert.match(APP_HTML, /tradeCandleSvg\(m\?\.candles,price\)/);
   assert.match(APP_HTML, /Order Book/);
   assert.match(APP_HTML, /data-trade-period/);
