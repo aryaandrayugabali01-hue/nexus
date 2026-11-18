@@ -22,7 +22,7 @@ test('Nexus identity and independent Worker/D1 configuration', async () => {
   assert.match(config, /"name":\s*"nexus"/);
   assert.match(config, /"database_name":\s*"nexustrade-db"/);
   assert.match(config, /nexustrade\.web\.id/);
-  assert.doesNotMatch(config, /premiumdigital|shariaearn/i);
+  assert.doesNotMatch(config, /premiumdigital|legacyproject/i);
   assert.match(worker, /service:\s*'NexusTrade'/);
   assert.match(APP_HTML, /NEXUS/);
 });
@@ -55,7 +55,7 @@ test('decimal parsing, hands quantity and multiplier validation', () => {
   assert.match(worker, /getLiveTradeMarketData\(symbol, '1m'\)/);
 });
 
-test('mobile Trade follows ShariaEarn two-panel market and amount controls', () => {
+test('mobile Trade follows NexusTrade two-panel market and amount controls', () => {
   assert.match(APP_HTML, /id="trade-symbol"/);
   assert.match(APP_HTML, /id="trade-quantity"/);
   assert.match(APP_HTML, /data-trade-multiplier/);
@@ -125,7 +125,7 @@ test('registration rate limit and market UI avoid claiming a live OHLC chart', (
 });
 
 
-test('WhatsApp login and ShariaEarn-style registration use phone identity', () => {
+test('WhatsApp login and NexusTrade-style registration use phone identity', () => {
   assert.match(worker, /function normalizePhone\(value\)/);
   assert.match(worker, /WHERE phone=\? LIMIT 1/);
   assert.match(worker, /invite_code_used/);
@@ -234,7 +234,7 @@ test('read-only trade market endpoint supports Binance candles, depth, ticker an
   assert.doesNotMatch(marketModule, /DEMO|SAMPLE|Math\.random/);
 });
 
-test('trade opening follows ShariaEarn hands, multiplier and live market contract', () => {
+test('trade opening follows NexusTrade hands, multiplier and live market contract', () => {
   assert.match(worker, /tanganSizes/);
   assert.match(worker, /getLiveTradeMarketData\(symbol, '1m'\)/);
   assert.match(worker, /hands_units,multiplier_x,market_source,market_updated_at/);
@@ -269,7 +269,7 @@ test('Admin invitation manager issues reusable codes and never exposes stored ha
 });
 
 
-test('ShariaEarn Trade reference: live refresh, mobile two-panel layout and persistent position notifications', () => {
+test('NexusTrade Trade reference: live refresh, mobile two-panel layout and persistent position notifications', () => {
   assert.match(APP_HTML, /nx-trade-market-grid/);
   assert.match(APP_HTML, /nx-trade-chart-panel/);
   assert.match(APP_HTML, /nx-trade-book-panel/);

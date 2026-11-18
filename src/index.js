@@ -2,7 +2,6 @@ import { APP_HTML } from './ui.js';
 import { getLiveMarketSnapshot, getLiveTradeMarketData } from './market-data.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
-const SHARIA_EXCHANGE_RATES_IDR = Object.freeze({ HT: 13000 });
 const UNIT = 100000000;
 const MAX_UNITS = 1000000000000000;
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -196,11 +195,7 @@ function marketPrice(market, asset) {
 async function getLiveAssetRateIdr(asset) {
   const symbol = String(asset || '').trim().toUpperCase();
   if (symbol === 'USDT') return await getLiveUsdtIdrRate();
-  if (symbol === 'HT') {
-    const usdtRate = await getLiveUsdtIdrRate();
-    return { rate: SHARIA_EXCHANGE_RATES_IDR.HT, priceUsdt: SHARIA_EXCHANGE_RATES_IDR.HT / usdtRate.rate, source: 'ShariaEarn reference rate', updatedAt: usdtRate.updatedAt };
-  }
-  if (symbol === 'TEST') throw Object.assign(new Error('Kurs TEST tidak tersedia pada daftar pasar acuan. Penukaran TEST belum dapat dihitung.'), { status: 503, code: 'EXCHANGE_RATE_UNAVAILABLE' });
+  if (symbol === 'HT' || symbol === 'TEST') throw Object.assign(new Error('Kurs ' + symbol + ' belum tersedia dari sumber pasar live yang tervalidasi. Penukaran ' + symbol + ' belum dapat dihitung.'), { status: 503, code: 'EXCHANGE_RATE_UNAVAILABLE' });
   if (symbol !== 'BTC' && symbol !== 'ETH') throw Object.assign(new Error('Kurs aset belum tersedia.'), { status: 503, code: 'EXCHANGE_RATE_UNAVAILABLE' });
   const [market, usdtRate] = await Promise.all([getLiveMarketSnapshot(), getLiveUsdtIdrRate()]);
   if (!market || market.isLive !== true || market.stale === true) throw Object.assign(new Error('Kurs live ' + symbol + ' belum tersedia.'), { status: 503, code: 'MARKET_DATA_UNAVAILABLE' });
@@ -530,20 +525,19 @@ async function routeApi(request, env, ctx) {
       ...row,
       available: formatAssetUnits(row.asset, row.available_units),
       locked: formatAssetUnits(row.asset, row.locked_units),
-      price_usdt: row.asset === 'USDT' ? 1 : row.asset === 'HT' && usdtRate ? SHARIA_EXCHANGE_RATES_IDR.HT / usdtRate.rate : row.asset === 'BTC' ? btcPrice : row.asset === 'ETH' ? ethPrice : 0
+      price_usdt: row.asset === 'USDT' ? 1 : row.asset === 'BTC' ? btcPrice : row.asset === 'ETH' ? ethPrice : 0
     }));
-    const hasUnpricedAsset = balance('TEST') > 0 ||
+    const hasUnpricedAsset = balance('HT') > 0 || balance('TEST') > 0 ||
       (balance('USDT') > 0 && !usdtRate) ||
       (balance('BTC') > 0 && (!usdtRate || !(btcPrice > 0))) ||
       (balance('ETH') > 0 && (!usdtRate || !(ethPrice > 0)));
     const totalIdr = hasUnpricedAsset ? null :
       balance('IDR') + balance('USDT') * Number(usdtRate && usdtRate.rate || 0) +
       balance('BTC') * btcPrice * Number(usdtRate && usdtRate.rate || 0) +
-      balance('ETH') * ethPrice * Number(usdtRate && usdtRate.rate || 0) +
-      balance('HT') * SHARIA_EXCHANGE_RATES_IDR.HT;
+      balance('ETH') * ethPrice * Number(usdtRate && usdtRate.rate || 0);
     return json({
       ok: true, wallets, totalIdr, valuationComplete: !hasUnpricedAsset,
-      valuationSource: 'Live USDT/IDR + live BTC/ETH market + ShariaEarn HT reference',
+      valuationSource: 'Live USDT/IDR + live BTC/ETH market',
       marketSource: market && market.source || 'UNAVAILABLE', marketAvailable: marketIsFresh,
       exchangeRateSource: usdtRate && usdtRate.source || null
     });
@@ -730,7 +724,7 @@ async function routeApi(request, env, ctx) {
       env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND changes()=1`).bind(toUnits, now, user.id, toAsset),
       env.DB.prepare(`INSERT INTO exchange_trades(id,user_id,from_asset,to_asset,from_units,to_units,from_price_usdt,to_price_usdt,fee_units) SELECT ?,?,?,?,?,?,?,?,? WHERE changes()=1`).bind(id, user.id, fromAsset, toAsset, fromUnits, toUnits, fromPrice, toPrice, feeUnits),
       env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,?,'EXCHANGE_OUT',?,?,?,?,'Exchange debit tanpa biaya tersembunyi' WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, fromAsset, -fromUnits, 'EXCHANGE', id, `exchange-out-${id}`, id),
-      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,?,'EXCHANGE_IN',?,?,?,?,'Hasil konversi berdasarkan kurs ShariaEarn' WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, toAsset, toUnits, 'EXCHANGE', id, `exchange-in-${id}`, id),
+      env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,?,'EXCHANGE_IN',?,?,?,?,'Hasil konversi berdasarkan kurs pasar NexusTrade live' WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)`).bind(uuid(), user.id, toAsset, toUnits, 'EXCHANGE', id, `exchange-in-${id}`, id),
       env.DB.prepare("UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=? WHERE user_id=? AND operation='exchange' AND idempotency_key=? AND status='PROCESSING' AND EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)").bind(JSON.stringify(result), now, user.id, ticket.key, id),
       env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'EXCHANGE_EXECUTED','EXCHANGE',?,? WHERE EXISTS(SELECT 1 FROM exchange_trades WHERE id=?)").bind(uuid(), user.id, id, JSON.stringify(auditDetails), id)
     ]);
