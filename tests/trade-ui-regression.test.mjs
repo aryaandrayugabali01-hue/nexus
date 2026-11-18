@@ -153,3 +153,36 @@ test('live candlestick chart adds market-derived MA overlays, price scale, local
   assert.ok(chart.includes('money(value,2)'));
   assert.ok(chart.includes('nx-trade-candlestick-svg'));
 });
+
+
+test('Trade blocks new submissions during quote refresh, stale data and market errors', () => {
+  assert.ok(APP_HTML.includes("ready=Boolean(state.tradeMarket&&!state.tradeMarket.stale&&!state.tradeMarketLoading&&!state.tradeMarketError)"));
+  assert.ok(APP_HTML.includes("state.tradeMarketLoading=true;\n updateTradeOpenButton();"));
+  assert.ok(APP_HTML.includes("!state.tradeMarketLoading&&!state.tradeMarketError"));
+  assert.ok(APP_HTML.includes("if(!market||market.stale||!Number.isFinite(price)||price<=0)"));
+});
+
+test('Trade order book preserves BTC and ETH quantity precision and rejects unknown lot sizes', () => {
+  assert.ok(APP_HTML.includes("function tradeTanganSize(symbol){return ({PAXG:0.20,BTC:0.001,ETH:0.01,GOLD:0.01})[symbol]||0}"));
+  assert.ok(APP_HTML.includes("function tradeOrderQtyDigits(symbol){return symbol==='BTC'?8:symbol==='ETH'?6:4}"));
+  assert.ok(APP_HTML.includes("money(x.qty,tradeOrderQtyDigits(state.symbol))"));
+  assert.ok(APP_HTML.includes("money(row.qty,tradeOrderQtyDigits(state.symbol))"));
+});
+
+test('Trade chart sparkline and line mode include the latest market ticker price', () => {
+  const sparkStart=APP_HTML.indexOf('function tradeMiniSparkline(');
+  const sparkEnd=APP_HTML.indexOf('function tradeView()',sparkStart);
+  const spark=APP_HTML.slice(sparkStart,sparkEnd);
+  assert.ok(spark.includes("points.push('100.0,'"));
+  const lineStart=APP_HTML.indexOf('function tradeLineSvg(');
+  const lineEnd=APP_HTML.indexOf('function tradeMiniSparkline(',lineStart);
+  const line=APP_HTML.slice(lineStart,lineEnd);
+  assert.ok(line.includes("points.push({x:886"));
+});
+
+test('GOLD Trade instrument discloses the PAXG proxy instead of claiming spot gold pricing', () => {
+  assert.ok(APP_HTML.includes("['GOLD','Gold · PAXG proxy']"));
+  assert.ok(APP_HTML.includes("'GOLD':'Gold · PAXG proxy'"));
+  const marketSource=worker.slice(worker.indexOf("const INTEGRATION_STATUS"));
+  assert.ok(marketSource.includes("getLiveTradeMarketData"));
+});
