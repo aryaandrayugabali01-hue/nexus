@@ -125,3 +125,31 @@ test('Trade page follows compact reference proportions on mobile and preserves c
   assert.ok(view.indexOf('Posisi Terbuka')<view.indexOf('Order Book'));
   assert.match(view,/coinLogo\(state\.symbol,'nx-trade-symbol-logo'\)/);
 });
+
+test('live Trade refresh keeps price chart type, sparkline, chart price, Order Book status and margin synchronized', () => {
+  const start=APP_HTML.indexOf('function updateTradeMarketElements(){');
+  const end=APP_HTML.indexOf('function applyAdminTab()',start);
+  const updater=APP_HTML.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.match(updater,/state\\.tradeChartType==='line'\\?tradeLineSvg/);
+  assert.match(updater,/nx-trade-quote-spark/);
+  assert.match(updater,/nx-trade-chart-foot b/);
+  assert.match(updater,/nx-trade-book-details summary small/);
+  assert.match(updater,/updateTradeOpenButton\\(\\)/);
+  assert.match(APP_HTML,/id="trade-margin-summary"/);
+  assert.match(APP_HTML,/marginSummary\\.textContent=money\\(required,4\\)/);
+});
+
+test('live candlestick chart adds market-derived MA overlays, price scale, local time axis and volume bars', () => {
+  const start=APP_HTML.indexOf('function tradeCandleSvg(');
+  const end=APP_HTML.indexOf('function notificationIconSvg()',start);
+  const chart=APP_HTML.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.match(chart,/movingAverage\\(9,'#ffe02f'\\)/);
+  assert.match(chart,/movingAverage\\(21,'#1da7ff'\\)/);
+  assert.match(chart,/candle\\.t/);
+  assert.match(chart,/timeZone:'Asia\\/Jakarta'/);
+  assert.match(chart,/maxVol/);
+  assert.match(chart,/money\\(value,2\\)/);
+  assert.match(chart,/nx-trade-candlestick-svg/);
+});
