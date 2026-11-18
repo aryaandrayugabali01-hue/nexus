@@ -1633,6 +1633,49 @@ body.trade-page-active .navbtn.active{color:#2df6e5!important;background:linear-
 }
 @media(hover:none){.nx-trade-asset:hover,.nx-trade-multipliers button:hover,.nx-trade-side:hover{transform:none;filter:none}}
 
+
+/* Final audit refinements: live estimate synchronization and reference chart sizing */
+.nx-trade-candlestick-svg{display:block;width:100%;height:100%;overflow:hidden}
+.nx-trade-asset{overflow:hidden}
+.nx-trade-asset-logo,.nx-trade-asset-logo.nx-coin-badge{display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
+.nx-trade-asset-logo img{display:block!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+.nx-trade-symbol-logo{display:none!important}
+.nx-trade-balance-card b{font-variant-numeric:tabular-nums}
+.nx-trade-quote-spark{min-width:0}
+.nx-trade-chart{overflow:hidden}
+@media(max-width:760px){
+ body.trade-page-active .main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+ .nx-trade-assets{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+ .nx-trade-asset{height:82px!important;min-height:82px!important;max-height:82px!important;flex-direction:column!important;justify-content:center!important;gap:5px!important;padding:6px 2px!important;text-align:center!important}
+ .nx-trade-asset-logo,.nx-trade-asset-logo.nx-coin-badge{width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;min-height:32px!important;max-height:32px!important;flex:0 0 32px!important}
+ .nx-trade-asset>span:last-child{align-items:center!important;gap:3px!important}
+ .nx-trade-asset b{font-size:clamp(10px,2.8vw,14px)!important}
+ .nx-trade-asset small{font-size:clamp(7px,2vw,10px)!important;white-space:normal!important;line-height:1.1!important}
+ .nx-trade-quote{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(58px,.7fr)!important;gap:6px!important;min-height:84px!important;padding:8px 10px!important}
+ .nx-trade-quote-spark{height:35px!important}
+ .nx-trade-chart{height:clamp(205px,57vw,260px)!important;min-height:205px!important}
+ .nx-trade-chart .chart{height:100%!important}
+ .nx-trade-chart-toolbar{min-width:0!important}
+ .nx-trade-periods{min-width:0!important}
+ .nx-trade-periods button{min-width:0!important}
+ .nx-trade-quantity-card{grid-template-columns:minmax(0,1fr) minmax(112px,.82fr)!important}
+}
+@media(max-width:390px){
+ .nx-trade-assets{gap:4px!important}
+ .nx-trade-asset{height:76px!important;min-height:76px!important;max-height:76px!important}
+ .nx-trade-asset-logo,.nx-trade-asset-logo.nx-coin-badge{width:28px!important;height:28px!important;min-width:28px!important;max-width:28px!important;min-height:28px!important;max-height:28px!important;flex-basis:28px!important}
+ .nx-trade-asset small{font-size:7px!important}
+ .nx-trade-quote{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;min-height:80px!important}
+ .nx-trade-quote-spark{display:none!important}
+ .nx-trade-chart{height:210px!important;min-height:210px!important}
+ .nx-trade-periods button{font-size:8px!important;padding-left:1px!important;padding-right:1px!important}
+ .nx-trade-chart-mode{width:29px!important}
+ .nx-trade-fullscreen{width:25px!important}
+}
+@media(min-width:761px){
+ .nx-trade-assets{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .nx-trade-chart{height:clamp(245px,27vw,310px)!important}
+}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
@@ -1672,7 +1715,7 @@ function tradeNumber(value){const n=Number(String(value??'').replace(',','.'));r
 function normalizeTradeDecimalInput(value){const normalized=String(value??'').replace(/\./g,',').replace(/[^\d,]/g,'');const parts=normalized.split(',');const whole=parts[0]||(parts.length>1?'0':'');return parts.length>1?whole+','+parts.slice(1).join('').slice(0,8):whole}
 function tradeTanganSize(symbol){return ({PAXG:0.20,BTC:0.001,ETH:0.01,GOLD:0.01})[symbol]||1}
 function tradeBalance(){const row=state.wallet.find(x=>x.asset==='USDT');return Number(row?.available||0)}
-function updateTradeOpenButton(){const b=$('#open-trade');const q=tradeNumber(state.tradeQuantity),m=Number(state.tradeMultiplier),p=Number(state.tradeMarket?.price||0),required=q>0&&LEVERAGE_OPTIONS.includes(m)&&p>0?Math.round(q*tradeTanganSize(state.symbol)*p/m*10000)/10000:0,sufficient=Number.isFinite(q)&&q>0&&q<=1000000&&LEVERAGE_OPTIONS.includes(m)&&required>0&&required<=tradeBalance()&&tradeBalance()>=5&&state.tradeMarket&&!state.tradeMarket.stale;if(b)b.disabled=!sufficient;const requiredLabel=$('#trade-required');if(requiredLabel)requiredLabel.textContent='Required: '+(required>0?money(required,4)+' USDT':'— USDT');const marginPreview=$('#trade-margin-preview');if(marginPreview)marginPreview.textContent=money(required,4)+' USDT';const quantityPreview=$('#trade-quantity-preview');if(quantityPreview)quantityPreview.textContent=money(q*tradeTanganSize(state.symbol),8)+' '+state.symbol;}
+function updateTradeOpenButton(){const b=$('#open-trade'),q=tradeNumber(state.tradeQuantity),m=Number(state.tradeMultiplier),p=Number(state.tradeMarket?.price||0),size=tradeTanganSize(state.symbol),required=q>0&&LEVERAGE_OPTIONS.includes(m)&&p>0?Math.round((q*size*p/m+Number.EPSILON)*10000)/10000:0,sufficient=Number.isFinite(q)&&q>0&&q<=1000000&&LEVERAGE_OPTIONS.includes(m)&&required>0&&required<=tradeBalance()&&tradeBalance()>=5&&state.tradeMarket&&!state.tradeMarket.stale;if(b)b.disabled=!sufficient;const requiredText=required>0?money(required,4)+' USDT':'— USDT';const requiredLabel=$('#trade-required');if(requiredLabel)requiredLabel.textContent='Required: '+requiredText;const marginPreview=$('#trade-margin-preview');if(marginPreview)marginPreview.textContent=money(required,4)+' USDT';const marginSummary=$('#trade-margin-summary');if(marginSummary)marginSummary.textContent=money(required,4)+' USDT';const quantityPreview=$('#trade-quantity-preview');if(quantityPreview)quantityPreview.textContent=money(q*size,8)+' '+state.symbol;}
 async function loadTradeMarket(force=false){
  const symbol=state.symbol,period=state.tradePeriod,key=symbol+':'+period;
  if(!force&&state.tradeMarketKey===key)return;
@@ -1710,13 +1753,39 @@ async function loadTradeMarket(force=false){
 }
 function tradeCandleSvg(candles,currentPrice=0){
  if(!Array.isArray(candles)||candles.length<2)return '<div class="empty">Menunggu data candlestick live…</div>';
- const rows=candles.slice(-55),lo=Math.min(...rows.map(x=>Number(x.low)),Number(currentPrice)||Infinity),hi=Math.max(...rows.map(x=>Number(x.high)),Number(currentPrice)||0),range=Math.max(hi-lo,Math.abs(hi)*0.000001);
- const maxVol=Math.max(1,...rows.map(x=>Number(x.volume)||0)),y=v=>204-(Number(v)-lo)/range*177,x=i=>12+i*(876/Math.max(1,rows.length-1));
- const grid=[0,1,2,3].map(i=>'<line x1="0" y1="'+(18+i*58)+'" x2="900" y2="'+(18+i*58)+'" stroke="rgba(145,165,149,.15)" stroke-width="1"/>').join('');
- const bars=rows.map((c,i)=>{const up=Number(c.close)>=Number(c.open),color=up?'#16d69a':'#ef4255',cx=x(i),top=y(Math.max(c.open,c.close)),bottom=y(Math.min(c.open,c.close)),h=Math.max(2,bottom-top),volumeY=274-(Number(c.volume)||0)/maxVol*40;return '<line x1="'+cx+'" y1="'+y(c.high)+'" x2="'+cx+'" y2="'+y(c.low)+'" stroke="'+color+'" stroke-width="2"/><rect x="'+(cx-4)+'" y="'+top+'" width="8" height="'+h+'" fill="'+color+'" rx="1"/><rect x="'+(cx-3)+'" y="'+volumeY+'" width="6" height="'+(274-volumeY)+'" fill="'+color+'" opacity=".19"/>'}).join('');
+ const rows=candles.slice(-55),values=rows.flatMap(row=>[Number(row.low),Number(row.high)]).filter(value=>Number.isFinite(value)&&value>0);
+ if(Number(currentPrice)>0)values.push(Number(currentPrice));
+ const lo=Math.min(...values),hi=Math.max(...values),range=Math.max(hi-lo,Math.abs(hi)*0.000001);
+ const plotTop=20,plotBottom=204,plotHeight=plotBottom-plotTop,plotWidth=850;
+ const y=value=>plotBottom-(Number(value)-lo)/range*plotHeight;
+ const x=index=>12+index*(plotWidth/Math.max(1,rows.length-1));
+ const maxVol=Math.max(1,...rows.map(row=>Number(row.volume)||0));
+ const grid=Array.from({length:5},(_,index)=>{
+  const ratio=index/4,py=plotTop+ratio*plotHeight,value=hi-ratio*range;
+  return '<line x1="0" y1="'+py.toFixed(1)+'" x2="868" y2="'+py.toFixed(1)+'" stroke="rgba(105,154,179,.18)" stroke-width="1"/><text x="878" y="'+(py+4).toFixed(1)+'" fill="#c7d8e8" font-size="12" font-family="system-ui,sans-serif">'+esc(money(value,2))+'</text>';
+ }).join('');
+ const bars=rows.map((row,index)=>{
+  const up=Number(row.close)>=Number(row.open),color=up?'#12dca1':'#f04b62',cx=x(index),top=y(Math.max(Number(row.open),Number(row.close))),bottom=y(Math.min(Number(row.open),Number(row.close))),height=Math.max(2,bottom-top),volumeHeight=(Number(row.volume)||0)/maxVol*40,volumeY=274-volumeHeight;
+  return '<line x1="'+cx.toFixed(1)+'" y1="'+y(row.high).toFixed(1)+'" x2="'+cx.toFixed(1)+'" y2="'+y(row.low).toFixed(1)+'" stroke="'+color+'" stroke-width="2"/><rect x="'+(cx-4).toFixed(1)+'" y="'+top.toFixed(1)+'" width="8" height="'+height.toFixed(1)+'" rx="1" fill="'+color+'"/><rect x="'+(cx-3).toFixed(1)+'" y="'+volumeY.toFixed(1)+'" width="6" height="'+volumeHeight.toFixed(1)+'" fill="'+color+'" opacity=".52"/>';
+ }).join('');
+ const movingAverage=(period,color)=>{
+  const points=[];
+  for(let index=period-1;index<rows.length;index++){
+   let sum=0;for(let offset=index-period+1;offset<=index;offset++)sum+=Number(rows[offset].close);
+   points.push((points.length?'L':'M')+x(index).toFixed(1)+' '+y(sum/period).toFixed(1));
+  }
+  return points.length>1?'<path d="'+points.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':'';
+ };
+ const ma9=movingAverage(9,'#ffe02f'),ma21=movingAverage(21,'#1da7ff');
  const lineY=Number(currentPrice)>0?y(currentPrice):null;
- const priceLine=lineY===null?'':'<line x1="0" y1="'+lineY+'" x2="900" y2="'+lineY+'" stroke="#0cecb4" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="824" y="'+Math.max(2,lineY-10)+'" width="76" height="19" rx="3" fill="#0cecb4"/><text x="862" y="'+(lineY+3)+'" text-anchor="middle" fill="#031e18" font-size="10" font-weight="700">'+money(currentPrice,2)+'</text>';
- return '<svg class="chart" viewBox="0 0 900 280" preserveAspectRatio="none" role="img" aria-label="Candlestick live '+esc(state.symbol)+'">'+grid+bars+priceLine+'</svg>';
+ const priceLine=lineY===null?'':'<line x1="0" y1="'+lineY.toFixed(1)+'" x2="868" y2="'+lineY.toFixed(1)+'" stroke="#0cecb4" stroke-width="1.5" stroke-dasharray="5 5"/><rect x="872" y="'+Math.max(2,lineY-10).toFixed(1)+'" width="96" height="20" rx="9" fill="#0cecb4"/><text x="920" y="'+(lineY+4).toFixed(1)+'" text-anchor="middle" fill="#031e18" font-size="11" font-weight="800" font-family="system-ui,sans-serif">'+esc(money(currentPrice,2))+'</text>';
+ const tickIndexes=[0,Math.floor((rows.length-1)/3),Math.floor((rows.length-1)*2/3),rows.length-1].filter((value,index,array)=>array.indexOf(value)===index);
+ const timeLabels=tickIndexes.map(index=>{
+  const candle=rows[index],time=Number(candle.t);
+  const label=Number.isFinite(time)&&time>0?new Date(time).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'}):String(index+1);
+  return '<text x="'+x(index).toFixed(1)+'" y="302" text-anchor="middle" fill="#b8cada" font-size="12" font-family="system-ui,sans-serif">'+esc(label)+'</text>';
+ }).join('');
+ return '<svg class="chart nx-trade-candlestick-svg" viewBox="0 0 980 315" preserveAspectRatio="none" role="img" aria-label="Candlestick, volume, MA 9 dan MA 21 live '+esc(state.symbol)+'">'+grid+bars+ma9+ma21+priceLine+timeLabels+'</svg>';
 }
 function notificationIconSvg(){
  return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -1814,7 +1883,7 @@ function tradeView(){
  '<select id="trade-symbol" class="sr-only" aria-label="Pilih instrumen">'+assets.map(function(item){return '<option value="'+item[0]+'" '+(state.symbol===item[0]?'selected':'')+'>'+item[0]+'/USDT</option>';}).join('')+'</select>'+
  '<section class="nx-trade-quote"><div class="nx-trade-quote-left"><div class="nx-trade-pair-title">'+coinLogo(state.symbol,'nx-trade-symbol-logo')+'<b>'+esc(state.symbol)+'/USDT</b><span aria-hidden="true">⌄</span></div><small>'+quoteName+'</small><div class="nx-trade-source"><i></i>'+source+'</div></div><div class="nx-trade-quote-right"><strong class="nx-trade-price '+(Number(m?.change)>=0?'up':'down')+'">'+currentPrice+'</strong><span class="nx-trade-change '+(Number(m?.change)>=0?'up':'down')+'">'+(m?(Number(m.change)>=0?'+':'')+money(m.change,2)+'%':'Harga belum tersedia')+'</span></div><div class="nx-trade-quote-spark">'+tradeMiniSparkline(m?.candles,price)+'</div></section>'+
  '<section class="nx-trade-chart-panel nx-trade-panel"><div class="nx-trade-chart-toolbar"><div class="nx-trade-periods">'+periods.map(function(p){return '<button type="button" class="'+(state.tradePeriod===p?'active':'')+'" data-trade-period="'+p+'">'+p+'</button>';}).join('')+'</div><div class="nx-trade-chart-tools">'+chartModeButtons+'<button type="button" class="nx-trade-fullscreen" data-trade-fullscreen aria-label="Perbesar grafik">⛶</button></div></div><div class="nx-trade-chart">'+(state.tradeMarketError?'<div class="empty">'+esc(state.tradeMarketError)+'</div>':selectedChart)+'</div><div class="nx-trade-chart-foot"><span>MARKET DATA · '+(m?'LIVE SNAPSHOT':'WAITING')+'</span><b>'+currentPrice+'</b></div></section>'+
- '<section class="nx-trade-balance-strip"><div class="nx-trade-balance-card"><span class="nx-trade-metric-icon" aria-hidden="true">▣</span><div><small>Saldo Tersedia</small><b>'+money(balance,4)+' USDT</b></div></div><div class="nx-trade-balance-card"><span class="nx-trade-metric-icon" aria-hidden="true">▱</span><div><small>Margin (Est.)</small><b>'+money(required,4)+' USDT</b></div></div></section>'+
+ '<section class="nx-trade-balance-strip"><div class="nx-trade-balance-card"><span class="nx-trade-metric-icon" aria-hidden="true">▣</span><div><small>Saldo Tersedia</small><b>'+money(balance,4)+' USDT</b></div></div><div class="nx-trade-balance-card"><span class="nx-trade-metric-icon" aria-hidden="true">▱</span><div><small>Margin (Est.)</small><b id="trade-margin-summary">'+money(required,4)+' USDT</b></div></div></section>'+
  '<section class="nx-trade-controls">'+
  '<div class="nx-trade-control-card"><div class="nx-trade-field-head"><b>⚖ Pilih Leverage</b><small>Pengali posisi</small></div><div class="nx-trade-multipliers">'+multipliers.map(function(v){return '<button type="button" class="'+(state.tradeMultiplier===v?'active':'')+'" data-trade-multiplier="'+v+'" aria-pressed="'+(state.tradeMultiplier===v?'true':'false')+'">'+v+'X</button>';}).join('')+'</div></div>'+
  '<div class="nx-trade-control-card nx-trade-quantity-card"><div class="nx-trade-quantity-label"><span class="nx-trade-metric-icon" aria-hidden="true">▱</span><span><b>Jumlah Tangan <small title="Satuan ukuran kontrak">ⓘ</small></b><small>1 tangan = '+String(size).replace('.',',')+' '+esc(state.symbol)+'</small></span></div><div class="nx-trade-quantity"><button type="button" data-trade-qty-step="-" aria-label="Kurangi jumlah tangan" '+(quantity<=0?'disabled':'')+'>−</button><input id="trade-quantity" inputmode="decimal" value="'+esc(state.tradeQuantity)+'" placeholder="1" aria-label="Jumlah tangan"><button type="button" data-trade-qty-step="+" aria-label="Tambah jumlah tangan">＋</button></div></div>'+
@@ -2299,17 +2368,18 @@ function updateTradeMarketElements(){
   const priceNode=document.querySelector('.nx-trade-price'),changeNode=document.querySelector('.nx-trade-change'),sourceNode=document.querySelector('.nx-trade-source');
   if(priceNode){priceNode.textContent=price>0?money(price,4):'—';priceNode.classList.toggle('up',change>=0);priceNode.classList.toggle('down',change<0)}
   if(changeNode){changeNode.textContent=market?(change>=0?'+':'')+money(change,2)+'%':'Harga belum tersedia';changeNode.classList.toggle('up',change>=0);changeNode.classList.toggle('down',change<0)}
-  if(sourceNode)sourceNode.textContent=market?(String(market.source||'')+' · '+(market.updatedAt?new Date(market.updatedAt).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'LIVE')):state.tradeMarketLoading?'Memuat data pasar…':'Offline';
-  const chart=document.querySelector('.nx-trade-chart');if(chart)chart.innerHTML=state.tradeMarketError?'<div class="empty">'+esc(state.tradeMarketError)+'</div>':tradeCandleSvg(market&&market.candles,price);
-  const bookStatus=document.querySelector('.nx-trade-book-head small');if(bookStatus)bookStatus.textContent=market?(market.stale?'STALE':'LIVE'):'OFFLINE';
-  const renderRows=(rows,side)=>(rows||[]).slice(0,4).map(function(x){const pct=Math.max(4,Math.min(100,Number(x.pct)||0));return '<div class="nx-book-row '+(side==='ask'?'is-ask':'is-bid')+'"><i style="width:'+pct+'%"></i><span>'+money(x.price,4)+'</span><span>'+money(x.qty,4)+'</span></div>'}).join('');
-  const bookRows=document.querySelectorAll('.nx-book-rows');if(bookRows[0])bookRows[0].innerHTML=market?renderRows(market.asks,'ask'):'<div class="empty">Tidak tersedia</div>';if(bookRows[1])bookRows[1].innerHTML=market?renderRows(market.bids,'bid'):'<div class="empty">Tidak tersedia</div>';
+  if(sourceNode){const label=market?((market.stale?'STALE · ':'')+String(market.source||'')+' · '+(market.updatedAt?new Date(market.updatedAt).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'LIVE')):state.tradeMarketLoading?'Memuat data pasar…':'Offline';sourceNode.innerHTML='<i></i>'+esc(label)}
+  const chart=document.querySelector('.nx-trade-chart');
+  if(chart)chart.innerHTML=state.tradeMarketError?'<div class="empty">'+esc(state.tradeMarketError)+'</div>':(state.tradeChartType==='line'?tradeLineSvg(market&&market.candles,price):tradeCandleSvg(market&&market.candles,price));
+  const spark=document.querySelector('.nx-trade-quote-spark');if(spark)spark.innerHTML=tradeMiniSparkline(market&&market.candles,price);
+  const chartFooterPrice=document.querySelector('.nx-trade-chart-foot b');if(chartFooterPrice)chartFooterPrice.textContent=price>0?money(price,4):'—';
+  const bookStatus=document.querySelector('.nx-trade-book-details summary small');if(bookStatus)bookStatus.textContent=(market?(market.stale?'STALE':'LIVE'):'OFFLINE')+' · Ask / Bid · Harga (USDT) / Jumlah ('+state.symbol+')';
+  const renderRows=(rows,side)=>(rows||[]).slice(0,4).map(function(row){const pct=Math.max(4,Math.min(100,Number(row.pct)||0));return '<div class="nx-book-row '+(side==='ask'?'is-ask':'is-bid')+'"><i style="width:'+pct+'%"></i><span>'+money(row.price,4)+'</span><span>'+money(row.qty,4)+'</span></div>'}).join('');
+  const bookRows=document.querySelectorAll('.nx-book-rows');
+  if(bookRows[0])bookRows[0].innerHTML=market?renderRows(market.asks,'ask'):'<div class="empty">Ask belum tersedia</div>';
+  if(bookRows[1])bookRows[1].innerHTML=market?renderRows(market.bids,'bid'):'<div class="empty">Bid belum tersedia</div>';
   const bookPrice=document.querySelector('.nx-book-last b');if(bookPrice)bookPrice.textContent=price>0?money(price,4):'—';
-  const quantity=tradeNumber(state.tradeQuantity),multiplier=Number(state.tradeMultiplier),size=tradeTanganSize(state.symbol),balance=tradeBalance();
-  const required=quantity>0&&multiplier>=.01&&price>0?Math.round((quantity*size*price/multiplier+Number.EPSILON)*10000)/10000:0;
-  const enough=Number.isFinite(quantity)&&quantity>0&&quantity<=1000000&&LEVERAGE_OPTIONS.includes(multiplier)&&balance>=5&&required>0&&required<=balance&&Boolean(market&&!market.stale);
-  const requiredNode=document.getElementById('trade-required');if(requiredNode)requiredNode.textContent='Required: '+(required>0?money(required,4)+' USDT':'— USDT');
-  const openButton=document.getElementById('open-trade');if(openButton)openButton.disabled=!enough;
+  updateTradeOpenButton();
 }
 function applyAdminTab(){const active=state.adminTab||'dashboard';$$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});}
 function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');const bellSlot=$('#global-notification-slot'),notificationRoot=$('#global-notifications-root'),menuRoot=$('#global-menu-panel');if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():'';if(!userArea&&state.user)bellSlot.innerHTML=globalNotificationControl();if(notificationRoot)notificationRoot.innerHTML=userArea?notificationsPanel():'';if(menuRoot){menuRoot.innerHTML=globalMenu();menuRoot.hidden=!state.globalMenuOpen;}const menuToggle=$('[data-global-menu-toggle]');if(menuToggle)menuToggle.setAttribute('aria-expanded',state.globalMenuOpen?'true':'false');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&state.page==='trade'));document.body.classList.toggle('user-portal-active',userArea);$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';document.title=state.user?'NexusTrade | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | NexusTrade':state.portal==='owner'?'Owner Login | NexusTrade':'NexusTrade | NEXUS';if(!state.user){$('#bottom').style.display='none';app.innerHTML=authView();return}$('#bottom').style.display=userArea?'block':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();if(state.page==='home'&&userArea)initHeroCarousel();else stopHeroCarousel();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
