@@ -75,6 +75,9 @@ class SettlementD1 {
         ? { ...this.position }
         : null;
     }
+    if (sql.includes("SELECT available_units,locked_units FROM wallets WHERE user_id=? AND asset='USDT' LIMIT 1")) {
+      return this.wallet.user_id === args[0] ? { available_units: this.wallet.available_units, locked_units: this.wallet.locked_units } : null;
+    }
     throw new Error('Unexpected first query: ' + sql);
   }
   async all(sql) {
