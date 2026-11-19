@@ -274,7 +274,7 @@ test('Admin pending summary and live notification polling include open Trade set
 test('Admin Trade settlement form remains connected to the idempotent settlement API', () => {
   assert.ok(APP_HTML.includes("id=\"admin-trade-settle-\'+esc(x.id)+'-form\""));
   assert.match(APP_HTML, /f\.id\.startsWith\('admin-trade-settle-'\)/);
-  assert.match(APP_HTML, /api\('\/api\/admin\/trades\/\'+data\.positionId\+'\/settle'/);
+  assert.ok(APP_HTML.includes("api('/api/admin/trades/'+data.positionId+'/settle'"));
   assert.match(worker, /TRADE_SETTLEMENT/);
   assert.match(worker, /TRADE_SETTLED/);
 });
