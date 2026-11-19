@@ -23,11 +23,11 @@ test('all-element Admin and navigation selectors use querySelectorAll', () => {
   assert.ok(APP_HTML.includes("$$('[data-nav]').forEach("));
 });
 
-test('Admin navigation uses one horizontal hamburger row without duplicate bottom or Lainnya menus', () => {
-  assert.ok(APP_HTML.includes('nx-admin-hamburger-grid{display:flex!important;flex-wrap:nowrap!important'));
-  assert.ok(APP_HTML.includes('overflow-x:auto!important'));
-  assert.ok(!APP_HTML.includes('aria-label="Menu Admin"'));
-  assert.ok(!APP_HTML.includes('data-admin-more-toggle'));
+test('Admin uses a vertical hamburger sidebar while retaining the compact bottom navigation', () => {
+  assert.ok(APP_HTML.includes('class="nx-global-menu-close" data-global-menu-close'));
+  assert.ok(APP_HTML.includes('.nx-global-menu-admin .nx-admin-hamburger-grid{display:flex!important;flex-direction:column!important'));
+  assert.ok(APP_HTML.includes('class="nx-admin-bottom"'));
+  assert.ok(APP_HTML.includes('data-admin-more-toggle'));
   const linksStart = APP_HTML.indexOf("const links=[['dashboard'");
   const linksEnd = APP_HTML.indexOf("nx-admin-hamburger-grid", linksStart);
   assert.ok(linksStart >= 0 && linksEnd > linksStart, 'Admin shared navigation array must exist');
