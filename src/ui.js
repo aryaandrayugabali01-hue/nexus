@@ -2392,7 +2392,7 @@ function mouDocumentHtml(doc){
   if(canvasStart>=0&&signatureLine>canvasStart)html=html.slice(0,canvasStart)+'<div class="canvas-container"><img alt="Tanda tangan elektronik investor" src="'+esc(doc.signature_data_url)+'" style="width:100%;height:100%;object-fit:contain"></div>'+html.slice(signatureLine);
   const submitStart=html.indexOf('<div class="submit-section">');
   const footerComment=html.indexOf('<!-- Footer -->',submitStart);
-  if(submitStart>=0&&footerComment>submitStart)html=html.slice(0,submitStart)+'<div class="submit-section"><div class="status-banner success" style="display:block">Tanda tangan elektronik telah dikirim kepada Admin.</div></div>\n\n      '+html.slice(footerComment);
+  if(submitStart>=0&&footerComment>submitStart)html=html.slice(0,submitStart)+'<div class="submit-section"><div class="status-banner success" style="display:block">Tanda tangan elektronik telah dikirim kepada Admin.</div></div>'+String.fromCharCode(10)+String.fromCharCode(10)+'      '+html.slice(footerComment);
   return html+'\\n</body></html>';
  }
  return html+MOU_TEMPLATE_CLIENT_SCRIPT.replace('{{MOU_ID}}',esc(doc.id))+'\\n</body></html>';
