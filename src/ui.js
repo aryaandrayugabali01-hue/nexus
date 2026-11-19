@@ -2230,6 +2230,64 @@ body.user-portal-active #bottom .navbtn{display:flex!important;min-width:0!impor
  .nx-trade-sheet .nx-trade-modal-details{gap:10px!important;padding:13px!important}
 }
 
+/* FINAL USER TRADE + HISTORY LAYOUT: authoritative rules after all legacy styles. */
+body.trade-page-active .main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+body.trade-page-active .nx-trade-page{padding-bottom:0!important}
+body.trade-page-active .nx-trade-action-footer{
+ position:relative!important;inset:auto!important;transform:none!important;z-index:auto!important;
+ width:100%!important;max-width:none!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:9px!important;margin:12px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;backdrop-filter:none!important
+}
+body.trade-page-active .nx-trade-action-footer .nx-trade-open{min-height:58px!important;width:100%!important}
+body.trade-sheet-open .nx-trade-action-footer{visibility:hidden!important;pointer-events:none!important}
+.nx-trade-sheet-backdrop,.nx-trade-modal-backdrop{
+ position:fixed!important;inset:0!important;z-index:20000!important;isolation:isolate!important
+}
+.nx-trade-sheet-backdrop{
+ display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0 10px!important;
+ background:rgba(1,8,18,.78)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important
+}
+.nx-trade-modal-backdrop{
+ display:grid!important;place-items:center!important;padding:16px!important;background:rgba(1,8,18,.82)!important;
+ backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important
+}
+.nx-trade-sheet{
+ display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
+ width:min(100%,620px)!important;max-width:620px!important;max-height:min(88dvh,760px)!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important
+}
+.nx-trade-sheet .nx-trade-modal-actions{
+ position:sticky!important;z-index:2!important;bottom:0!important;flex:0 0 auto!important;
+ padding-top:12px!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important;
+ background:linear-gradient(180deg,rgba(7,27,48,0),#071b30 28%)!important
+}
+.nx-trade-sheet .nx-trade-modal-actions button{min-height:48px!important;height:48px!important}
+.nx-trade-result{width:min(100%,400px)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important}
+
+/* Compact transaction cards and force all coin artwork into a real 18px slot. */
+#app #tx-results .nx-history-list{display:flex!important;flex-direction:column!important;gap:8px!important}
+#app #tx-results .nx-history-card{width:100%!important;min-height:0!important;height:auto!important;margin:0!important;overflow:hidden!important}
+#app #tx-results .nx-history-summary{display:block!important;min-height:0!important;height:auto!important;padding:9px 11px!important}
+#app #tx-results .nx-history-head{min-height:0!important;height:auto!important;line-height:1.2!important}
+#app #tx-results .nx-history-amount{min-height:0!important;height:auto!important;margin-top:4px!important;align-items:center!important;gap:8px!important}
+#app #tx-results .nx-history-asset-label{
+ display:inline-flex!important;flex:0 1 auto!important;min-width:0!important;max-width:56%!important;
+ overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;align-items:center!important;gap:4px!important;
+ font-size:10px!important;line-height:1.2!important
+}
+#app #tx-results .nx-history-asset-label .nx-coin-badge.nx-history-coin{
+ display:inline-flex!important;box-sizing:border-box!important;flex:0 0 18px!important;
+ width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;
+ max-width:18px!important;max-height:18px!important;overflow:hidden!important;border-radius:50%!important;
+}
+#app #tx-results .nx-history-asset-label .nx-coin-badge.nx-history-coin>img{
+ display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;flex:0 0 100%!important
+}
+#app #tx-results .nx-history-summary-foot{min-height:0!important;margin-top:5px!important;padding-top:6px!important}
+#app #tx-results .nx-history-accordion-body{padding:0 11px 9px!important}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
@@ -2905,63 +2963,6 @@ function mouDocumentHtml(doc,mobileUserView=false){
  let html=doc.body||MOU_TEMPLATE_HTML;
  if(!doc.body){Object.entries(values).forEach(([key,value])=>{html=html.split('{{'+key+'}}').join(esc(value||''))})}
  if(mobileUserView){html=html.replace('</head>',"<style>"+"html,body{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow-x:hidden!important}body{padding:8px 8px 18px!important;min-height:100dvh!important}.document-wrapper{width:100%!important;max-width:none!important;margin:0!important;border-radius:16px!important}.document-inner{padding:clamp(24px,5vw,38px) clamp(14px,4vw,30px)!important}.watermark{max-width:100%;font-size:clamp(48px,12vw,100px);letter-spacing:clamp(4px,2vw,18px)}@media(max-width:380px){body{padding:6px 5px 14px!important}.document-wrapper{padding:5px!important}.document-inner{padding:22px 12px!important}}"+"
-/* FINAL USER TRADE + HISTORY LAYOUT: authoritative rules after all legacy styles. */
-body.trade-page-active .main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
-body.trade-page-active .nx-trade-page{padding-bottom:0!important}
-body.trade-page-active .nx-trade-action-footer{
- position:relative!important;inset:auto!important;transform:none!important;z-index:auto!important;
- width:100%!important;max-width:none!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:9px!important;margin:12px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;
- background:transparent!important;box-shadow:none!important;backdrop-filter:none!important
-}
-body.trade-page-active .nx-trade-action-footer .nx-trade-open{min-height:58px!important;width:100%!important}
-body.trade-sheet-open .nx-trade-action-footer{visibility:hidden!important;pointer-events:none!important}
-.nx-trade-sheet-backdrop,.nx-trade-modal-backdrop{
- position:fixed!important;inset:0!important;z-index:20000!important;isolation:isolate!important
-}
-.nx-trade-sheet-backdrop{
- display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0 10px!important;
- background:rgba(1,8,18,.78)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important
-}
-.nx-trade-modal-backdrop{
- display:grid!important;place-items:center!important;padding:16px!important;background:rgba(1,8,18,.82)!important;
- backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important
-}
-.nx-trade-sheet{
- display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
- width:min(100%,620px)!important;max-width:620px!important;max-height:min(88dvh,760px)!important;
- overflow-y:auto!important;overscroll-behavior:contain!important
-}
-.nx-trade-sheet .nx-trade-modal-actions{
- position:sticky!important;z-index:2!important;bottom:0!important;flex:0 0 auto!important;
- padding-top:12px!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important;
- background:linear-gradient(180deg,rgba(7,27,48,0),#071b30 28%)!important
-}
-.nx-trade-sheet .nx-trade-modal-actions button{min-height:48px!important;height:48px!important}
-.nx-trade-result{width:min(100%,400px)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important}
-
-/* Compact transaction cards and force all coin artwork into a real 18px slot. */
-#app #tx-results .nx-history-list{display:flex!important;flex-direction:column!important;gap:8px!important}
-#app #tx-results .nx-history-card{width:100%!important;min-height:0!important;height:auto!important;margin:0!important;overflow:hidden!important}
-#app #tx-results .nx-history-summary{display:block!important;min-height:0!important;height:auto!important;padding:9px 11px!important}
-#app #tx-results .nx-history-head{min-height:0!important;height:auto!important;line-height:1.2!important}
-#app #tx-results .nx-history-amount{min-height:0!important;height:auto!important;margin-top:4px!important;align-items:center!important;gap:8px!important}
-#app #tx-results .nx-history-asset-label{
- display:inline-flex!important;flex:0 1 auto!important;min-width:0!important;max-width:56%!important;
- overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;align-items:center!important;gap:4px!important;
- font-size:10px!important;line-height:1.2!important
-}
-#app #tx-results .nx-history-asset-label .nx-coin-badge.nx-history-coin{
- display:inline-flex!important;box-sizing:border-box!important;flex:0 0 18px!important;
- width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;
- max-width:18px!important;max-height:18px!important;overflow:hidden!important;border-radius:50%!important;
-}
-#app #tx-results .nx-history-asset-label .nx-coin-badge.nx-history-coin>img{
- display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
- object-fit:contain!important;flex:0 0 100%!important
-}
-#app #tx-results .nx-history-summary-foot{min-height:0!important;margin-top:5px!important;padding-top:6px!important}
-#app #tx-results .nx-history-accordion-body{padding:0 11px 9px!important}
 </style></head>")}
  if(doc.status==='SIGNED'&&doc.signature_data_url){
   const canvasStart=html.indexOf('<div class="canvas-container" id="canvasWrapper">');
