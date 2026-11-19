@@ -18,7 +18,7 @@ const admin = {
   bank: null, account_number: null, account_name: null, is_verified: 0
 };
 const initialPosition = () => ({
-  id: 'position-settlement-0001',
+  id: 'a1b2c3d4-1111-4222-8333-abcdef123456',
   user_id: 'settlement-user-1',
   symbol: 'BTCUSDT',
   side: 'LONG',
@@ -175,14 +175,14 @@ test('Admin settlement queue returns every OPEN position with margin and quantit
   const body = await response.json();
   assert.equal(body.ok, true);
   assert.equal(body.trades.length, 1);
-  assert.equal(body.trades[0].id, 'position-settlement-0001');
+  assert.equal(body.trades[0].id, 'a1b2c3d4-1111-4222-8333-abcdef123456');
   assert.equal(body.trades[0].margin, 1);
   assert.equal(body.trades[0].quantity, 0.01);
 });
 
 test('Admin settlement closes position and synchronizes wallet, ledger, notification, idempotency, and audit', async () => {
   const db = new SettlementD1();
-  const response = await app.fetch(adminRequest('/api/admin/trades/position-settlement-0001/settle', {
+  const response = await app.fetch(adminRequest('/api/admin/trades/a1b2c3d4-1111-4222-8333-abcdef123456/settle', {
     profitLoss: '0.05', note: 'Hasil pemeriksaan Admin'
   }), { DB: db }, {});
   assert.equal(response.status, 200);
@@ -204,7 +204,7 @@ test('Admin settlement closes position and synchronizes wallet, ledger, notifica
 
 test('Retry after a committed settlement replays the stored result without settling twice', async () => {
   const db = new SettlementD1();
-  const request = () => adminRequest('/api/admin/trades/position-settlement-0001/settle', {
+  const request = () => adminRequest('/api/admin/trades/a1b2c3d4-1111-4222-8333-abcdef123456/settle', {
     profitLoss: '0.05', note: 'Retry safe'
   }, 'settlement-retry-key-000001');
   const first = await app.fetch(request(), { DB: db }, {});
@@ -221,7 +221,7 @@ test('Retry after a committed settlement replays the stored result without settl
 
 test('Admin settlement rejects losses above locked margin and releases its idempotency ticket', async () => {
   const db = new SettlementD1();
-  const response = await app.fetch(adminRequest('/api/admin/trades/position-settlement-0001/settle', {
+  const response = await app.fetch(adminRequest('/api/admin/trades/a1b2c3d4-1111-4222-8333-abcdef123456/settle', {
     profitLoss: '-1.01', note: 'Loss outside margin'
   }, 'settlement-loss-key-000001'), { DB: db }, {});
   assert.equal(response.status, 400);
@@ -234,7 +234,7 @@ test('Admin settlement rejects losses above locked margin and releases its idemp
 
 test('Settlement is blocked when the User locked margin is inconsistent', async () => {
   const db = new SettlementD1({ lockedUnits: 99999999 });
-  const response = await app.fetch(adminRequest('/api/admin/trades/position-settlement-0001/settle', {
+  const response = await app.fetch(adminRequest('/api/admin/trades/a1b2c3d4-1111-4222-8333-abcdef123456/settle', {
     profitLoss: '0', note: 'Check wallet'
   }, 'settlement-wallet-key-000001'), { DB: db }, {});
   assert.equal(response.status, 409);
