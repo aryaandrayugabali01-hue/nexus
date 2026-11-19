@@ -1080,7 +1080,7 @@ async function routeApi(request, env, ctx) {
         FROM mou_documents m JOIN users u ON u.id=m.user_id ORDER BY m.created_at DESC LIMIT 100`).all();
       return json({ ok: true, documents: rows.results || [] });
     }
-    const adminMouDetail = path.match(/^\\/api\\/admin\\/mous\\/([0-9a-f-]{36})$/i);
+    const adminMouDetail = path.match(/^\/api\/admin\/mous\/([0-9a-f-]{36})$/i);
     if (adminMouDetail && method === 'GET') {
       requireRole(user, ['admin']);
       const document = await env.DB.prepare('SELECT m.*,u.display_name,u.phone FROM mou_documents m JOIN users u ON u.id=m.user_id WHERE m.id=? LIMIT 1').bind(adminMouDetail[1]).first();
