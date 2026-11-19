@@ -35,10 +35,12 @@ test('All role and context coin marks have explicit compact dimensions and conta
   for (const rule of ['.nx-token{width:44px!important','.nx-ticker-icon{width:17px!important','.nx-inline-coin{width:18px!important','.nx-exchange-coin{width:24px!important','.nx-tx-coin{width:22px!important','.nx-history-coin{width:17px!important']) {
     assert.ok(APP_HTML.includes(rule), 'Missing compact logo rule: ' + rule);
   }
-  assert.match(APP_HTML, /\\.nx-coin-badge\\.owner-asset-coin,.nx-coin-badge\\.admin-asset-coin\\{[^}]*width:22px!important/);
-  assert.match(APP_HTML, /\\.nx-admin-trade-coin \\.nx-coin-badge\\.admin-asset-coin\\{[^}]*width:38px!important/);
-  assert.match(APP_HTML, /Final logo sizing guard/);
-  assert.match(APP_HTML, /\\.nx-coin-badge>img\\{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain/);
-  assert.match(APP_HTML, /nx-public-brand img\\{width:100%!important;max-width:206px!important;max-height:56px!important/);
-  assert.match(APP_HTML, /nx-global-brand img\\{max-width:230px!important;max-height:56px!important/);
+  for (const rule of [
+    '.nx-coin-badge.owner-asset-coin,.nx-coin-badge.admin-asset-coin{width:22px!important',
+    '.nx-admin-trade-coin .nx-coin-badge.admin-asset-coin{width:38px!important',
+    '.nx-coin-badge>img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain',
+    '.nx-public-brand img{width:100%!important;max-width:206px!important;max-height:56px!important',
+    '.nx-global-brand img{max-width:230px!important;max-height:56px!important'
+  ]) assert.ok(APP_HTML.includes(rule), 'Missing logo containment rule: ' + rule);
+  assert.ok(APP_HTML.includes('Final logo sizing guard'));
 });
