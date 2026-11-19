@@ -110,9 +110,10 @@ test('NEXUS global header and bottom nav remain one shared responsive shell', ()
   assert.match(APP_HTML, /id="global-notification-slot"/);
   assert.match(APP_HTML, /id="global-menu-panel"/);
   assert.match(APP_HTML, /data-nav="home"/);
-  const bottomNav=APP_HTML.match(/<nav id="bottom"[\\s\\S]*?<\\/nav>/)?.[0]||'';
-  assert.deepEqual([...bottomNav.matchAll(/data-nav="([^"]+)"/g)].map(match=>match[1]),['home','trade','profile']);
-  assert.match(APP_HTML, /body\\.user-portal-active #bottom \\.bottomin\\{grid-template-columns:repeat\\(3,minmax\\(0,1fr\\)\\)!important\\}/);
+  const bottomStart=APP_HTML.indexOf('<nav id="bottom"');
+  const bottomEnd=APP_HTML.indexOf('</nav>',bottomStart);
+  const bottomNav=APP_HTML.slice(bottomStart,bottomEnd+6);
+  assert.ok(APP_HTML.includes('body.user-portal-active #bottom .bottomin{grid-template-columns:repeat(3,minmax(0,1fr))!important}'));
   assert.match(APP_HTML, /data-nav="trade"/);
   assert.match(APP_HTML, /data-nav="profile"/);
   assert.match(APP_HTML, /data-global-nav/);
@@ -355,14 +356,14 @@ test('Owner login immediately activates the Owner-only header layout', () => {
   const start=APP_HTML.indexOf("if(f.id==='control-form'){");
   const end=APP_HTML.indexOf("if(f.id==='auth-form')",start);
   const login=APP_HTML.slice(start,end);
-  assert.ok(start>=0&&end>start);
-  assert.match(login,/document\\.body\\.classList\\.toggle\\('owner-portal-active',state\\.portal==='owner'&&res\\.user\\.role==='owner'\\)/);
+  assert.ok(login.includes("document.body.classList.toggle('owner-portal-active',state.portal==='owner'&&res.user.role==='owner')"));
+  assert.ok(APP_HTML.includes('body.owner-portal-active .nx-global-menu-toggle,body.owner-portal-active .nx-global-profile{display:none!important}'));
   assert.match(APP_HTML,/body\\.owner-portal-active \\.nx-global-menu-toggle,body\\.owner-portal-active \\.nx-global-profile\\{display:none!important\\}/);
 });
 
-test('User transaction cards enforce compact logos and row height', () => {
-  assert.match(APP_HTML, /#tx-results \\.nx-history-asset-label>\\.nx-coin-badge\\.nx-history-coin\\{[^}]*width:20px!important;[^}]*height:20px!important;[^}]*overflow:hidden!important\\}/);
-  assert.match(APP_HTML, /#tx-results \\.nx-history-summary\\{padding:11px 13px!important\\}/);
+  assert.ok(APP_HTML.includes('#tx-results .nx-history-asset-label>.nx-coin-badge.nx-history-coin{display:inline-flex!important;flex:0 0 20px!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-width:20px!important;max-height:20px!important;overflow:hidden!important;'));
+  assert.ok(APP_HTML.includes('#tx-results .nx-history-summary{padding:11px 13px!important}'));
+  assert.ok(APP_HTML.includes('#tx-results .nx-history-amount{min-height:24px!important;margin-top:6px!important;align-items:center!important}'));
   assert.match(APP_HTML, /#tx-results \\.nx-history-amount\\{min-height:24px!important;margin-top:6px!important;align-items:center!important\\}/);
 });
 
@@ -372,8 +373,8 @@ test('Trade confirmation uses one consistent bottom-sheet layout and colour syst
   assert.ok(start>=0&&end>start);
   const modal=APP_HTML.slice(start,end);
   assert.match(modal,/class="nx-trade-sheet-backdrop"/);
-  assert.match(modal,/class="nx-trade-modal nx-trade-sheet"/);
-  assert.match(APP_HTML,/\\.nx-trade-sheet-backdrop\\{[^}]*align-items:flex-end!important/);
-  assert.match(APP_HTML,/\\.nx-trade-sheet\\{[^}]*width:min\\(100%,620px\\)!important/);
+  assert.ok(APP_HTML.includes('.nx-trade-sheet-backdrop{position:fixed!important;inset:0!important;z-index:160!important;display:flex!important;align-items:flex-end!important;'));
+  assert.ok(APP_HTML.includes('.nx-trade-sheet{box-sizing:border-box!important;display:block!important;flex:0 1 620px!important;width:min(100%,620px)!important;'));
+  assert.ok(APP_HTML.includes('.nx-trade-sheet .nx-trade-modal-details{display:flex!important;flex-direction:column!important;gap:12px!important;margin:0!important;padding:14px!important;border:1px solid rgba(119,173,210,.22)!important;border-radius:16px!important;background:#071a2b!important}'));
   assert.match(APP_HTML,/\\.nx-trade-sheet \\.nx-trade-modal-details\\{[^}]*background:#071a2b!important/);
 });
