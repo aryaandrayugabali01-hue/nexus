@@ -1773,6 +1773,29 @@ body:has(.nx-admin-console){background:#f3f6fb!important;color:#172033!important
 @media(max-width:760px){.nx-admin-console .grid{display:grid;grid-template-columns:1fr;gap:10px}.nx-admin-console .span12,.nx-admin-console .span8,.nx-admin-console .span7,.nx-admin-console .span6,.nx-admin-console .span5,.nx-admin-console .span4{grid-column:1/-1}.nx-admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.nx-admin-stat{padding:12px}.nx-admin-console .title{font-size:24px}.nx-admin-console .card{padding:13px!important}.nx-admin-head{border-radius:0 0 17px 17px;margin:0 -13px 13px;padding:12px 14px}.nx-admin-bottom{left:0;right:0}}
 @media(max-width:360px){.nx-admin-stat-grid{gap:7px}.nx-admin-stat strong{font-size:17px}.nx-admin-brand{font-size:15px}}
 
+.nx-admin-console .nx-admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;padding:12px 15px;border:1px solid #dce5f1;border-radius:14px;background:#fff;box-shadow:0 4px 14px #1b31500b}
+.nx-admin-toolbar>div:first-child{display:flex;flex-direction:column;gap:3px}
+.nx-admin-toolbar small{color:#64748b;font-size:9px;font-weight:800;letter-spacing:.13em}
+.nx-admin-toolbar b{color:#15233d;font-size:14px;letter-spacing:.03em}
+.nx-admin-refresh{width:42px;height:42px;border:1px solid #dce5f1;border-radius:10px;background:#f4f7fc;color:#1758df;font-size:22px}
+.nx-admin-console .admin-transaction-alert,.nx-admin-console .admin-transaction-alert.is-clear{display:flex;align-items:center;gap:12px;margin:12px 0 16px;padding:14px;border:1px solid #b8e5d6;border-radius:15px;background:#ecfaf4!important;color:#174d3d!important;opacity:1!important}
+.nx-admin-console .admin-transaction-alert b,.nx-admin-console .admin-transaction-alert small,.nx-admin-console .admin-transaction-alert span{color:inherit!important;opacity:1!important}
+.nx-admin-console .admin-transaction-alert.is-pending{background:#fff7e8!important;border-color:#f1d49a;color:#754b08!important}
+.nx-admin-console .listrow b{color:#172033!important;font-weight:750}.nx-admin-console .listrow .tiny{color:#64748b!important}
+.nx-admin-console .listrow.row.between{align-items:flex-start;gap:12px;flex-wrap:wrap}.nx-admin-console .listrow .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nx-admin-console .nx-admin-more-menu{background:#fff!important;opacity:1!important;backdrop-filter:none!important}.nx-admin-console .nx-admin-more-menu button{background:#f3f6fb!important;color:#26344b!important}
+.nx-admin-console .nx-mou-form textarea{width:100%;min-height:220px;padding:13px;border:1px solid #d6deea;border-radius:12px;background:#fff;color:#172033;font:inherit;line-height:1.65;resize:vertical}.nx-admin-console .nx-mou-form .tiny{display:block;margin-top:6px}
+.nx-admin-console .nx-mou-admin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.nx-admin-console .tag.success,.nx-user-mou .tag.success{background:#e9f8f0;color:#16744a;border-color:#bfe9d2}.nx-admin-console .tag.warning,.nx-user-mou .tag.warning{background:#fff6e5;color:#94620a;border-color:#f0dfb6}
+.nx-user-mou{max-width:900px;margin:0 auto;padding:18px 0 110px;color:#172033}.nx-user-mou-heading{margin:8px 0 20px}
+.nx-user-mou-heading small{color:#2463eb;font-weight:850;letter-spacing:.12em;font-size:10px}.nx-user-mou-heading h1{margin:8px 0;color:#17233b;font-size:28px}.nx-user-mou-heading p{color:#64748b}
+.nx-user-mou-card{margin:0 0 16px;padding:18px;border:1px solid #dce5f1;border-radius:18px;background:#fff;box-shadow:0 6px 22px #1b31500b}.nx-user-mou-card h2{margin:6px 0;color:#17233b;font-size:18px}
+.nx-user-mou-card>div:first-child small{color:#64748b;font-size:10px;font-weight:800;letter-spacing:.1em}.nx-user-mou-body{max-height:52vh;overflow:auto;margin:16px 0;padding:16px;border:1px solid #e5ebf3;border-radius:12px;background:#f8fafd;color:#26344b;font:13px/1.8 ui-sans-serif,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.nx-mou-sign-form{display:grid;gap:11px}.nx-mou-sign-form label{color:#475569;font-size:12px;font-weight:700}.nx-mou-sign-form input:not([type=checkbox]){width:100%;min-height:46px;padding:11px 13px;border:1px solid #d6deea;border-radius:11px;background:#fff;color:#172033}
+.nx-mou-consent{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #dce5f1;border-radius:12px;background:#f7f9fc;line-height:1.55}.nx-mou-consent input{width:18px;height:18px;flex:0 0 auto;margin-top:2px;accent-color:#1762df}
+.nx-mou-sign-form button{min-height:48px}.nx-mou-signed{display:grid;gap:4px;padding:13px;border:1px solid #bfe9d2;border-radius:12px;background:#effaf4;color:#16744a}.nx-mou-signed span{font-size:11px}
+.nx-mou-notification-action{display:block;margin-top:8px;color:#1758df;font-size:11px;font-weight:800}.nx-admin-console .nx-admin-notice-panel{background:#fff!important;opacity:1!important;backdrop-filter:none!important}
+@media(max-width:760px){.nx-admin-console .nx-admin-toolbar{margin:0 -2px 15px}.nx-admin-console .listrow.row.between{display:flex}.nx-admin-console .listrow .actions{width:100%}.nx-user-mou{padding-top:12px}}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
