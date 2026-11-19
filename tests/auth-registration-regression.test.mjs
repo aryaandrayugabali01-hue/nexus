@@ -26,10 +26,10 @@ test('only the two whitelisted invite codes are reusable and usage increments at
   assert.ok(worker.includes('UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1'));
   assert.ok(worker.includes("registrationBatch[1]?.meta?.changes > 0"));
   assert.ok(worker.includes('await rateLimitAuth(env, registrationKey, true)'));
-  assert.ok(worker.includes("const INVITE_CODE_WHITELIST = Object.freeze(['nexusline', 'inexus'])"));
+  assert.ok(worker.includes("const INVITE_CODE_WHITELIST = Object.freeze(['inexus', 'nexuslive'])"));
   assert.ok(worker.includes("trim().toLowerCase().slice(0, 80)"));
   assert.ok(worker.includes('INVITATION_WHITELIST_LOCKED'));
-  assert.ok(ui.includes('nexusline atau inexus'));
+  assert.ok(ui.includes('inexus atau nexuslive'));
   assert.doesNotMatch(ui, /admin-invite-form/);
 });
 
