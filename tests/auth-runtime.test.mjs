@@ -9,7 +9,8 @@ const INVITE = 'inexus';
 const INVITE_HASH = createHash('sha256').update(INVITE).digest('base64');
 const SECOND_INVITE = 'nexuslive';
 const SECOND_INVITE_HASH = createHash('sha256').update(SECOND_INVITE).digest('base64');
-const LEGACY_INVITE = 'NXSK82MHOGE0';
+const LEGACY_INVITE = 'nexusline';
+const HISTORICAL_INVITE = 'NXSK82MHOGE0';
 const sourceText = (await import('node:fs')).readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
 
 class FakeD1 {
@@ -208,7 +209,7 @@ test('registration creates an account, wallet, ledger, session, and a reusable l
   assert.equal(DB.sessions.length, 2);
 });
 
-test('only inexus and nexuslive are accepted after case and whitespace normalisation', async () => {
+test('only inexus and nexuslive are accepted; old whitelist and issued codes are rejected', async () => {
   const DB = new FakeD1();
   const env = { DB };
   const first = await app.fetch(request('/api/auth/register', {
@@ -228,6 +229,14 @@ test('only inexus and nexuslive are accepted after case and whitespace normalisa
   }), env, {});
   assert.equal(legacy.status, 403);
   assert.equal((await legacy.json()).error.code, 'INVALID_INVITE_CODE');
+  assert.equal(DB.users.length, 2);
+  assert.equal(DB.inviteUses, 2);
+
+  const historical = await app.fetch(request('/api/auth/register', {
+    phone:'081234567893', password:'NexusTest!2026', inviteCode:HISTORICAL_INVITE
+  }), env, {});
+  assert.equal(historical.status, 403);
+  assert.equal((await historical.json()).error.code, 'INVALID_INVITE_CODE');
   assert.equal(DB.users.length, 2);
   assert.equal(DB.inviteUses, 2);
 });
