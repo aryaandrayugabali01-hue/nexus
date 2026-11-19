@@ -110,7 +110,9 @@ test('NEXUS global header and bottom nav remain one shared responsive shell', ()
   assert.match(APP_HTML, /id="global-notification-slot"/);
   assert.match(APP_HTML, /id="global-menu-panel"/);
   assert.match(APP_HTML, /data-nav="home"/);
-  assert.match(APP_HTML, /data-nav="transactions"/);
+  const bottomNav=APP_HTML.match(/<nav id="bottom"[\\s\\S]*?<\\/nav>/)?.[0]||'';
+  assert.deepEqual([...bottomNav.matchAll(/data-nav="([^"]+)"/g)].map(match=>match[1]),['home','trade','profile']);
+  assert.match(APP_HTML, /body\\.user-portal-active #bottom \\.bottomin\\{grid-template-columns:repeat\\(3,minmax\\(0,1fr\\)\\)!important\\}/);
   assert.match(APP_HTML, /data-nav="trade"/);
   assert.match(APP_HTML, /data-nav="profile"/);
   assert.match(APP_HTML, /data-global-nav/);
@@ -347,4 +349,31 @@ test('User transaction history renders each transaction as a collapsed accessibl
   assert.match(renderer, /nx-history-accordion-body/);
   assert.match(APP_HTML, /\.nx-history-card\[open\] \.nx-history-expand-label i/);
   assert.match(renderer, /nx-history-summary-foot/);
+});
+
+test('Owner login immediately activates the Owner-only header layout', () => {
+  const start=APP_HTML.indexOf("if(f.id==='control-form'){");
+  const end=APP_HTML.indexOf("if(f.id==='auth-form')",start);
+  const login=APP_HTML.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  assert.match(login,/document\\.body\\.classList\\.toggle\\('owner-portal-active',state\\.portal==='owner'&&res\\.user\\.role==='owner'\\)/);
+  assert.match(APP_HTML,/body\\.owner-portal-active \\.nx-global-menu-toggle,body\\.owner-portal-active \\.nx-global-profile\\{display:none!important\\}/);
+});
+
+test('User transaction cards enforce compact logos and row height', () => {
+  assert.match(APP_HTML, /#tx-results \\.nx-history-asset-label>\\.nx-coin-badge\\.nx-history-coin\\{[^}]*width:20px!important;[^}]*height:20px!important;[^}]*overflow:hidden!important\\}/);
+  assert.match(APP_HTML, /#tx-results \\.nx-history-summary\\{padding:11px 13px!important\\}/);
+  assert.match(APP_HTML, /#tx-results \\.nx-history-amount\\{min-height:24px!important;margin-top:6px!important;align-items:center!important\\}/);
+});
+
+test('Trade confirmation uses one consistent bottom-sheet layout and colour system', () => {
+  const start=APP_HTML.indexOf('function tradeConfirmationModal()');
+  const end=APP_HTML.indexOf('function tradeResultModal()',start);
+  assert.ok(start>=0&&end>start);
+  const modal=APP_HTML.slice(start,end);
+  assert.match(modal,/class="nx-trade-sheet-backdrop"/);
+  assert.match(modal,/class="nx-trade-modal nx-trade-sheet"/);
+  assert.match(APP_HTML,/\\.nx-trade-sheet-backdrop\\{[^}]*align-items:flex-end!important/);
+  assert.match(APP_HTML,/\\.nx-trade-sheet\\{[^}]*width:min\\(100%,620px\\)!important/);
+  assert.match(APP_HTML,/\\.nx-trade-sheet \\.nx-trade-modal-details\\{[^}]*background:#071a2b!important/);
 });
