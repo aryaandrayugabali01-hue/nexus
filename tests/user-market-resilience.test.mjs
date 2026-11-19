@@ -8,7 +8,8 @@ test('market endpoint remains a valid response when all quote providers are offl
   globalThis.__nexusMarketTickerSnapshot.data = null;
   globalThis.fetch = async () => { throw new Error('offline market fixture'); };
   try {
-    const response = await app.fetch(new Request('https://nexustrade.web.id/api/market'), {}, {});
+    const env = { DB: { prepare: () => ({ first: async () => ({ is_paused: 0 }) }) } };
+    const response = await app.fetch(new Request('https://nexustrade.web.id/api/market'), env, {});
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.equal(body.ok, true);
