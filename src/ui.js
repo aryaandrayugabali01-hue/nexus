@@ -1823,6 +1823,9 @@ body:has(.nx-admin-console){background:#f3f6fb!important;color:#172033!important
 .nx-mou-signature-preview{display:block;width:min(260px,100%);height:90px;margin-top:9px;padding:6px;border:1px solid #cbd5e1;border-radius:9px;background:#07111f;object-fit:contain}
 .nx-mou-frame{display:block;width:100%;height:1400px;border:0;border-radius:12px;background:#02060b;overflow:hidden}
 .nx-user-mou-card{overflow:hidden}
+@media(max-width:760px){.nx-user-mou.nx-user-mou-fullscreen{width:100%;max-width:none;margin:0;padding:0 0 calc(78px + env(safe-area-inset-bottom));}.nx-user-mou-fullscreen .nx-user-mou-heading{display:none}.nx-user-mou-fullscreen .nx-user-mou-card{margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}.nx-user-mou-fullscreen .nx-user-mou-card>div:first-child{display:none}.nx-user-mou-fullscreen .nx-mou-frame{height:calc(100dvh - 160px - env(safe-area-inset-bottom));min-height:420px;border:0;border-radius:0;background:#03060b}.nx-user-mou-fullscreen .nx-mou-signed{margin:8px 12px}.nx-user-mou-fullscreen>[data-page=home]{margin:10px 12px}}
+@media(max-width:760px){.nx-admin-console{font-size:14px!important}.nx-admin-console .nx-admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.nx-admin-console .nx-admin-stat-label{font-size:12px!important}.nx-admin-console .nx-admin-stat small{font-size:11px!important}.nx-admin-console .nx-admin-subtitle{font-size:13px!important}.nx-admin-console .nx-admin-toolbar small{font-size:10px!important}.nx-admin-console .nx-admin-toolbar b{font-size:15px!important}.nx-admin-console .nx-admin-alert small,.nx-admin-console .nx-admin-alert span:last-child{font-size:10px!important}.nx-admin-console .nx-admin-alert b{font-size:13px!important}.nx-admin-console .nx-admin-bottom button{font-size:11px!important;min-height:60px!important}.nx-admin-console .nx-admin-bottom button b{font-size:19px!important}.nx-admin-console .card{padding:14px!important}}
+
 @media(max-width:680px){.nx-global-menu-admin .nx-admin-hamburger-grid{grid-template-columns:1fr 1fr}.nx-mou-frame{height:1700px}.nx-mou-admin-actions{width:100%}}
 
 
@@ -2606,11 +2609,12 @@ async function adminView(){
   return html+'</div>';
 }
 
-function mouDocumentHtml(doc){
+function mouDocumentHtml(doc,mobileUserView=false){
  const date=doc.created_at?new Date(doc.created_at).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'}):'-';
  const values={DOCUMENT_NUMBER:doc.document_number||'-',CREATED_DATE:date.toUpperCase(),INVESTOR_NAME:doc.investor_full_name||'',INVESTOR_PHONE:doc.investor_phone||'',INVESTOR_ADDRESS:doc.investor_address||'',INVESTMENT_AMOUNT:doc.investment_amount||'',TENOR:doc.tenor||'',MOU_ID:doc.id};
  let html=doc.body||MOU_TEMPLATE_HTML;
  if(!doc.body){Object.entries(values).forEach(([key,value])=>{html=html.split('{{'+key+'}}').join(esc(value||''))})}
+ if(mobileUserView){html=html.replace('</head>','<style>html,body{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow-x:hidden!important}body{padding:8px 8px 18px!important;min-height:100dvh!important}.document-wrapper{width:100%!important;max-width:none!important;margin:0!important;border-radius:16px!important}.document-inner{padding:clamp(24px,5vw,38px) clamp(14px,4vw,30px)!important}.watermark{max-width:100%;font-size:clamp(48px,12vw,100px);letter-spacing:clamp(4px,2vw,18px)}@media(max-width:380px){body{padding:6px 5px 14px!important}.document-wrapper{padding:5px!important}.document-inner{padding:22px 12px!important}}</style></head>')}
  if(doc.status==='SIGNED'&&doc.signature_data_url){
   const canvasStart=html.indexOf('<div class="canvas-container" id="canvasWrapper">');
   const signatureLine=html.indexOf('<div class="sig-line">',canvasStart);
@@ -2627,7 +2631,7 @@ async function mouView(){
  const result=await api('/api/mous');
  state.mouDocuments=Array.isArray(result.documents)?result.documents:[];
  const docs=state.mouDocuments;
- return '<div class="nx-user-mou"><div class="nx-user-mou-heading"><small>DOKUMEN & PERSETUJUAN</small><h1>Dokumen MOU</h1><p>Baca seluruh isi dokumen sebelum membubuhkan tanda tangan.</p></div>'+(docs.map(x=>'<article class="nx-user-mou-card"><div class="row between"><div><small>'+esc(x.document_number||'DOKUMEN MOU')+'</small><h2>Perjanjian Kerja Sama Investasi</h2></div><span class="tag '+(x.status==='SIGNED'?'success':'warning')+'">'+(x.status==='SIGNED'?'DITANDATANGANI':'MENUNGGU TANDA TANGAN')+'</span></div><iframe class="nx-mou-frame" data-mou-frame title="Dokumen MOU '+esc(x.document_number||'')+'" srcdoc="'+esc(mouDocumentHtml(x))+'" loading="lazy"></iframe>'+(x.status==='SIGNED'?'<div class="nx-mou-signed"><b>✓ Tanda tangan telah dikirim kepada Admin</b><span>'+esc(x.signature_name||x.investor_full_name||'')+' · '+(x.signed_at?new Date(x.signed_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'')+'</span></div>':'')+'</article>').join('')||'<section class="card"><div class="empty">Belum ada dokumen MOU yang dikirim kepada Anda.</div></section>')+'<button type="button" class="secondary" data-page="home">Kembali ke Home</button></div>';
+ return '<div class="nx-user-mou nx-user-mou-fullscreen"><div class="nx-user-mou-heading"><small>DOKUMEN & PERSETUJUAN</small><h1>Dokumen MOU</h1><p>Baca seluruh isi dokumen sebelum membubuhkan tanda tangan.</p></div>'+(docs.map(x=>'<article class="nx-user-mou-card"><div class="row between"><div><small>'+esc(x.document_number||'DOKUMEN MOU')+'</small><h2>Perjanjian Kerja Sama Investasi</h2></div><span class="tag '+(x.status==='SIGNED'?'success':'warning')+'">'+(x.status==='SIGNED'?'DITANDATANGANI':'MENUNGGU TANDA TANGAN')+'</span></div><iframe class="nx-mou-frame" data-mou-frame title="Dokumen MOU '+esc(x.document_number||'')+'" srcdoc="'+esc(mouDocumentHtml(x,true))+'" loading="eager"></iframe>'+(x.status==='SIGNED'?'<div class="nx-mou-signed"><b>✓ Tanda tangan telah dikirim kepada Admin</b><span>'+esc(x.signature_name||x.investor_full_name||'')+' · '+(x.signed_at?new Date(x.signed_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'')+'</span></div>':'')+'</article>').join('')||'<section class="card"><div class="empty">Belum ada dokumen MOU yang dikirim kepada Anda.</div></section>')+'<button type="button" class="secondary" data-page="home">Kembali ke Home</button></div>';
 }
 async function ownerView(){
   const params=new URLSearchParams({type:state.ownerActivityType,limit:'5',offset:String(state.ownerActivityOffset)});
