@@ -297,3 +297,11 @@ test('Admin settlement form explains the existing profit and loss limits and sta
   assert.match(APP_HTML, /nx-admin-settlement-limits/);
   assert.match(APP_HTML, /nx-admin-settlement-form/);
 });
+
+test('Admin hamburger opens a vertical sidebar with a close button', () => {
+  assert.match(APP_HTML, /class="nx-global-menu-close" data-global-menu-close/);
+  assert.match(APP_HTML, /data-global-menu-close/);
+  assert.match(APP_HTML, /\.nx-global-menu-panel:has\(\.nx-global-menu-admin\)[\s\S]*?position:fixed!important/);
+  assert.match(APP_HTML, /\.nx-global-menu-admin \.nx-admin-hamburger-grid\{display:flex!important;flex-direction:column!important/);
+  assert.match(APP_HTML, /\.nx-global-menu-admin \.nx-global-menu-close/);
+});
