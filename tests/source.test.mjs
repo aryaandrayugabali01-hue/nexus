@@ -320,7 +320,7 @@ test('Admin invitation manager exposes fixed whitelist and disables code creatio
   assert.ok(worker.includes('invitationManagementLocked: true'));
   assert.ok(ui.includes('data-admin-panel="invites"'));
   assert.ok(ui.includes('Whitelist Kode Undangan'));
-  assert.ok(ui.includes('nexusline') && ui.includes('inexus'));
+  assert.ok(ui.includes('inexus') && ui.includes('nexuslive'));
   assert.doesNotMatch(ui, /admin-invite-form/);
 });
 
