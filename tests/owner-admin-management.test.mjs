@@ -34,3 +34,25 @@ test('Owner UI exposes Admin creation and disable controls without displaying pa
   assert.match(ui, /Nonaktifkan/);
   assert.doesNotMatch(ui, /adminAccounts\.password_hash/);
 });
+
+test('Managed Admin login is unavailable to frozen or closed accounts', () => {
+  assert.match(worker, /managed\.status === 'ACTIVE'/);
+  assert.match(worker, /managed\.role === 'admin'/);
+});
+
+test('Owner Admin creation rejects malformed IDs and short passwords', () => {
+  assert.match(worker, /INVALID_ADMIN_ID/);
+  assert.match(worker, /INVALID_ADMIN_PASSWORD/);
+  assert.match(worker, /ADMIN_ID_EXISTS/);
+});
+
+test('Admin deletion is restricted to existing Admin records and is idempotently guarded', () => {
+  assert.match(worker, /target\.role!=='admin'/);
+  assert.match(worker, /ADMIN_NOT_FOUND/);
+  assert.match(worker, /ADMIN_ALREADY_DISABLED/);
+});
+
+test('Owner Admin actions are written to the existing audit log', () => {
+  assert.match(worker, /audit\(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT'/);
+  assert.match(worker, /audit\(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT'/);
+});
