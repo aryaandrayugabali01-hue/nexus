@@ -2626,26 +2626,26 @@ function publicLandingView(){
    '</div>'+
    '<div class="nx-public-hero-actions"><a class="nx-public-btn primary" href="/?auth=register">Buat Akun <span aria-hidden="true">→</span></a><a class="nx-public-btn secondary" href="/?auth=login">Masuk ke Akun</a></div>'+
   '</section>'+
-  '<section class="run-block">
-                <div class="run-block__list marquee">
-                    <div class="run-block__list-item"><div class="run-block__item-title">Global Forex<br>Awards</div><div class="run-block__item-desc">2024</div></div>
-                    <div class="run-block__list-item"><div class="run-block__item-title">Forex Traders<br>Summit Dubai</div><div class="run-block__item-desc">2025</div></div>
-                    <div class="run-block__list-item"><div class="run-block__item-title">Money Expo<br>Colombia</div><div class="run-block__item-desc">2025</div></div>
-                    <div class="run-block__list-item"><div class="run-block__item-title">Money Expo<br>India</div><div class="run-block__item-desc">2025</div></div>
-                    <div class="run-block__list-item"><div class="run-block__item-title">SVS<br>South Africa</div><div class="run-block__item-desc">2025</div></div>
-                    <div class="run-block__list-item"><div class="run-block__item-title">SVS<br>Bahrain</div><div class="run-block__item-desc">2025</div></div>
-                    <div class="run-block__list-item"><div class="run-block__item-title">Forex Expo<br>Dubai</div><div class="run-block__item-desc">2025</div></div>
-                </div>
-                <div aria-hidden="true" class="run-block__list marquee">
-                    <div class="run-block__list-item"><div class="run-block__item-title">Global Forex<br>Awards</div><div class="run-block__item-desc">2024</div></div>
-                    <div class="run-block__list-item"><div class="run-block__item-title">Forex Traders<br>Summit Dubai</div><div class="run-block__item-desc">2025</div></div>
-                    <div class="run-block__list-item"><div class="run-block__item-title">Money Expo<br>Colombia</div><div class="run-block__item-desc">2025</div></div>
-                    <div class="run-block__list-item"><div class="run-block__item-title">Money Expo<br>India</div><div class="run-block__item-desc">2025</div></div>
-                    <div class="run-block__list-item"><div class="run-block__item-title">SVS<br>South Africa</div><div class="run-block__item-desc">2025</div></div>
-                    <div class="run-block__list-item"><div class="run-block__item-title">SVS<br>Bahrain</div><div class="run-block__item-desc">2025</div></div>
-                    <div class="run-block__list-item"><div class="run-block__item-title">Forex Expo<br>Dubai</div><div class="run-block__item-desc">2025</div></div>
-                </div>
-            </section>'+
+  '<section class="run-block">'+
+  '<div class="run-block__list marquee">'+
+  '<div class="run-block__list-item"><div class="run-block__item-title">Global Forex<br>Awards</div><div class="run-block__item-desc">2024</div></div>'+
+  '<div class="run-block__list-item"><div class="run-block__item-title">Forex Traders<br>Summit Dubai</div><div class="run-block__item-desc">2025</div></div>'+
+  '<div class="run-block__list-item"><div class="run-block__item-title">Money Expo<br>Colombia</div><div class="run-block__item-desc">2025</div></div>'+
+  '<div class="run-block__list-item"><div class="run-block__item-title">Money Expo<br>India</div><div class="run-block__item-desc">2025</div></div>'+
+  '<div class="run-block__list-item"><div class="run-block__item-title">SVS<br>South Africa</div><div class="run-block__item-desc">2025</div></div>'+
+  '<div class="run-block__list-item"><div class="run-block__item-title">SVS<br>Bahrain</div><div class="run-block__item-desc">2025</div></div>'+
+  '<div class="run-block__list-item"><div class="run-block__item-title">Forex Expo<br>Dubai</div><div class="run-block__item-desc">2025</div></div>'+
+  '</div>'+
+  '<div aria-hidden="true" class="run-block__list marquee">'+
+  '<div class="run-block__list-item"><div class="run-block__item-title">Global Forex<br>Awards</div><div class="run-block__item-desc">2024</div></div>'+
+  '<div class="run-block__list-item"><div class="run-block__item-title">Forex Traders<br>Summit Dubai</div><div class="run-block__item-desc">2025</div></div>'+
+  '<div class="run-block__list-item"><div class="run-block__item-title">Money Expo<br>Colombia</div><div class="run-block__item-desc">2025</div></div>'+
+  '<div class="run-block__list-item"><div class="nx-public-run-block-title">Money Expo<br>India</div><div class="run-block__item-desc">2025</div></div>'+
+  '<div class="run-block__list-item"><div class="run-block__item-title">SVS<br>South Africa</div><div class="run-block__item-desc">2025</div></div>'+
+  '<div class="run-block__list-item"><div class="run-block__item-title">SVS<br>Bahrain</div><div class="run-block__item-desc">2025</div></div>'+
+  '<div class="run-block__list-item"><div class="run-block__item-title">Forex Expo<br>Dubai</div><div class="run-block__item-desc">2025</div></div>'+
+  '</div>'+
+  '</section>'+
   '<section class="nx-public-trust" aria-label="Keunggulan NexusTrade">'+
    '<div class="nx-public-trust-item"><svg viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 5-3.4 8.7-8 11-4.6-2.3-8-6-8-11V5l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg><b>Aman &amp;<br>Terpercaya</b></div>'+
    '<div class="nx-public-trust-item"><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg><b>Cepat &amp;<br>Stabil</b></div>'+
