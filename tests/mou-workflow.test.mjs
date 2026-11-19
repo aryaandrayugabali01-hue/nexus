@@ -56,5 +56,6 @@ test('Admin menu lists all existing portal sections and the bell is conditional'
   assert.ok(APP_HTML.includes("pendingItems.length?'has-alert':'"));
   assert.ok(APP_HTML.includes('data-mou-ack'));
   assert.ok(backend.includes("m.status='PENDING_SIGNATURE'"));
-  assert.ok(backend.includes('AS requires_action'));\n  assert.ok(APP_HTML.includes('needsAction=Number(item.requires_action)'));
+  assert.ok(backend.includes('AS requires_action'));
+  assert.ok(APP_HTML.includes('needsAction=Number(item.requires_action)'));
 });
