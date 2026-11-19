@@ -1981,7 +1981,31 @@ body.landing-screen .nx-global-header,body.landing-screen #bottom{display:none!i
 @media(prefers-reduced-motion:reduce){
  .nx-public-landing *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
-.nx-admin-users-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.nx-admin-users-table{min-width:980px;width:100%;border-collapse:separate;border-spacing:0;font-size:12px}.nx-admin-users-table th{position:sticky;top:0;background:#142039;color:#c5d4e9;font-size:10px;letter-spacing:.05em;white-space:nowrap}.nx-admin-users-table td{vertical-align:middle;padding:11px 9px;white-space:nowrap}.nx-admin-users-table td:first-child{white-space:normal;min-width:145px}.nx-admin-users-table td small{display:block;margin-top:4px;color:var(--muted);font-size:10px;white-space:normal}.nx-admin-users-table code{font-size:10px;color:#9fb7d9}.nx-admin-users-table button{padding:7px 10px;font-size:10px}</style></head>
+.nx-admin-users-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.nx-admin-users-table{min-width:980px;width:100%;border-collapse:separate;border-spacing:0;font-size:12px}.nx-admin-users-table th{position:sticky;top:0;background:#142039;color:#c5d4e9;font-size:10px;letter-spacing:.05em;white-space:nowrap}.nx-admin-users-table td{vertical-align:middle;padding:11px 9px;white-space:nowrap}.nx-admin-users-table td:first-child{white-space:normal;min-width:145px}.nx-admin-users-table td small{display:block;margin-top:4px;color:var(--muted);font-size:10px;white-space:normal}.nx-admin-users-table code{font-size:10px;color:#9fb7d9}.nx-admin-users-table button{padding:7px 10px;font-size:10px}/* Admin portal: one mobile-first layout and one navigation source */
+.nx-admin-console{width:100%!important;max-width:720px!important;margin:0 auto!important;padding:10px 0 28px!important;gap:14px!important}
+.nx-admin-console .grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+.nx-admin-console .span12,.nx-admin-console .span8,.nx-admin-console .span7,.nx-admin-console .span6,.nx-admin-console .span5,.nx-admin-console .span4{grid-column:1/-1!important}
+.nx-admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.nx-admin-console [data-admin-panel]{width:100%;min-width:0}
+.nx-global-menu-panel{left:8px!important;right:8px!important;width:auto!important;max-width:704px!important;margin:0 auto!important;background:#f7f9fd!important;border:1px solid #d9e3f0!important;box-shadow:0 16px 40px rgba(17,35,62,.2)!important}
+.nx-global-menu-admin .nx-global-menu-title{border-bottom:1px solid #dce5f1!important}
+.nx-global-menu-admin .nx-global-menu-title b{color:#172640!important}
+.nx-global-menu-admin .nx-global-menu-title small{color:#64748b!important}
+.nx-global-menu-admin .nx-admin-hamburger-grid{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;margin:10px 0!important;padding:2px 1px 8px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important;overscroll-behavior-x:contain}
+.nx-global-menu-admin .nx-admin-hamburger-grid button{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;gap:7px!important;width:auto!important;min-height:42px!important;padding:8px 11px!important;border:1px solid #d7e1ee!important;border-radius:11px!important;background:#fff!important;color:#243650!important;white-space:nowrap!important}
+.nx-global-menu-admin .nx-admin-hamburger-grid button span{width:auto!important;flex:0 0 auto!important;color:#087e91!important;font-size:16px!important}
+.nx-global-menu-admin .nx-admin-hamburger-grid button b{flex:0 0 auto!important;color:inherit!important;font-size:11px!important;white-space:nowrap!important}
+.nx-global-menu-admin .nx-admin-hamburger-grid button[aria-current="page"]{background:#e5f4f5!important;border-color:#0b9aa3!important;color:#075d69!important}
+.nx-global-menu-admin>button{width:100%!important;min-height:42px!important;margin:4px 0!important;padding:10px 12px!important;border:1px solid #d7e1ee!important;background:#fff!important;color:#243650!important}
+.nx-admin-console .nx-admin-toolbar{margin-bottom:12px!important}
+.nx-admin-console .nx-admin-table-wrap{width:100%;overflow-x:auto}
+.nx-admin-console .nx-admin-table-wrap table{min-width:520px}
+.nx-admin-console .formgrid{grid-template-columns:minmax(0,1fr)!important}
+.nx-admin-console .formgrid>div{min-width:0}
+.nx-admin-console .formgrid button{width:100%;min-height:44px}
+@media(min-width:761px){body:has(.nx-admin-console){padding-bottom:0!important}.nx-admin-console{padding:16px 12px 28px!important}.nx-admin-console .grid{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:390px){.nx-admin-stat-grid{gap:7px!important}.nx-admin-stat{padding:10px!important}.nx-admin-stat strong{font-size:17px!important}.nx-global-menu-admin .nx-admin-hamburger-grid button{padding:8px 9px!important}}
+</style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
  <img class="nx-boot-logo" src="/nexus-wordmark.svg" alt="NEXUS — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621">
@@ -2617,30 +2641,6 @@ function mouDocumentHtml(doc,mobileUserView=false){
  let html=doc.body||MOU_TEMPLATE_HTML;
  if(!doc.body){Object.entries(values).forEach(([key,value])=>{html=html.split('{{'+key+'}}').join(esc(value||''))})}
  if(mobileUserView){html=html.replace('</head>','<style>html,body{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow-x:hidden!important}body{padding:8px 8px 18px!important;min-height:100dvh!important}.document-wrapper{width:100%!important;max-width:none!important;margin:0!important;border-radius:16px!important}.document-inner{padding:clamp(24px,5vw,38px) clamp(14px,4vw,30px)!important}.watermark{max-width:100%;font-size:clamp(48px,12vw,100px);letter-spacing:clamp(4px,2vw,18px)}@media(max-width:380px){body{padding:6px 5px 14px!important}.document-wrapper{padding:5px!important}.document-inner{padding:22px 12px!important}}
-/* Admin portal: one mobile-first layout and one navigation source */
-.nx-admin-console{width:100%!important;max-width:720px!important;margin:0 auto!important;padding:10px 0 28px!important;gap:14px!important}
-.nx-admin-console .grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
-.nx-admin-console .span12,.nx-admin-console .span8,.nx-admin-console .span7,.nx-admin-console .span6,.nx-admin-console .span5,.nx-admin-console .span4{grid-column:1/-1!important}
-.nx-admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
-.nx-admin-console [data-admin-panel]{width:100%;min-width:0}
-.nx-global-menu-panel{left:8px!important;right:8px!important;width:auto!important;max-width:704px!important;margin:0 auto!important;background:#f7f9fd!important;border:1px solid #d9e3f0!important;box-shadow:0 16px 40px rgba(17,35,62,.2)!important}
-.nx-global-menu-admin .nx-global-menu-title{border-bottom:1px solid #dce5f1!important}
-.nx-global-menu-admin .nx-global-menu-title b{color:#172640!important}
-.nx-global-menu-admin .nx-global-menu-title small{color:#64748b!important}
-.nx-global-menu-admin .nx-admin-hamburger-grid{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;margin:10px 0!important;padding:2px 1px 8px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important;overscroll-behavior-x:contain}
-.nx-global-menu-admin .nx-admin-hamburger-grid button{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;gap:7px!important;width:auto!important;min-height:42px!important;padding:8px 11px!important;border:1px solid #d7e1ee!important;border-radius:11px!important;background:#fff!important;color:#243650!important;white-space:nowrap!important}
-.nx-global-menu-admin .nx-admin-hamburger-grid button span{width:auto!important;flex:0 0 auto!important;color:#087e91!important;font-size:16px!important}
-.nx-global-menu-admin .nx-admin-hamburger-grid button b{flex:0 0 auto!important;color:inherit!important;font-size:11px!important;white-space:nowrap!important}
-.nx-global-menu-admin .nx-admin-hamburger-grid button[aria-current="page"]{background:#e5f4f5!important;border-color:#0b9aa3!important;color:#075d69!important}
-.nx-global-menu-admin>button{width:100%!important;min-height:42px!important;margin:4px 0!important;padding:10px 12px!important;border:1px solid #d7e1ee!important;background:#fff!important;color:#243650!important}
-.nx-admin-console .nx-admin-toolbar{margin-bottom:12px!important}
-.nx-admin-console .nx-admin-table-wrap{width:100%;overflow-x:auto}
-.nx-admin-console .nx-admin-table-wrap table{min-width:520px}
-.nx-admin-console .formgrid{grid-template-columns:minmax(0,1fr)!important}
-.nx-admin-console .formgrid>div{min-width:0}
-.nx-admin-console .formgrid button{width:100%;min-height:44px}
-@media(min-width:761px){body:has(.nx-admin-console){padding-bottom:0!important}.nx-admin-console{padding:16px 12px 28px!important}.nx-admin-console .grid{grid-template-columns:minmax(0,1fr)!important}}
-@media(max-width:390px){.nx-admin-stat-grid{gap:7px!important}.nx-admin-stat{padding:10px!important}.nx-admin-stat strong{font-size:17px!important}.nx-global-menu-admin .nx-admin-hamburger-grid button{padding:8px 9px!important}}
 </style></head>')}
  if(doc.status==='SIGNED'&&doc.signature_data_url){
   const canvasStart=html.indexOf('<div class="canvas-container" id="canvasWrapper">');
