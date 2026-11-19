@@ -615,6 +615,31 @@ async function routeApi(request, env, ctx) {
     transactions.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
     return json({ ok: true, transactions: transactions.slice(0, 50) });
   }
+  if (path === '/api/mous' && method === 'GET') {
+    requireRole(user, ['user']);
+    const rows = await env.DB.prepare(`SELECT id,title,document_number,effective_date,body,status,signature_name,signed_at,created_at,sent_at
+      FROM mou_documents WHERE user_id=? ORDER BY created_at DESC LIMIT 50`).bind(user.id).all();
+    return json({ ok: true, documents: rows.results || [] });
+  }
+  if (path.startsWith('/api/mous/') && path.endsWith('/sign') && method === 'POST') {
+    requireRole(user, ['user']);
+    const id = path.split('/')[3];
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return fail('ID MOU tidak valid.', 400, 'INVALID_MOU_ID');
+    const body = await readJson(request);
+    const signatureName = String(body.signatureName || '').trim().replace(/\\s+/g, ' ');
+    if (signatureName.length < 2 || signatureName.length > 100) return fail('Nama tanda tangan harus 2 sampai 100 karakter.', 400, 'INVALID_SIGNATURE_NAME');
+    if (body.accepted !== true) return fail('Persetujuan tanda tangan wajib dicentang.', 400, 'MOU_CONSENT_REQUIRED');
+    const document = await env.DB.prepare("SELECT id,title,body,body_sha256,status FROM mou_documents WHERE id=? AND user_id=? LIMIT 1").bind(id, user.id).first();
+    if (!document) return fail('Dokumen MOU tidak ditemukan.', 404, 'MOU_NOT_FOUND');
+    if (document.status !== 'PENDING_SIGNATURE') return fail('Dokumen ini sudah tidak menunggu tanda tangan.', 409, 'MOU_NOT_PENDING');
+    const now = new Date().toISOString();
+    const signatureHash = await digest([document.body_sha256, signatureName, now, user.id].join('|'));
+    const update = await env.DB.prepare("UPDATE mou_documents SET status='SIGNED',signature_name=?,signed_at=?,signed_ip=?,signed_user_agent=?,signature_hash=?,updated_at=? WHERE id=? AND user_id=? AND status='PENDING_SIGNATURE'")
+      .bind(signatureName, now, request.headers.get('CF-Connecting-IP') || null, String(request.headers.get('User-Agent') || '').slice(0, 240), signatureHash, now, id, user.id).run();
+    if (!(update.meta?.changes > 0)) return fail('MOU sudah diproses. Muat ulang halaman.', 409, 'MOU_ALREADY_PROCESSED');
+    await audit(env, user, 'MOU_SIGNED', 'MOU', id, { title: document.title, signatureName, bodyHash: document.body_sha256, signatureHash }, request);
+    return json({ ok: true, id, status: 'SIGNED', signatureName, signedAt: now });
+  }
   if (path === '/api/notifications' && method === 'GET') {
     const url = new URL(request.url);
     const unreadOnly = url.searchParams.get('unread') === 'true';
@@ -1039,6 +1064,38 @@ async function routeApi(request, env, ctx) {
       }
       if (!(batch[1]?.meta?.changes > 0) || !(batch[4]?.meta?.changes > 0)) { await releaseIdempotency(env, user.id, ticket); return fail('Trade sudah diproses atau saldo margin terkunci tidak konsisten.', 409); }
       return json(result);
+    }
+    if (path === '/api/admin/mous' && method === 'GET') {
+      requireRole(user, ['admin']);
+      const rows = await env.DB.prepare(`SELECT m.id,m.user_id,m.title,m.document_number,m.effective_date,m.body,m.status,m.signature_name,m.signed_at,m.created_at,m.sent_at,u.display_name,u.phone
+        FROM mou_documents m JOIN users u ON u.id=m.user_id ORDER BY m.created_at DESC LIMIT 100`).all();
+      return json({ ok: true, documents: rows.results || [] });
+    }
+    if (path === '/api/admin/mous' && method === 'POST') {
+      requireRole(user, ['admin']);
+      const body = await readJson(request);
+      const targetId = String(body.userId || '').trim();
+      const title = String(body.title || '').trim().slice(0, 160);
+      const documentNumber = String(body.documentNumber || '').trim().slice(0, 80);
+      const effectiveDate = String(body.effectiveDate || '').trim();
+      const documentBody = String(body.documentBody || '').trim();
+      if (!/^[0-9a-f-]{36}$/i.test(targetId)) return fail('Pilih pengguna yang valid.', 400, 'INVALID_MOU_USER');
+      if (title.length < 3) return fail('Judul MOU minimal 3 karakter.', 400, 'INVALID_MOU_TITLE');
+      if (documentNumber.length > 80) return fail('Nomor dokumen maksimal 80 karakter.', 400, 'INVALID_MOU_NUMBER');
+      if (effectiveDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(effectiveDate)) return fail('Tanggal berlaku tidak valid.', 400, 'INVALID_MOU_DATE');
+      if (documentBody.length < 20 || documentBody.length > 50000) return fail('Isi MOU wajib 20 sampai 50.000 karakter.', 400, 'INVALID_MOU_BODY');
+      const target = await env.DB.prepare("SELECT id,display_name,role,status FROM users WHERE id=? LIMIT 1").bind(targetId).first();
+      if (!target || target.role !== 'user' || target.status !== 'ACTIVE') return fail('Pengguna tidak ditemukan atau tidak aktif.', 404, 'MOU_USER_NOT_AVAILABLE');
+      const id = uuid(), now = new Date().toISOString(), bodyHash = await digest(documentBody);
+      const notificationBody = 'Dokumen ' + title + ' menunggu tanda tangan digital Anda. Buka notifikasi ini untuk membaca dan menandatangani dokumen.';
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO mou_documents(id,user_id,created_by_admin_id,title,document_number,effective_date,body,body_sha256,status,created_at,sent_at,updated_at) VALUES(?,?,?,?,?,?,?,?,'PENDING_SIGNATURE',?,?,?)")
+          .bind(id, targetId, user.id, title, documentNumber || null, effectiveDate || null, documentBody, bodyHash, now, now, now),
+        env.DB.prepare("INSERT INTO user_notifications(id,user_id,title,body,type,reference_type,reference_id,dedupe_key) VALUES(?,?,?,?,'warning','MOU',?,?)")
+          .bind(uuid(), targetId, 'Permintaan Tanda Tangan MOU', notificationBody, id, 'mou-request:' + id)
+      ]);
+      await audit(env, user, 'MOU_SENT_FOR_SIGNATURE', 'MOU', id, { userId: targetId, title, documentNumber, bodyHash }, request);
+      return json({ ok: true, id, status: 'PENDING_SIGNATURE', bodyHash }, 201);
     }
     if (path === '/api/admin/overview' && method === 'GET') {
     const row = await env.DB.prepare(`SELECT
