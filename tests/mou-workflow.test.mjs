@@ -26,6 +26,8 @@ test('MOU persistence stores investor data and drawn signature evidence', () => 
     assert.ok(migration.includes(field), 'missing MOU migration field: ' + field);
   }
   assert.match(migration, /idx_mou_documents_admin_response/);
+  assert.match(backend, /DB\.batch\(\[[\s\S]*INSERT INTO audit_logs[\s\S]*MOU_SENT_FOR_SIGNATURE/);
+  assert.doesNotMatch(backend.slice(backend.indexOf("path === '\/api\/admin\/mous' && method === 'POST'"), backend.indexOf("path.startsWith('\/api\/admin\/mous\/'")), /await audit\(/);
 });
 
 test('Only Admin can dispatch MOU and only its assigned User can submit a PNG signature', () => {
