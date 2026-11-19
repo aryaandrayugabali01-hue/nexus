@@ -2269,7 +2269,7 @@ function coinLogo(symbol,className=''){
  return '<span class="nx-coin-badge '+extra+' nx-coin-'+file+'"><img src="/coins/'+file+'.svg" alt="'+esc(name)+'" loading="lazy" decoding="async"></span>';
 }
 function walletValue(){return state.wallet.reduce((sum,w)=>sum+(Number(w.available||0)+Number(w.locked||0))*(w.asset==='USDT'?1:Number(w.price_usdt||0)),0)}
-function maskPhone(value){ const digits=String(value||'').replace(/\\D/g,''); return digits.length>6?digits.slice(0,3)+'***'+digits.slice(-3):digits||'-'; }
+function maskPhone(value){ const digits=String(value||'').replace(/\D/g,''); return digits.length>6?digits.slice(0,3)+'***'+digits.slice(-3):digits||'-'; }
 
 const HERO_SLIDES=[
  {name:'Data Protection',title:'Perlindungan Data yang Terpercaya',description:'Akun dilindungi melalui autentikasi, pengelolaan sesi, dan pencatatan aktivitas.',image:'/hero/1795070738028.webp'},
@@ -2831,11 +2831,11 @@ document.addEventListener('submit',e=>{
  e.preventDefault();
  if(!form.reportValidity())return;
  const draft=Object.fromEntries(new FormData(form).entries());
- const digits=String(draft.investmentAmount||'').replace(/\\D/g,'');
+ const digits=String(draft.investmentAmount||'').replace(/\D/g,'');
  const amount=Number(digits);
  if(!Number.isSafeInteger(amount)||amount<=0){toast('Jumlah investasi harus berupa angka Rupiah lebih dari nol.');return}
  draft.investmentAmount='Rp '+amount.toLocaleString('id-ID');
- const tenorDigits=String(draft.tenor||'').replace(/\\D/g,'');
+ const tenorDigits=String(draft.tenor||'').replace(/\D/g,'');
  const tenor=Number(tenorDigits);
  if(!Number.isSafeInteger(tenor)||tenor<1||tenor>36500){toast('Tenor harus berupa jumlah hari kalender yang valid.');return}
  const dateKey=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}).replace(/-/g,'');
