@@ -10,10 +10,13 @@ test('generated browser application script parses before deployment', () => {
   const contentEnd = APP_HTML.indexOf('</script>', contentStart);
   assert.ok(contentStart > scriptStart && contentEnd > contentStart, 'application script must be closed');
   assert.equal(APP_HTML.indexOf('<script', scriptStart + 1), -1, 'expected a single application script');
-  assert.doesNotThrow(
-    () => new vm.Script(APP_HTML.slice(contentStart, contentEnd), { filename: 'nexustrade-browser.js' }),
-    'inline browser JavaScript must be syntactically valid'
-  );
+  const browserSource = APP_HTML.slice(contentStart, contentEnd);
+  try { new vm.Script(browserSource, { filename: 'nexustrade-browser.js' }); }
+  catch (error) {
+    console.error('SCRIPT CLOSE INDEX', contentEnd, 'LAST CLOSE', APP_HTML.lastIndexOf('</script>'));
+    console.error(browserSource.split('\\n').filter(line => line.includes('mouDocumentHtml') || line.includes('replace(') || line.includes('MOU_TEMPLATE_CLIENT_SCRIPT')).join('\\n'));
+    throw error;
+  }
 });
 
 test('Owner console retains finance summary and transaction activity panels', () => {
