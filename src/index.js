@@ -1134,11 +1134,13 @@ async function routeApi(request, env, ctx) {
           env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
             SELECT ?,?,?,'DEPOSIT_CREDIT',?,'DEPOSIT',?,?,? WHERE changes()=1`)
             .bind(uuid(), row.user_id, row.asset, row.amount_units, id, `deposit-credit-${id}`, note || 'Deposit disetujui admin'),
+          env.DB.prepare(`UPDATE users SET display_name=CASE WHEN trim(COALESCE(account_name,''))<>'' THEN account_name ELSE display_name END,is_verified=CASE WHEN trim(COALESCE(bank,''))<>'' AND trim(COALESCE(account_number,''))<>'' AND trim(COALESCE(account_name,''))<>'' THEN 1 ELSE is_verified END,updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM ledger WHERE reference_type='DEPOSIT' AND reference_id=? AND event_type='DEPOSIT_CREDIT')`)
+            .bind(now, row.user_id, id),
           env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
             SELECT ?,?, 'DEPOSIT_APPROVED','DEPOSIT',?,? WHERE EXISTS(SELECT 1 FROM ledger WHERE reference_type='DEPOSIT' AND reference_id=? AND event_type='DEPOSIT_CREDIT')`)
             .bind(uuid(), user.id, id, JSON.stringify(auditDetails), id)
         ]);
-        if (!(batch[0]?.meta?.changes > 0) || !(batch[2]?.meta?.changes > 0) || !(batch[3]?.meta?.changes > 0)) return fail('Deposit sudah diproses atau jurnal saldo tidak lengkap.', 409);
+        if (!(batch[0]?.meta?.changes > 0) || !(batch[2]?.meta?.changes > 0) || !(batch[3]?.meta?.changes > 0) || !(batch[4]?.meta?.changes > 0)) return fail('Deposit sudah diproses atau jurnal saldo tidak lengkap.', 409);
       } else {
         const batch = await env.DB.batch([
           env.DB.prepare(`UPDATE deposit_requests SET status='REJECTED',reviewed_by=?,reviewed_at=?,review_note=? WHERE id=? AND status='PENDING'`).bind(user.id, now, note, id),
