@@ -254,12 +254,11 @@ test('First approved deposit verifies account and synchronizes display name to r
   assert.match(APP_HTML, /isVerified&&user\.account_name\?user\.account_name/);
 });
 
-test('Admin portal uses one mobile-first navigation source without the duplicate bottom/Lainnya menu', () => {
-  assert.match(APP_HTML, /nx-admin-hamburger-grid\{display:flex!important;flex-wrap:nowrap!important/);
-  assert.match(APP_HTML, /overflow-x:auto!important/);
-  assert.doesNotMatch(APP_HTML, /html\+='<nav class="nx-admin-bottom"/);
-  assert.doesNotMatch(APP_HTML, /data-admin-more-toggle/);
-  assert.match(APP_HTML, /nx-admin-console\{width:100%!important;max-width:720px!important/);
+test('Admin portal keeps the mobile bottom navigation and vertical hamburger sidebar', () => {
+  assert.match(APP_HTML, /class="nx-admin-bottom"/);
+  assert.match(APP_HTML, /data-admin-more-toggle/);
+  assert.match(APP_HTML, /\.nx-global-menu-admin \.nx-admin-hamburger-grid\{display:flex!important;flex-direction:column!important/);
+  assert.match(APP_HTML, /#app\{display:block!important;width:min\(100%,430px\)!important;max-width:430px!important/);
   assert.match(APP_HTML, /\.nx-admin-console \.grid\{display:grid!important;grid-template-columns:minmax\(0,1fr\)!important/);
 });
 
@@ -281,9 +280,13 @@ test('Admin Trade settlement form remains connected to the idempotent settlement
 
 test('Admin restores the mobile bottom navigation and exposes secondary portal menus', () => {
   assert.match(APP_HTML, /class="nx-admin-bottom"/);
-  for (const tab of ['dashboard','deposits','trading','users','withdrawals','wallet','accounts','invites','mou']) {
+  for (const tab of ['dashboard','deposits','trading','users']) {
     assert.ok(APP_HTML.includes('data-admin-tab="'+tab+'"'));
   }
+  for (const tab of ['withdrawals','wallet','accounts','invites','mou']) {
+    assert.ok(APP_HTML.includes("['"+tab+"'"));
+  }
+  assert.ok(APP_HTML.includes("data-admin-tab=\\"'+item[0]+'\\""));
   assert.match(APP_HTML, /data-admin-more-toggle/);
   assert.match(APP_HTML, /id="nx-admin-more-menu"/);
 });
@@ -292,7 +295,7 @@ test('Admin settlement form explains the existing profit and loss limits and sta
   assert.match(APP_HTML, /Profit maksimum/);
   assert.match(APP_HTML, /Tidak dibatasi sistem/);
   assert.match(APP_HTML, /Kerugian maksimum/);
-  assert.match(APP_HTML, /min="-\x27\+maxLoss\+"/);
+  assert.match(APP_HTML, /min="-'\\+maxLoss\\+'"/);
   assert.match(APP_HTML, /nx-admin-trade-coin/);
   assert.match(APP_HTML, /nx-admin-settlement-limits/);
   assert.match(APP_HTML, /nx-admin-settlement-form/);
