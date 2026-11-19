@@ -95,7 +95,7 @@ function isValidDepositProof(value) {
   return bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
 }
 async function mouEscapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
-function digest(value) {
+async function digest(value) {
   return base64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)));
 }
 async function hashPassword(password) {
