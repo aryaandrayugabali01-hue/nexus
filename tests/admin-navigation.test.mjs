@@ -39,8 +39,11 @@ test('Admin navigation uses one horizontal hamburger row without duplicate botto
 test('Trade settlement queue refreshes on tab entry and while Admin stays open', () => {
   assert.ok(APP_HTML.includes('function refreshAdminTrades(showError=false)'));
   assert.ok(APP_HTML.includes("if(state.adminTab==='trading')await refreshAdminTrades(true)"));
-  assert.ok(APP_HTML.includes('function startAdminTradeSync()'));
-  assert.ok(APP_HTML.includes('},15000)'));
+  assert.ok(APP_HTML.includes('function adminTradeQueueHasDirtyInput(queue)'));
+  assert.ok(APP_HTML.includes('async function pollAdminTransactionNotifications()'));
+  assert.ok(APP_HTML.includes('tradeQueue.innerHTML=adminTradeSettlementMarkup(tradeResponse.trades||[])'));
+  assert.ok(APP_HTML.includes('},30000);'));
+  assert.ok(!APP_HTML.includes('function startAdminTradeSync()'));
   assert.ok(APP_HTML.includes('id="admin-trade-settlement-queue"'));
   assert.ok(APP_HTML.includes("api('/api/admin/trades')"));
 });
