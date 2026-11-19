@@ -642,7 +642,7 @@ test('Owner transaction activity renders an approved-time spreadsheet with city 
   assert.doesNotMatch(owner, /owner-transaction-details|Detail transaksi/);
   assert.match(ui, /\.owner-data-city\{[^}]*font-size:14px/);
   assert.match(ui, /\.owner-data-ip\{[^}]*font-size:7px/);
-  assert.match(owner, /limit:'5'/);
+  assert.match(owner, /limit:'10'/);
   assert.ok(owner.includes('Lihat Bukti'));
 });
 
