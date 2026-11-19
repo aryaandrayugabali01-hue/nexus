@@ -618,7 +618,7 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/mous' && method === 'GET') {
     requireRole(user, ['user']);
     const rows = await env.DB.prepare(`SELECT id,title,document_number,effective_date,status,signature_name,signed_at,created_at,sent_at,
-      investor_full_name,investor_phone,investor_address,investment_amount,tenor,body_sha256
+      investor_full_name,investor_phone,investor_address,investment_amount,tenor,body_sha256,signature_data_url
       FROM mou_documents WHERE user_id=? ORDER BY created_at DESC LIMIT 50`).bind(user.id).all();
     return json({ ok: true, documents: rows.results || [] });
   }
