@@ -655,7 +655,7 @@ test('Owner transaction search also matches numeric transaction amounts', () => 
 
 test('User MOU is full-width and viewport-fitted on mobile while preserving desktop document layout', () => {
   assert.match(ui, /function mouDocumentHtml\(doc,mobileUserView=false\)/);
-  assert.match(ui, /if\(mobileUserView\)\{html=html\.replace\('<\\/head>'/);
+  assert.ok(ui.includes("if(mobileUserView){html=html.replace('</head>'"));
   assert.match(ui, /mouDocumentHtml\(x,true\)/);
   assert.match(ui, /\.document-wrapper\{width:100%!important;max-width:none!important/);
   assert.match(ui, /\.nx-user-mou-fullscreen \.nx-mou-frame\{height:calc\(100dvh - 160px/);
