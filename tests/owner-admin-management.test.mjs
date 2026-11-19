@@ -37,7 +37,7 @@ test('Owner UI exposes Admin creation and disable controls without displaying pa
 
 test('Managed Admin login is unavailable to frozen or closed accounts', () => {
   assert.match(worker, /managed\.status === 'ACTIVE'/);
-  assert.match(worker, /managed\.role === 'admin'/);
+  assert.match(worker, /role='admin' LIMIT 1/);
 });
 
 test('Owner Admin creation rejects malformed IDs and short passwords', () => {
