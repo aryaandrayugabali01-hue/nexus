@@ -1050,10 +1050,6 @@ async function routeApi(request, env, ctx) {
         await releaseIdempotency(env, user.id, ticket);
         return fail('Trade tidak ditemukan atau sudah diselesaikan.', 404, 'TRADE_NOT_PENDING');
       }
-      if (pnlUnits < -Number(position.margin_units)) {
-        await releaseIdempotency(env, user.id, ticket);
-        return fail('Kerugian tidak boleh melebihi margin trade.', 400, 'LOSS_EXCEEDS_MARGIN');
-      }
       const returnedUnits = Number(position.margin_units) + pnlUnits;
       const exitPrice = null;
       const now = new Date().toISOString();
