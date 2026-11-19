@@ -168,7 +168,7 @@ test('Trade blocks new submissions during quote refresh, stale data and market e
 
 test('Trade order book preserves BTC and ETH quantity precision and rejects unknown lot sizes', () => {
   assert.ok(APP_HTML.includes("function tradeTanganSize(symbol){return ({PAXG:0.20,BTC:0.001,ETH:0.01,BNB:0.01,SOL:0.1,XRP:10,GOLD:0.01})[symbol]||0}"));
-  assert.ok(APP_HTML.includes("function tradeOrderQtyDigits(symbol){return symbol==='BTC'?8:symbol==='ETH'?6:4}"));
+  assert.ok(APP_HTML.includes("function tradeOrderQtyDigits(symbol){return symbol==='BTC'?8:symbol==='ETH'?6:symbol==='XRP'?2:4}"));
   assert.ok(APP_HTML.includes("money(x.qty,tradeOrderQtyDigits(state.symbol))"));
   assert.ok(APP_HTML.includes("money(row.qty,tradeOrderQtyDigits(state.symbol))"));
 });
