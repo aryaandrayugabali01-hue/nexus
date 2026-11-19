@@ -251,3 +251,19 @@ test('First approved deposit verifies account and synchronizes display name to r
   assert.match(APP_HTML, /<small>NAMA AKUN<\/small>/);
   assert.match(APP_HTML, /isVerified&&user\.account_name\?user\.account_name/);
 });
+
+test('Homepage market volume is provider-derived and ticker status discloses stale snapshots', () => {
+  const start = APP_HTML.indexOf('function homeView(){');
+  const end = APP_HTML.indexOf('\\nfunction ', start + 20);
+  assert.ok(start >= 0 && end > start);
+  const view = APP_HTML.slice(start, end);
+  assert.match(view, /Number\\(m\\.volume24h\\|\\|0\\)/);
+  assert.match(view, /notation:'compact'/);
+  assert.match(view, /const source=state\\.market\\.length&&state\\.marketLive\\?/);
+  assert.ok(view.includes("'<section class=\\\"nx-home-ticker\\\"><small>'+source+'</small>"));
+  assert.doesNotMatch(view, /880\\.4M|245\\.8M|1\\.2B|MARKET LIVE/);
+});
+
+test('Unused legacy standalone market-card renderer is removed', () => {
+  assert.doesNotMatch(APP_HTML, /function marketCard\\(m\\)/);
+});
