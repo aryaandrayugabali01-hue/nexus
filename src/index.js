@@ -1076,7 +1076,7 @@ async function routeApi(request, env, ctx) {
       const includeSignature = new URL(request.url).searchParams.get('includeSignature') === 'true';
       const signatureColumn = includeSignature ? 'm.signature_data_url,' : '';
       const rows = await env.DB.prepare(`SELECT m.id,m.user_id,m.title,m.document_number,m.effective_date,m.body_sha256,m.status,m.signature_name,${signatureColumn}m.signature_sha256,m.signature_hash,m.signed_at,m.created_at,m.sent_at,m.admin_acknowledged_at,
-        m.investor_full_name,m.investor_phone,m.investor_address,m.investment_amount,m.tenor,u.display_name,u.phone
+        m.investor_full_name,m.investor_phone,m.investor_address,m.investment_amount,m.tenor,m.body,u.display_name,u.phone
         FROM mou_documents m JOIN users u ON u.id=m.user_id ORDER BY m.created_at DESC LIMIT 100`).all();
       return json({ ok: true, documents: rows.results || [] });
     }
@@ -1087,18 +1087,26 @@ async function routeApi(request, env, ctx) {
       const investorName = String(body.investorName || '').trim().replace(/\\s+/g, ' ');
       const investorPhone = String(body.investorPhone || '').trim().replace(/[()\\s-]/g, '');
       const investorAddress = String(body.investorAddress || '').trim().replace(/\\s+/g, ' ');
-      const investmentAmount = String(body.investmentAmount || '').trim().replace(/\\s+/g, ' ');
-      const tenor = String(body.tenor || '').trim().replace(/\\s+/g, ' ');
+      const amountDigits = String(body.investmentAmount || '').replace(/\\D/g, '');
+      const amountValue = Number(amountDigits);
+      const investmentAmount = Number.isSafeInteger(amountValue) && amountValue > 0 ? 'Rp ' + amountValue.toLocaleString('id-ID') : '';
+      const tenorDigits = String(body.tenor || '').replace(/\\D/g, '');
+      const tenorValue = Number(tenorDigits);
+      const tenor = Number.isSafeInteger(tenorValue) && tenorValue >= 1 && tenorValue <= 36500 ? tenorValue + ' hari kalender' : '';
       if (!/^[0-9a-f-]{36}$/i.test(targetId)) return fail('Pilih pengguna yang valid.', 400, 'INVALID_MOU_USER');
       if (investorName.length < 2 || investorName.length > 120) return fail('Nama lengkap wajib 2 sampai 120 karakter.', 400, 'INVALID_MOU_NAME');
       if (investorPhone.length < 8 || investorPhone.length > 24 || !/^[+0-9]+$/.test(investorPhone)) return fail('Nomor HP investor tidak valid.', 400, 'INVALID_MOU_PHONE');
       if (investorAddress.length < 5 || investorAddress.length > 500) return fail('Alamat wajib 5 sampai 500 karakter.', 400, 'INVALID_MOU_ADDRESS');
-      if (investmentAmount.length < 2 || investmentAmount.length > 40 || !/^(?:Rp\\s*)?[0-9][0-9., ]{0,30}$/i.test(investmentAmount) || !/[0-9]/.test(investmentAmount)) return fail('Jumlah investasi tidak valid. Gunakan angka atau format Rupiah.', 400, 'INVALID_MOU_AMOUNT');
-      if (tenor.length < 2 || tenor.length > 100) return fail('Jangka waktu investasi wajib diisi.', 400, 'INVALID_MOU_TENOR');
+      if (!investmentAmount) return fail('Jumlah investasi harus berupa angka Rupiah lebih dari nol.', 400, 'INVALID_MOU_AMOUNT');
+      if (!tenor) return fail('Tenor harus berupa jumlah hari kalender yang valid.', 400, 'INVALID_MOU_TENOR');
       const target = await env.DB.prepare("SELECT id,display_name,role,status FROM users WHERE id=? LIMIT 1").bind(targetId).first();
       if (!target || target.role !== 'user' || target.status !== 'ACTIVE') return fail('Pengguna tidak ditemukan atau tidak aktif.', 404, 'MOU_USER_NOT_AVAILABLE');
       const id = uuid(), now = new Date().toISOString();
-      const documentNumber = 'NEX-MOU-' + now.slice(0,10).replace(/-/g,'') + '-' + id.slice(0,6).toUpperCase();
+      const requestedDocumentNumber = String(body.documentNumber || '').trim();
+      const documentNumber = requestedDocumentNumber || ('NEX-MOU-' + now.slice(0,10).replace(/-/g,'') + '-' + id.slice(0,6).toUpperCase());
+      if (!/^NEX-MOU-\\d{8}-[A-F0-9]{6}$/.test(documentNumber)) return fail('Nomor dokumen MOU tidak valid.', 400, 'INVALID_MOU_NUMBER');
+      const duplicateNumber = await env.DB.prepare('SELECT id FROM mou_documents WHERE document_number=? LIMIT 1').bind(documentNumber).first();
+      if (duplicateNumber) return fail('Nomor dokumen sudah digunakan. Silakan buat pratinjau ulang.', 409, 'MOU_NUMBER_EXISTS');
       const templateValues = { DOCUMENT_NUMBER: documentNumber, CREATED_DATE: new Date(now).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).toUpperCase(), INVESTOR_NAME: investorName, INVESTOR_PHONE: investorPhone, INVESTOR_ADDRESS: investorAddress, INVESTMENT_AMOUNT: investmentAmount, TENOR: tenor };
       const documentBody = MOU_TEMPLATE_HTML.replace(/\{\{([A-Z_]+)\}\}/g, (all, key) => mouEscapeHtml(templateValues[key] || ''));
       const bodyHash = await digest(documentBody);
@@ -1160,8 +1168,8 @@ async function routeApi(request, env, ctx) {
     return json({ ok: true, accounts: rows.results || [] });
   }
   if (path === '/api/admin/users' && method === 'GET') {
-      const rows = await env.DB.prepare(`SELECT u.id,u.phone AS email,u.phone,u.display_name,u.role,u.status,u.created_at,
-        COALESCE(SUM(w.available_units+w.locked_units),0) AS total_units_usdt
+      const rows = await env.DB.prepare(`SELECT u.id,u.phone AS email,u.phone,u.display_name,u.role,u.status,u.created_at,u.is_verified,u.bank,u.account_number,u.account_name,
+         COALESCE(SUM(w.available_units+w.locked_units),0) AS total_units_usdt
         FROM users u LEFT JOIN wallets w ON w.user_id=u.id AND w.asset='USDT'
         GROUP BY u.id ORDER BY u.created_at DESC LIMIT 200`).all();
       return json({ ok: true, users: rows.results || [] });
