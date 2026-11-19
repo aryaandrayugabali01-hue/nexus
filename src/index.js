@@ -617,7 +617,8 @@ async function routeApi(request, env, ctx) {
   }
   if (path === '/api/mous' && method === 'GET') {
     requireRole(user, ['user']);
-    const rows = await env.DB.prepare(`SELECT id,title,document_number,effective_date,body,status,signature_name,signed_at,created_at,sent_at
+    const rows = await env.DB.prepare(`SELECT id,title,document_number,effective_date,status,signature_name,signed_at,created_at,sent_at,
+      investor_full_name,investor_phone,investor_address,investment_amount,tenor,body_sha256
       FROM mou_documents WHERE user_id=? ORDER BY created_at DESC LIMIT 50`).bind(user.id).all();
     return json({ ok: true, documents: rows.results || [] });
   }
@@ -626,19 +627,21 @@ async function routeApi(request, env, ctx) {
     const id = path.split('/')[3];
     if (!/^[0-9a-f-]{36}$/i.test(id)) return fail('ID MOU tidak valid.', 400, 'INVALID_MOU_ID');
     const body = await readJson(request);
-    const signatureName = String(body.signatureName || '').trim().replace(/\s+/g, ' ');
-    if (signatureName.length < 2 || signatureName.length > 100) return fail('Nama tanda tangan harus 2 sampai 100 karakter.', 400, 'INVALID_SIGNATURE_NAME');
-    if (body.accepted !== true) return fail('Persetujuan tanda tangan wajib dicentang.', 400, 'MOU_CONSENT_REQUIRED');
-    const document = await env.DB.prepare("SELECT id,title,body,body_sha256,status FROM mou_documents WHERE id=? AND user_id=? LIMIT 1").bind(id, user.id).first();
+    const signatureDataUrl = String(body.signatureDataUrl || '');
+    if (signatureDataUrl.length < 100 || signatureDataUrl.length > 600000 || !/^data:image\\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(signatureDataUrl)) {
+      return fail('Tanda tangan harus berupa gambar PNG yang valid dan berukuran maksimal 450 KB.', 400, 'INVALID_MOU_SIGNATURE');
+    }
+    const document = await env.DB.prepare("SELECT id,title,body_sha256,status,investor_full_name FROM mou_documents WHERE id=? AND user_id=? LIMIT 1").bind(id, user.id).first();
     if (!document) return fail('Dokumen MOU tidak ditemukan.', 404, 'MOU_NOT_FOUND');
     if (document.status !== 'PENDING_SIGNATURE') return fail('Dokumen ini sudah tidak menunggu tanda tangan.', 409, 'MOU_NOT_PENDING');
     const now = new Date().toISOString();
-    const signatureHash = await digest([document.body_sha256, signatureName, now, user.id].join('|'));
-    const update = await env.DB.prepare("UPDATE mou_documents SET status='SIGNED',signature_name=?,signed_at=?,signed_ip=?,signed_user_agent=?,signature_hash=?,updated_at=? WHERE id=? AND user_id=? AND status='PENDING_SIGNATURE'")
-      .bind(signatureName, now, request.headers.get('CF-Connecting-IP') || null, String(request.headers.get('User-Agent') || '').slice(0, 240), signatureHash, now, id, user.id).run();
+    const signatureSha = await digest(signatureDataUrl);
+    const signatureHash = await digest([document.body_sha256, signatureSha, now, user.id].join('|'));
+    const update = await env.DB.prepare("UPDATE mou_documents SET status='SIGNED',signature_name=?,signature_data_url=?,signature_sha256=?,signed_at=?,signed_ip=?,signed_user_agent=?,signature_hash=?,updated_at=? WHERE id=? AND user_id=? AND status='PENDING_SIGNATURE'")
+      .bind(document.investor_full_name, signatureDataUrl, signatureSha, now, request.headers.get('CF-Connecting-IP') || null, String(request.headers.get('User-Agent') || '').slice(0, 240), signatureHash, now, id, user.id).run();
     if (!(update.meta?.changes > 0)) return fail('MOU sudah diproses. Muat ulang halaman.', 409, 'MOU_ALREADY_PROCESSED');
-    await audit(env, user, 'MOU_SIGNED', 'MOU', id, { title: document.title, signatureName, bodyHash: document.body_sha256, signatureHash }, request);
-    return json({ ok: true, id, status: 'SIGNED', signatureName, signedAt: now });
+    await audit(env, user, 'MOU_SIGNED', 'MOU', id, { title: document.title, signatureName: document.investor_full_name, bodyHash: document.body_sha256, signatureSha, signatureHash }, request);
+    return json({ ok: true, id, status: 'SIGNED', signedAt: now });
   }
   if (path === '/api/notifications' && method === 'GET') {
     const url = new URL(request.url);
@@ -1067,7 +1070,8 @@ async function routeApi(request, env, ctx) {
     }
     if (path === '/api/admin/mous' && method === 'GET') {
       requireRole(user, ['admin']);
-      const rows = await env.DB.prepare(`SELECT m.id,m.user_id,m.title,m.document_number,m.effective_date,m.body,m.status,m.signature_name,m.signed_at,m.created_at,m.sent_at,u.display_name,u.phone
+      const rows = await env.DB.prepare(`SELECT m.id,m.user_id,m.title,m.document_number,m.effective_date,m.body,m.body_sha256,m.status,m.signature_name,m.signature_data_url,m.signature_sha256,m.signature_hash,m.signed_at,m.created_at,m.sent_at,m.admin_acknowledged_at,
+        m.investor_full_name,m.investor_phone,m.investor_address,m.investment_amount,m.tenor,u.display_name,u.phone
         FROM mou_documents m JOIN users u ON u.id=m.user_id ORDER BY m.created_at DESC LIMIT 100`).all();
       return json({ ok: true, documents: rows.results || [] });
     }
@@ -1075,27 +1079,46 @@ async function routeApi(request, env, ctx) {
       requireRole(user, ['admin']);
       const body = await readJson(request);
       const targetId = String(body.userId || '').trim();
-      const title = String(body.title || '').trim().slice(0, 160);
-      const documentNumber = String(body.documentNumber || '').trim().slice(0, 80);
-      const effectiveDate = String(body.effectiveDate || '').trim();
-      const documentBody = String(body.documentBody || '').trim();
+      const investorName = String(body.investorName || '').trim().replace(/\\s+/g, ' ');
+      const investorPhone = String(body.investorPhone || '').trim().replace(/[()\\s-]/g, '');
+      const investorAddress = String(body.investorAddress || '').trim().replace(/\\s+/g, ' ');
+      const investmentAmount = String(body.investmentAmount || '').trim().replace(/\\s+/g, ' ');
+      const tenor = String(body.tenor || '').trim().replace(/\\s+/g, ' ');
       if (!/^[0-9a-f-]{36}$/i.test(targetId)) return fail('Pilih pengguna yang valid.', 400, 'INVALID_MOU_USER');
-      if (title.length < 3) return fail('Judul MOU minimal 3 karakter.', 400, 'INVALID_MOU_TITLE');
-      if (documentNumber.length > 80) return fail('Nomor dokumen maksimal 80 karakter.', 400, 'INVALID_MOU_NUMBER');
-      if (effectiveDate && !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) return fail('Tanggal berlaku tidak valid.', 400, 'INVALID_MOU_DATE');
-      if (documentBody.length < 20 || documentBody.length > 50000) return fail('Isi MOU wajib 20 sampai 50.000 karakter.', 400, 'INVALID_MOU_BODY');
+      if (investorName.length < 2 || investorName.length > 120) return fail('Nama lengkap wajib 2 sampai 120 karakter.', 400, 'INVALID_MOU_NAME');
+      if (investorPhone.length < 8 || investorPhone.length > 24 || !/^[+0-9]+$/.test(investorPhone)) return fail('Nomor HP investor tidak valid.', 400, 'INVALID_MOU_PHONE');
+      if (investorAddress.length < 5 || investorAddress.length > 500) return fail('Alamat wajib 5 sampai 500 karakter.', 400, 'INVALID_MOU_ADDRESS');
+      if (investmentAmount.length < 2 || investmentAmount.length > 40 || !/^(?:Rp\\s*)?[0-9][0-9., ]{0,30}$/i.test(investmentAmount) || !/[0-9]/.test(investmentAmount)) return fail('Jumlah investasi tidak valid. Gunakan angka atau format Rupiah.', 400, 'INVALID_MOU_AMOUNT');
+      if (tenor.length < 2 || tenor.length > 100) return fail('Jangka waktu investasi wajib diisi.', 400, 'INVALID_MOU_TENOR');
       const target = await env.DB.prepare("SELECT id,display_name,role,status FROM users WHERE id=? LIMIT 1").bind(targetId).first();
       if (!target || target.role !== 'user' || target.status !== 'ACTIVE') return fail('Pengguna tidak ditemukan atau tidak aktif.', 404, 'MOU_USER_NOT_AVAILABLE');
-      const id = uuid(), now = new Date().toISOString(), bodyHash = await digest(documentBody);
-      const notificationBody = 'Dokumen ' + title + ' menunggu tanda tangan digital Anda. Buka notifikasi ini untuk membaca dan menandatangani dokumen.';
+      const id = uuid(), now = new Date().toISOString();
+      const documentNumber = 'NEX-MOU-' + now.slice(0,10).replace(/-/g,'') + '-' + id.slice(0,6).toUpperCase();
+      const documentData = { documentNumber, createdAt: now, investorName, investorPhone, investorAddress, investmentAmount, tenor };
+      const documentBody = JSON.stringify(documentData);
+      const bodyHash = await digest(documentBody);
+      const notificationBody = 'Dokumen MOU ' + documentNumber + ' menunggu tanda tangan digital Anda. Buka notifikasi ini untuk membaca dan menandatangani dokumen.';
       await env.DB.batch([
-        env.DB.prepare("INSERT INTO mou_documents(id,user_id,created_by_admin_id,title,document_number,effective_date,body,body_sha256,status,created_at,sent_at,updated_at) VALUES(?,?,?,?,?,?,?,?,'PENDING_SIGNATURE',?,?,?)")
-          .bind(id, targetId, user.id, title, documentNumber || null, effectiveDate || null, documentBody, bodyHash, now, now, now),
+        env.DB.prepare("INSERT INTO mou_documents(id,user_id,created_by_admin_id,title,document_number,effective_date,body,body_sha256,status,created_at,sent_at,updated_at,investor_full_name,investor_phone,investor_address,investment_amount,tenor) VALUES(?,?,?,'Perjanjian Kerja Sama Investasi',?,NULL,?,?,'PENDING_SIGNATURE',?,?,?,?,?,?,?,?)")
+          .bind(id, targetId, user.id, documentNumber, documentBody, bodyHash, now, now, now, investorName, investorPhone, investorAddress, investmentAmount, tenor),
         env.DB.prepare("INSERT INTO user_notifications(id,user_id,title,body,type,reference_type,reference_id,dedupe_key) VALUES(?,?,?,?,'warning','MOU',?,?)")
           .bind(uuid(), targetId, 'Permintaan Tanda Tangan MOU', notificationBody, id, 'mou-request:' + id)
       ]);
-      await audit(env, user, 'MOU_SENT_FOR_SIGNATURE', 'MOU', id, { userId: targetId, title, documentNumber, bodyHash }, request);
-      return json({ ok: true, id, status: 'PENDING_SIGNATURE', bodyHash }, 201);
+      await audit(env, user, 'MOU_SENT_FOR_SIGNATURE', 'MOU', id, { userId: targetId, documentNumber, bodyHash }, request);
+      return json({ ok: true, id, status: 'PENDING_SIGNATURE', documentNumber, bodyHash }, 201);
+    }
+    if (path.startsWith('/api/admin/mous/') && path.endsWith('/acknowledge') && method === 'POST') {
+      requireRole(user, ['admin']);
+      const id = path.split('/')[4];
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return fail('ID MOU tidak valid.', 400, 'INVALID_MOU_ID');
+      const now = new Date().toISOString();
+      const result = await env.DB.prepare("UPDATE mou_documents SET admin_acknowledged_at=?,updated_at=? WHERE id=? AND status='SIGNED' AND admin_acknowledged_at IS NULL").bind(now, now, id).run();
+      if (!(result.meta?.changes > 0)) return fail('MOU belum ditandatangani atau sudah ditindaklanjuti.', 409, 'MOU_NOT_AWAITING_ADMIN');
+      const document = await env.DB.prepare("SELECT user_id,document_number FROM mou_documents WHERE id=?").bind(id).first();
+      await env.DB.prepare("INSERT INTO user_notifications(id,user_id,title,body,type,reference_type,reference_id,dedupe_key) VALUES(?,?,?,?,'success','MOU',?,?)")
+        .bind(uuid(), document.user_id, 'MOU Diterima Admin', 'Tanda tangan MOU ' + document.document_number + ' telah diterima dan diperiksa oleh Admin.', id, 'mou-admin-ack:' + id).run();
+      await audit(env, user, 'MOU_ADMIN_ACKNOWLEDGED', 'MOU', id, { documentNumber: document.document_number }, request);
+      return json({ ok: true, id, status: 'SIGNED', adminAcknowledgedAt: now });
     }
     if (path === '/api/admin/overview' && method === 'GET') {
     const row = await env.DB.prepare(`SELECT
