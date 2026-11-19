@@ -11,7 +11,6 @@ const SECOND_INVITE = 'nexuslive';
 const SECOND_INVITE_HASH = createHash('sha256').update(SECOND_INVITE).digest('base64');
 const LEGACY_INVITE = 'nexusline';
 const HISTORICAL_INVITE = 'NXSK82MHOGE0';
-const HISTORICAL_INVITE = 'NXSK82MHOGE0';
 const sourceText = (await import('node:fs')).readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
 
 class FakeD1 {
