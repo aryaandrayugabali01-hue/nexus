@@ -1812,7 +1812,7 @@ body:has(.nx-admin-console){background:#f3f6fb!important;color:#172033!important
 .nx-admin-bell.has-alert{color:#d71945}
 .nx-admin-bell:not(.has-alert) .nx-admin-bell-count{display:none}
 .nx-admin-notice-panel{display:none}
-.nx-admin-notice-panel.is-open{display:block}
+
 .nx-admin-notice-item{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:12px;margin-top:7px;border:1px solid #e2e8f0;border-radius:11px;background:#f8fafc;color:#1e293b;text-align:left}
 .nx-admin-notice-item small{color:#64748b}
 .nx-mou-form textarea{width:100%;min-height:74px;padding:12px;border:1px solid #d6deea;border-radius:12px;background:#fff;color:#172033;font:inherit;resize:vertical}
