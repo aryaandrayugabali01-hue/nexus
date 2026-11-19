@@ -37,7 +37,7 @@ test('Trade confirmation is a stable slide-up sheet that covers direction contro
   assert.match(APP_HTML, /nx-trade-sheet-backdrop/);
   assert.match(APP_HTML, /nx-trade-sheet-handle/);
   assert.match(APP_HTML, /nx-trade-sheet-enter/);
-  assert.match(APP_HTML, /body\.trade-sheet-open> \.nx-trade-action-footer\{display:none!important/);
+  assert.match(APP_HTML, /body\.trade-sheet-open \.nx-trade-action-footer\{visibility:hidden!important;pointer-events:none!important/);
   assert.match(APP_HTML, /data-trade-confirm/);
   assert.match(APP_HTML, /data-trade-cancel/);
   assert.match(APP_HTML, /state\.tradeConfirm=null;state\.tradeBusy=false;render\(\)/);
