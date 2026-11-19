@@ -195,9 +195,11 @@ test('GOLD Trade instrument discloses the PAXG proxy instead of claiming spot go
 });
 
 
-test('Trade page reserves only the shared bottom navigation and keeps action buttons with the form', () => {
-  assert.ok(APP_HTML.includes("body.trade-page-active .main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}"));
+test('Trade page reserves viewport space for the fixed direction dock and bottom navigation', () => {
+  assert.ok(APP_HTML.includes("body.trade-page-active .main{padding-bottom:calc(174px + env(safe-area-inset-bottom))!important}"));
   assert.ok(APP_HTML.includes("body.trade-page-active .nx-trade-page{padding-bottom:0!important}"));
+  assert.ok(APP_HTML.includes("bottom:calc(94px + env(safe-area-inset-bottom))!important"));
+  assert.ok(APP_HTML.includes("body.trade-page-active .nx-trade-action-footer{bottom:calc(84px + env(safe-area-inset-bottom))!important"));
 });
 
 test('Trade coin logos stay contained across desktop and mobile and quote remains compact', () => {
@@ -207,15 +209,19 @@ test('Trade coin logos stay contained across desktop and mobile and quote remain
   assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-chart\{height:clamp\(205px,60vw,270px\)!important;min-height:205px!important\}/);
 });
 
-test('Trade direction dock stays in the page while confirmation overlays are portaled to body', () => {
+test('Trade direction dock is portaled to body and fixed above the persistent bottom navigation', () => {
   assert.match(APP_HTML, /function syncTradeOverlays\(\)/);
+  assert.match(APP_HTML, /const inAppDock=app\?\.querySelector\('\.nx-trade-action-footer'\)/);
+  assert.match(APP_HTML, /inAppDock\.dataset\.tradeDockRoot='true'/);
+  assert.match(APP_HTML, /document\.body\.appendChild\(inAppDock\)/);
   assert.match(APP_HTML, /app\?\.querySelector\(selector\)/);
   assert.match(APP_HTML, /overlay\.dataset\.tradeOverlayRoot='true'/);
   assert.match(APP_HTML, /document\.body\.appendChild\(overlay\)/);
-  assert.doesNotMatch(APP_HTML, /document\.body\.appendChild\(inApp\)/);
   assert.match(APP_HTML, /app\.innerHTML=\(views\[state\.page\]\|\|homeView\)\(\);syncTradeOverlays\(\)/);
   assert.match(APP_HTML, /app\.innerHTML=authView\(\);syncTradeOverlays\(\);return/);
-  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-action-footer\{\s*position:relative!important/);
+  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-action-footer\{\s*position:fixed!important;left:50%!important/);
+  assert.match(APP_HTML, /bottom:calc\(94px \+ env\(safe-area-inset-bottom\)\)!important/);
+  assert.match(APP_HTML, /z-index:79!important/);
   assert.match(APP_HTML, /\.nx-trade-sheet-backdrop,\.nx-trade-modal-backdrop\{\s*position:fixed!important;inset:0!important;z-index:20000!important/);
 });
 
