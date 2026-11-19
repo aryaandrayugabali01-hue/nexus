@@ -1665,34 +1665,28 @@ body.trade-page-active .navbtn.active{color:#3beaff!important;background:linear-
  body.trade-page-active .nx-trade-book-columns>div+div{border-left:0!important;border-top:1px solid rgba(65,157,218,.2)!important;padding-top:5px!important}
 }
 
-/* Fixed LONG / SHORT action dock above the persistent bottom navigation */
-body.trade-page-active .nx-trade-page{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}
-body.trade-page-active .nx-trade-action-footer{position:fixed!important;z-index:79!important;left:50%!important;right:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(100%,720px)!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:0!important;padding:9px 12px 10px!important;border:0!important;border-top:1px solid rgba(27,208,255,.24)!important;border-radius:15px 15px 0 0!important;background:linear-gradient(180deg,rgba(3,15,31,.94),rgba(3,15,31,.99))!important;box-shadow:0 -8px 24px rgba(0,0,0,.28)!important;backdrop-filter:blur(14px)!important}
-body.trade-page-active .nx-trade-action-footer .nx-trade-open{min-width:0!important;width:100%!important;min-height:58px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding:8px 5px!important;border:1px solid rgba(30,221,255,.65)!important;border-radius:13px!important;background:linear-gradient(110deg,#087fc4,#08b8d0)!important;color:#03182a!important;font-size:clamp(13px,3.3vw,16px)!important;font-weight:900!important;box-shadow:0 0 15px rgba(0,181,255,.2)!important}
-body.trade-page-active .nx-trade-action-footer .nx-trade-open.is-short{border-color:rgba(255,112,145,.8)!important;background:linear-gradient(110deg,#a52b58,#e34c72)!important;color:#fff!important;box-shadow:0 0 15px rgba(255,65,112,.17)!important}
+/* Trade actions stay directly below the form; bottom navigation owns the viewport edge. */
+body.trade-page-active .nx-trade-page{padding-bottom:0!important}
+body.trade-page-active .nx-trade-action-footer{
+ position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ transform:none!important;z-index:auto!important;width:100%!important;max-width:none!important;
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;
+ margin:12px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;backdrop-filter:none!important
+}
+body.trade-page-active .nx-trade-action-footer .nx-trade-open{
+ min-width:0!important;width:100%!important;min-height:58px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:8px!important;padding:8px 5px!important;border:1px solid rgba(30,221,255,.65)!important;border-radius:13px!important;
+ background:linear-gradient(110deg,#087fc4,#08b8d0)!important;color:#03182a!important;font-size:clamp(13px,3.3vw,16px)!important;
+ font-weight:900!important;box-shadow:0 0 15px rgba(0,181,255,.2)!important
+}
+body.trade-page-active .nx-trade-action-footer .nx-trade-open.is-short{
+ border-color:rgba(255,112,145,.8)!important;background:linear-gradient(110deg,#a52b58,#e34c72)!important;color:#fff!important;
+ box-shadow:0 0 15px rgba(255,65,112,.17)!important
+}
 body.trade-page-active .nx-trade-action-footer .nx-trade-open:disabled{opacity:.42!important;filter:saturate(.45)!important;box-shadow:none!important}
 body.trade-page-active .nx-trade-action-footer .nx-trade-open small{font-size:.78em!important;font-weight:700!important}
-@media(max-width:520px){body.trade-page-active .nx-trade-page{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}body.trade-page-active .nx-trade-action-footer{bottom:calc(84px + env(safe-area-inset-bottom))!important;padding:8px 9px calc(9px + env(safe-area-inset-bottom))!important;gap:7px!important}body.trade-page-active .nx-trade-action-footer .nx-trade-open{min-height:54px!important;border-radius:12px!important;font-size:13px!important}}
-@media(min-width:521px){body.trade-page-active .nx-trade-page{padding-bottom:180px!important}}
-
-/* Hotfix: keep LONG / SHORT dock fixed while the Trade page scrolls */
-body.trade-page-active .nx-trade-action-footer{
-  position:fixed!important;inset-inline:0!important;left:0!important;right:0!important;
-  bottom:calc(84px + env(safe-area-inset-bottom))!important;top:auto!important;
-  transform:none!important;z-index:120!important;width:min(100%,720px)!important;
-  margin:0 auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:8px!important;padding:8px 10px calc(9px + env(safe-area-inset-bottom))!important;
-  border:0!important;border-top:1px solid rgba(27,208,255,.28)!important;
-  border-radius:15px 15px 0 0!important;background:rgba(3,15,31,.97)!important;
-  box-shadow:0 -8px 24px rgba(0,0,0,.28)!important;backdrop-filter:blur(14px)!important;
-}
-body.trade-page-active #app .nx-trade-page{
-  padding-bottom:calc(190px + env(safe-area-inset-bottom))!important;
-}
-@media(min-width:761px){
-  body.trade-page-active .nx-trade-action-footer{bottom:14px!important}
-  body.trade-page-active #app .nx-trade-page{padding-bottom:180px!important}
-}
+@media(max-width:520px){body.trade-page-active .nx-trade-action-footer{gap:8px!important;margin-top:10px!important}body.trade-page-active .nx-trade-action-footer .nx-trade-open{min-height:56px!important;border-radius:12px!important;font-size:13px!important}}
 
 /* Transaction history: consistent neon-blue search field with a single aligned input */
 .nx-history-tools{width:100%;min-width:0}
@@ -2161,10 +2155,10 @@ body.nx-user-drawer-open #global-menu-panel[hidden]{display:none!important}
 .nx-user-navigation-links button[aria-current="page"]{border-color:rgba(42,225,211,.55)!important;background:linear-gradient(110deg,rgba(5,115,121,.42),rgba(12,72,107,.48))!important;box-shadow:inset 0 0 18px rgba(25,219,204,.08)}
 .nx-user-drawer-footer{margin-top:auto;padding:16px 2px 5px;border-top:1px solid rgba(114,185,213,.16);color:#66879d;font-size:9px;letter-spacing:.06em}
 
-/* Trade actions return to the screen edge; confirmation is a stable bottom sheet */
-body.trade-page-active .nx-trade-page{padding-bottom:calc(128px + env(safe-area-inset-bottom))!important}
-body.trade-page-active .nx-trade-action-footer{position:fixed!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;z-index:120!important}
-body.trade-sheet-open> .nx-trade-action-footer{display:none!important;visibility:hidden!important;pointer-events:none!important}
+/* Trade layout: one compact content flow plus the persistent bottom navigation. */
+body.trade-page-active .main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+body.trade-page-active .nx-trade-page{padding-bottom:0!important}
+body.trade-sheet-open .nx-trade-action-footer{visibility:hidden!important;pointer-events:none!important}
 .nx-trade-sheet-backdrop{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(0,0,0,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 .nx-trade-sheet{width:min(100%,720px);max-height:min(88dvh,760px);overflow-y:auto;overscroll-behavior:contain;margin:0;border:1px solid rgba(125,165,137,.28);border-bottom:0;border-radius:24px 24px 0 0;padding:12px 18px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(145deg,#10241a,#08140d);box-shadow:0 -18px 64px rgba(0,0,0,.54);animation:nx-trade-sheet-enter .2s ease-out}
 .nx-trade-sheet-handle{width:42px;height:4px;margin:1px auto 15px;border-radius:8px;background:rgba(202,224,207,.38)}
@@ -2910,7 +2904,65 @@ function mouDocumentHtml(doc,mobileUserView=false){
  const values={DOCUMENT_NUMBER:doc.document_number||'-',CREATED_DATE:date.toUpperCase(),INVESTOR_NAME:doc.investor_full_name||'',INVESTOR_PHONE:doc.investor_phone||'',INVESTOR_ADDRESS:doc.investor_address||'',INVESTMENT_AMOUNT:doc.investment_amount||'',TENOR:doc.tenor||'',MOU_ID:doc.id};
  let html=doc.body||MOU_TEMPLATE_HTML;
  if(!doc.body){Object.entries(values).forEach(([key,value])=>{html=html.split('{{'+key+'}}').join(esc(value||''))})}
- if(mobileUserView){html=html.replace('</head>',"<style>"+"html,body{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow-x:hidden!important}body{padding:8px 8px 18px!important;min-height:100dvh!important}.document-wrapper{width:100%!important;max-width:none!important;margin:0!important;border-radius:16px!important}.document-inner{padding:clamp(24px,5vw,38px) clamp(14px,4vw,30px)!important}.watermark{max-width:100%;font-size:clamp(48px,12vw,100px);letter-spacing:clamp(4px,2vw,18px)}@media(max-width:380px){body{padding:6px 5px 14px!important}.document-wrapper{padding:5px!important}.document-inner{padding:22px 12px!important}}"+"</style></head>")}
+ if(mobileUserView){html=html.replace('</head>',"<style>"+"html,body{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow-x:hidden!important}body{padding:8px 8px 18px!important;min-height:100dvh!important}.document-wrapper{width:100%!important;max-width:none!important;margin:0!important;border-radius:16px!important}.document-inner{padding:clamp(24px,5vw,38px) clamp(14px,4vw,30px)!important}.watermark{max-width:100%;font-size:clamp(48px,12vw,100px);letter-spacing:clamp(4px,2vw,18px)}@media(max-width:380px){body{padding:6px 5px 14px!important}.document-wrapper{padding:5px!important}.document-inner{padding:22px 12px!important}}"+"
+/* FINAL USER TRADE + HISTORY LAYOUT: authoritative rules after all legacy styles. */
+body.trade-page-active .main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+body.trade-page-active .nx-trade-page{padding-bottom:0!important}
+body.trade-page-active .nx-trade-action-footer{
+ position:relative!important;inset:auto!important;transform:none!important;z-index:auto!important;
+ width:100%!important;max-width:none!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:9px!important;margin:12px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;backdrop-filter:none!important
+}
+body.trade-page-active .nx-trade-action-footer .nx-trade-open{min-height:58px!important;width:100%!important}
+body.trade-sheet-open .nx-trade-action-footer{visibility:hidden!important;pointer-events:none!important}
+.nx-trade-sheet-backdrop,.nx-trade-modal-backdrop{
+ position:fixed!important;inset:0!important;z-index:20000!important;isolation:isolate!important
+}
+.nx-trade-sheet-backdrop{
+ display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0 10px!important;
+ background:rgba(1,8,18,.78)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important
+}
+.nx-trade-modal-backdrop{
+ display:grid!important;place-items:center!important;padding:16px!important;background:rgba(1,8,18,.82)!important;
+ backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important
+}
+.nx-trade-sheet{
+ display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
+ width:min(100%,620px)!important;max-width:620px!important;max-height:min(88dvh,760px)!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important
+}
+.nx-trade-sheet .nx-trade-modal-actions{
+ position:sticky!important;z-index:2!important;bottom:0!important;flex:0 0 auto!important;
+ padding-top:12px!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important;
+ background:linear-gradient(180deg,rgba(7,27,48,0),#071b30 28%)!important
+}
+.nx-trade-sheet .nx-trade-modal-actions button{min-height:48px!important;height:48px!important}
+.nx-trade-result{width:min(100%,400px)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important}
+
+/* Compact transaction cards and force all coin artwork into a real 18px slot. */
+#app #tx-results .nx-history-list{display:flex!important;flex-direction:column!important;gap:8px!important}
+#app #tx-results .nx-history-card{width:100%!important;min-height:0!important;height:auto!important;margin:0!important;overflow:hidden!important}
+#app #tx-results .nx-history-summary{display:block!important;min-height:0!important;height:auto!important;padding:9px 11px!important}
+#app #tx-results .nx-history-head{min-height:0!important;height:auto!important;line-height:1.2!important}
+#app #tx-results .nx-history-amount{min-height:0!important;height:auto!important;margin-top:4px!important;align-items:center!important;gap:8px!important}
+#app #tx-results .nx-history-asset-label{
+ display:inline-flex!important;flex:0 1 auto!important;min-width:0!important;max-width:56%!important;
+ overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;align-items:center!important;gap:4px!important;
+ font-size:10px!important;line-height:1.2!important
+}
+#app #tx-results .nx-history-asset-label .nx-coin-badge.nx-history-coin{
+ display:inline-flex!important;box-sizing:border-box!important;flex:0 0 18px!important;
+ width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;
+ max-width:18px!important;max-height:18px!important;overflow:hidden!important;border-radius:50%!important;
+}
+#app #tx-results .nx-history-asset-label .nx-coin-badge.nx-history-coin>img{
+ display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;flex:0 0 100%!important
+}
+#app #tx-results .nx-history-summary-foot{min-height:0!important;margin-top:5px!important;padding-top:6px!important}
+#app #tx-results .nx-history-accordion-body{padding:0 11px 9px!important}
+</style></head>")}
  if(doc.status==='SIGNED'&&doc.signature_data_url){
   const canvasStart=html.indexOf('<div class="canvas-container" id="canvasWrapper">');
   const signatureLine=html.indexOf('<div class="sig-line">',canvasStart);
@@ -3190,19 +3242,21 @@ function updateTradeMarketElements(){
   updateTradeOpenButton();
 }
 function applyAdminTab(){const active=state.adminTab||'dashboard';$$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});const more=$('[data-admin-more-toggle]');if(more)more.classList.toggle('active',!['dashboard','deposits','trading','users'].includes(active));}
-function syncTradeActionDock(){
- const app=$('#app'),active=document.body.classList.contains('trade-page-active');
- const inApp=app?.querySelector('.nx-trade-action-footer');
- const external=document.querySelector('body > .nx-trade-action-footer[data-trade-dock-root]');
- if(active&&inApp){
-  if(external&&external!==inApp)external.remove();
-  inApp.dataset.tradeDockRoot='true';
-  document.body.appendChild(inApp);
- }else if(external){
-  external.remove();
- }
+function syncTradeOverlays(){
+ const app=$('#app');
+ const staleDock=document.querySelector('body > .nx-trade-action-footer[data-trade-dock-root]');
+ if(staleDock)staleDock.remove();
+ ['.nx-trade-sheet-backdrop','.nx-trade-modal-backdrop'].forEach(function(selector){
+  const overlay=app?.querySelector(selector);
+  const existing=document.querySelector('body > '+selector+'[data-trade-overlay-root]');
+  if(existing&&existing!==overlay)existing.remove();
+  if(overlay){
+   overlay.dataset.tradeOverlayRoot='true';
+   document.body.appendChild(overlay);
+  }
+ });
 }
-function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');const bellSlot=$('#global-notification-slot'),notificationRoot=$('#global-notifications-root'),menuRoot=$('#global-menu-panel');if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():'';if(!userArea&&state.user)bellSlot.innerHTML=globalNotificationControl();if(notificationRoot)notificationRoot.innerHTML=userArea?notificationsPanel():'';if(menuRoot){menuRoot.innerHTML=globalMenu();menuRoot.hidden=!state.globalMenuOpen;}document.body.classList.toggle('nx-user-drawer-open',Boolean(userArea&&state.globalMenuOpen));document.body.classList.toggle('owner-portal-active',Boolean(state.user&&state.user.role==='owner'&&state.portal==='owner'));const menuToggle=$('[data-global-menu-toggle]');if(menuToggle)menuToggle.setAttribute('aria-expanded',state.globalMenuOpen?'true':'false');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&state.page==='trade'));document.body.classList.toggle('user-portal-active',userArea);document.body.classList.toggle('trade-sheet-open',Boolean(state.user&&state.portal==='user'&&state.page==='trade'&&(state.tradeConfirm||state.tradeResult)));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';document.title=state.user?'NexusTrade | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | NexusTrade':state.portal==='owner'?'Owner Login | NexusTrade':'NexusTrade | NEXUS';if(!state.user){const landing=isPublicLandingRoute();document.body.classList.toggle('landing-screen',landing);const globalHeader=$('.nx-global-header');if(landing){if(globalHeader)globalHeader.hidden=true;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=publicLandingView();syncTradeActionDock();return}if(globalHeader)globalHeader.hidden=false;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=authView();syncTradeActionDock();return}document.body.classList.remove('landing-screen');const globalHeader=$('.nx-global-header');if(globalHeader)globalHeader.hidden=false;$('#bottom').style.display=userArea?'flex':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,messages:messagesView,mou:()=>'<div class="empty">Memuat dokumen MOU…</div>',admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();syncTradeActionDock();if(state.page==='home'&&userArea)initHeroCarousel();else stopHeroCarousel();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='mou'&&userArea)mouView().then(html=>{if(state.page==='mou')app.innerHTML=html}).catch(e=>{if(state.page==='mou')app.innerHTML='<section class="card"><h3>Dokumen MOU belum dapat dimuat</h3><p>'+esc(e.message)+'</p></section>'});if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
+function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');const bellSlot=$('#global-notification-slot'),notificationRoot=$('#global-notifications-root'),menuRoot=$('#global-menu-panel');if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():'';if(!userArea&&state.user)bellSlot.innerHTML=globalNotificationControl();if(notificationRoot)notificationRoot.innerHTML=userArea?notificationsPanel():'';if(menuRoot){menuRoot.innerHTML=globalMenu();menuRoot.hidden=!state.globalMenuOpen;}document.body.classList.toggle('nx-user-drawer-open',Boolean(userArea&&state.globalMenuOpen));document.body.classList.toggle('owner-portal-active',Boolean(state.user&&state.user.role==='owner'&&state.portal==='owner'));const menuToggle=$('[data-global-menu-toggle]');if(menuToggle)menuToggle.setAttribute('aria-expanded',state.globalMenuOpen?'true':'false');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&state.page==='trade'));document.body.classList.toggle('user-portal-active',userArea);document.body.classList.toggle('trade-sheet-open',Boolean(state.user&&state.portal==='user'&&state.page==='trade'&&(state.tradeConfirm||state.tradeResult)));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';document.title=state.user?'NexusTrade | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | NexusTrade':state.portal==='owner'?'Owner Login | NexusTrade':'NexusTrade | NEXUS';if(!state.user){const landing=isPublicLandingRoute();document.body.classList.toggle('landing-screen',landing);const globalHeader=$('.nx-global-header');if(landing){if(globalHeader)globalHeader.hidden=true;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=publicLandingView();syncTradeOverlays();return}if(globalHeader)globalHeader.hidden=false;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=authView();syncTradeOverlays();return}document.body.classList.remove('landing-screen');const globalHeader=$('.nx-global-header');if(globalHeader)globalHeader.hidden=false;$('#bottom').style.display=userArea?'flex':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,messages:messagesView,mou:()=>'<div class="empty">Memuat dokumen MOU…</div>',admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();syncTradeOverlays();if(state.page==='home'&&userArea)initHeroCarousel();else stopHeroCarousel();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='mou'&&userArea)mouView().then(html=>{if(state.page==='mou')app.innerHTML=html}).catch(e=>{if(state.page==='mou')app.innerHTML='<section class="card"><h3>Dokumen MOU belum dapat dimuat</h3><p>'+esc(e.message)+'</p></section>'});if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
 async function boot(){
   try{
     const endpoint=state.portal==='admin'?'/api/admin/login':state.portal==='owner'?'/api/owner/login':'/api/auth/me';
