@@ -2565,7 +2565,7 @@ function mouPreviewModalHtml(data){
  const values={DOCUMENT_NUMBER:data.documentNumber||'NEX-MOU-AUTO',CREATED_DATE:today,INVESTOR_NAME:data.investorName||'',INVESTOR_PHONE:data.investorPhone||'',INVESTOR_ADDRESS:data.investorAddress||'',INVESTMENT_AMOUNT:data.investmentAmount||'',TENOR:data.tenor||'',MOU_ID:'PREVIEW'};
  let documentHtml=MOU_TEMPLATE_HTML;
  Object.entries(values).forEach(([key,value])=>{documentHtml=documentHtml.split('{{'+key+'}}').join(esc(value))});
- documentHtml=documentHtml.replace(/<!-- Tombol Kirim Formulir -->[\\s\\S]*?<!-- Footer -->/,'<!-- Footer -->');
+ documentHtml=documentHtml.replace(/<!-- Tombol Kirim Formulir -->[\s\S]*?<!-- Footer -->/,'<!-- Footer -->');
  return '<div class="nx-mou-review-backdrop" id="nx-mou-review-modal"><section class="nx-mou-review-dialog" role="dialog" aria-modal="true" aria-label="Pratinjau dokumen MOU"><header><div><small>PEMERIKSAAN SEBELUM PENGIRIMAN</small><b>Review Dokumen MOU</b></div><button type="button" class="secondary" data-mou-review-close aria-label="Tutup pratinjau">Tutup ×</button></header><iframe class="nx-mou-review-frame" title="Pratinjau lengkap MOU" srcdoc="'+esc(documentHtml)+'"></iframe><footer><span>Periksa seluruh isi dokumen sebelum dikirim kepada User.</span><div><button type="button" class="secondary" data-mou-review-close>Ubah Data</button><button type="button" data-mou-review-confirm>Konfirmasi & Kirim ke User</button></div></footer></section></div>';
 }
 async function adminView(){
