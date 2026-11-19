@@ -1,3 +1,4 @@
+import { MOU_TEMPLATE_HTML, MOU_TEMPLATE_CLIENT_SCRIPT } from './mou-template.js';
 export const APP_HTML = `<!doctype html>
 <html lang="id">
 <head>
