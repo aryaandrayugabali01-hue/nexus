@@ -10,7 +10,7 @@ test('public landing follows the mobile reference structure from header through 
   for (const marker of [
     'nx-public-topbar', 'nx-public-hero', 'nx-public-trust',
     'nx-public-market', 'nx-public-promo', 'nx-public-features',
-    'nx-public-cta', 'nx-public-benefits', 'nx-public-footer-wave'
+    'nx-public-cta', 'nx-public-benefits', 'nx-public-footer-wave', 'run-block'
   ]) assert.ok(landing.includes(marker), 'missing landing section: ' + marker);
   for (const label of [
     'Ruang kerja aset digital dalam', 'satu ekosistem.',
@@ -51,4 +51,37 @@ test('landing canvas and responsive styles are scoped to the public landing rout
   assert.ok(source.includes('body.landing-screen #app .nx-public-landing'));
   assert.ok(source.includes('@media(max-width:390px)'));
   assert.ok(source.includes('body.landing-screen .nx-global-header,body.landing-screen #bottom{display:none!important}'));
+});
+
+test('official NEXUS wordmark is used in the landing header and footer, with no hamburger', () => {
+  assert.equal(landing.split('src="/nexus-wordmark.svg"').length-1,2);
+  assert.equal(landing.includes('nx-public-logo-word'),false);
+  assert.equal(landing.includes('nx-public-menu'),false);
+});
+
+test('full Run Block is directly below Hero and includes both seven-item marquee tracks', () => {
+  const heroEnd=landing.indexOf('</section>',landing.indexOf('<section class="nx-public-hero"'));
+  const runStart=landing.indexOf('<section class="run-block">');
+  const trustStart=landing.indexOf('<section class="nx-public-trust"');
+  assert.ok(heroEnd>=0 && runStart>heroEnd && trustStart>runStart);
+  const runEnd=landing.indexOf('</section>',runStart);
+  const run=landing.slice(runStart,runEnd);
+  assert.equal((run.match(/class="run-block__list marquee"/g)||[]).length,2);
+  assert.equal((run.match(/class="run-block__list-item"/g)||[]).length,14);
+  for(const award of ['Global Forex<br>Awards','Forex Traders<br>Summit Dubai','Money Expo<br>Colombia','Money Expo<br>India','SVS<br>South Africa','SVS<br>Bahrain','Forex Expo<br>Dubai']) assert.equal(run.split(award).length-1,2);
+  assert.match(run,/aria-hidden="true" class="run-block__list marquee"/);
+});
+
+test('Run Block uses both supplied laurel assets, 30-second marquee, pointer pause and edge fades', () => {
+  assert.ok(source.includes('url(/run-block/assets/list.svg)'));
+  assert.ok(source.includes('url(/run-block/assets/list-hover.svg)'));
+  assert.ok(source.includes('animation:nx-run-block-scroll 30s linear infinite'));
+  assert.ok(source.includes('.nx-public-landing .run-block:hover .marquee{animation-play-state:paused}'));
+  assert.ok(source.includes('linear-gradient(90deg,#061735 0%,rgba(6,23,53,0) 100%)'));
+});
+
+test('footer restores the previous marketing description instead of the sandbox warning paragraph', () => {
+  assert.ok(landing.includes('platform ekosistem aset digital modern'));
+  assert.ok(landing.includes('mengelola peluang di pasar digital secara praktis dalam satu ekosistem.'));
+  assert.equal(landing.includes('aplikasi sandbox untuk evaluasi fungsional'),false);
 });
