@@ -2384,7 +2384,7 @@ function mouDocumentHtml(doc){
  let html=doc.body||MOU_TEMPLATE_HTML.replace(/\{\{([A-Z_]+)\}\}/g,(all,key)=>esc(values[key]||''));
  if(doc.status==='SIGNED'&&doc.signature_data_url){
   html=html.replace(/<div class="canvas-container" id="canvasWrapper">[\s\S]*?<\/div>\s*<div class="sig-line"></div>/,'<div class="canvas-container"><img alt="Tanda tangan elektronik investor" src="'+esc(doc.signature_data_url)+'" style="width:100%;height:100%;object-fit:contain"></div><div class="sig-line"></div>');
-  html=html.replace(/<div class="submit-section">[\s\S]*?<\/div>/,'<div class="submit-section"><div class="status-banner success" style="display:block">Tanda tangan elektronik telah dikirim kepada Admin.</div></div>');
+  html=html.replace(/<div class="submit-section">[\s\S]*?<\/div>\s*<!-- Footer -->/,'<div class="submit-section"><div class="status-banner success" style="display:block">Tanda tangan elektronik telah dikirim kepada Admin.</div></div>');
   return html+'\\n</body></html>';
  }
  return html+MOU_TEMPLATE_CLIENT_SCRIPT.replace('{{MOU_ID}}',esc(doc.id))+'\\n</body></html>';
