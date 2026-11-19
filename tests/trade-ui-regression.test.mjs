@@ -313,3 +313,21 @@ test('Admin hamburger opens a vertical sidebar with a close button', () => {
   assert.match(APP_HTML, /\.nx-global-menu-admin \.nx-admin-hamburger-grid\{display:flex!important;flex-direction:column!important/);
   assert.match(APP_HTML, /\.nx-global-menu-admin \.nx-global-menu-close/);
 });
+
+test('Admin Trading displays the balance snapshot captured atomically when the position opened', () => {
+  assert.match(worker, /balance_before_units/);
+  assert.match(worker, /SELECT available_units\+locked_units FROM wallets WHERE user_id=\? AND asset='USDT'/);
+  assert.match(APP_HTML, /Saldo saat trading/);
+  assert.match(APP_HTML, /balance_before_units/);
+});
+
+test('Admin Users replaces internal user ID with last recorded IP and approximate address', () => {
+  assert.match(worker, /AS last_ip/);
+  assert.match(worker, /AS last_city/);
+  assert.match(worker, /AS last_region/);
+  assert.match(worker, /AS last_country/);
+  assert.match(APP_HTML, /<th>IP \/ Alamat<\/th>/);
+  assert.match(APP_HTML, /x\.last_ip\|\|'Belum tercatat'/);
+  assert.match(APP_HTML, /x\.last_city,x\.last_region,x\.last_country/);
+  assert.doesNotMatch(APP_HTML, /<th>ID Pengguna<\/th>/);
+});
