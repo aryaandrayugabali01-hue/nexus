@@ -2838,6 +2838,7 @@ document.addEventListener('submit',e=>{
  const tenorDigits=String(draft.tenor||'').replace(/\D/g,'');
  const tenor=Number(tenorDigits);
  if(!Number.isSafeInteger(tenor)||tenor<1||tenor>36500){toast('Tenor harus berupa jumlah hari kalender yang valid.');return}
+ draft.tenor=tenor+' hari kalender';
  const dateKey=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'}).replace(/-/g,'');
  const randomPart=crypto.randomUUID().replace(/-/g,'').slice(0,6).toUpperCase();
  draft.documentNumber='NEX-MOU-'+dateKey+'-'+randomPart;
