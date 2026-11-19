@@ -2157,7 +2157,7 @@ body.nx-user-drawer-open #global-menu-panel[hidden]{display:none!important}
 
 /* Trade actions return to the screen edge; confirmation is a stable bottom sheet */
 body.trade-page-active .nx-trade-page{padding-bottom:calc(128px + env(safe-area-inset-bottom))!important}
-body.trade-page-active .nx-trade-action-footer{bottom:calc(8px + env(safe-area-inset-bottom))!important;z-index:120!important}
+body.trade-page-active .nx-trade-action-footer{position:fixed!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;z-index:120!important}
 body.trade-sheet-open> .nx-trade-action-footer{display:none!important;visibility:hidden!important;pointer-events:none!important}
 .nx-trade-sheet-backdrop{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(0,0,0,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 .nx-trade-sheet{width:min(100%,720px);max-height:min(88dvh,760px);overflow-y:auto;overscroll-behavior:contain;margin:0;border:1px solid rgba(125,165,137,.28);border-bottom:0;border-radius:24px 24px 0 0;padding:12px 18px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(145deg,#10241a,#08140d);box-shadow:0 -18px 64px rgba(0,0,0,.54);animation:nx-trade-sheet-enter .2s ease-out}
