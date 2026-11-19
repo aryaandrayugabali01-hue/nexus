@@ -2006,10 +2006,10 @@ function walletValue(){return state.wallet.reduce((sum,w)=>sum+(Number(w.availab
 function maskPhone(value){ const digits=String(value||'').replace(/\\D/g,''); return digits.length>6?digits.slice(0,3)+'***'+digits.slice(-3):digits||'-'; }
 
 const HERO_SLIDES=[
- {name:'Data Protection',title:'Perlindungan Data yang Terpercaya',description:'Akun dilindungi melalui autentikasi, pengelolaan sesi, dan pencatatan aktivitas.',image:'/hero/01-data-protection.webp'},
+ {name:'Data Protection',title:'Perlindungan Data yang Terpercaya',description:'Akun dilindungi melalui autentikasi, pengelolaan sesi, dan pencatatan aktivitas.',image:'/hero/1795070738028.webp'},
  {name:'Alternative Transactions',title:'Metode Deposit dan Penarikan Alternatif',description:'Ajukan transaksi, pantau statusnya, dan lihat proses peninjauan melalui dashboard.',image:'/hero/02-alternative-transactions.webp'},
  {name:'Expert Support',title:'Dukungan para ahli',description:'Pahami fitur, alur transaksi, dan informasi akun melalui pusat bantuan NEXUS.',image:'/hero/03-expert-support.webp'},
- {name:'Market Connectivity',title:'Menghubungkan pasar, menciptakan peluang',description:'Akses informasi pasar dan instrumen dalam satu ruang kerja NEXUS.',image:'/hero/04-market-connectivity.webp'}
+ {name:'Market Connectivity',title:'Menghubungkan pasar, menciptakan peluang',description:'Akses informasi pasar dan instrumen dalam satu ruang kerja NEXUS.',image:'/hero/1795070629700.webp'}
 ];
 function heroCarouselView(){
  return '<section class="nx-hero-carousel" id="nx-hero-carousel" aria-label="Sorotan NexusTrade"><div class="nx-hero-track" id="nx-hero-track">'+HERO_SLIDES.map(function(slide,index){return '<article class="nx-hero-slide" data-hero-slide="'+index+'" aria-label="'+(index+1)+' dari '+HERO_SLIDES.length+' · '+esc(slide.name)+' · '+esc(slide.title)+'"><div class="nx-hero-art" aria-hidden="true"><img src="'+slide.image+'" alt="" loading="'+(index===0?'eager':'lazy')+'" decoding="async"></div></article>';}).join('')+'</div><div class="nx-hero-controls"><div class="nx-hero-indicators">'+HERO_SLIDES.map(function(slide,index){return '<button type="button" data-hero-go="'+index+'" aria-label="Tampilkan slide '+(index+1)+'" aria-pressed="'+(index===0?'true':'false')+'"></button>';}).join('')+'</div></div></section>';

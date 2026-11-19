@@ -275,10 +275,10 @@ test('trade opening follows ShariaEarn hands, multiplier and live market contrac
 
 test('Hero carousel uses the four optimized WebP assets with one matching frame', async () => {
   const files = [
-    '../public/hero/01-data-protection.webp',
+    '../public/hero/1795070738028.webp',
     '../public/hero/02-alternative-transactions.webp',
     '../public/hero/03-expert-support.webp',
-    '../public/hero/04-market-connectivity.webp'
+    '../public/hero/1795070629700.webp'
   ];
   for (const file of files) {
     const webp = await readFile(new URL(file, import.meta.url));
@@ -288,10 +288,10 @@ test('Hero carousel uses the four optimized WebP assets with one matching frame'
   }
   assert.match(APP_HTML, /HERO_SLIDES=\[/);
   for (const image of [
-    '/hero/01-data-protection.webp',
+    '/hero/1795070738028.webp',
     '/hero/02-alternative-transactions.webp',
     '/hero/03-expert-support.webp',
-    '/hero/04-market-connectivity.webp'
+    '/hero/1795070629700.webp'
   ]) assert.ok(APP_HTML.includes("image:'" + image + "'"));
   const heroStart = APP_HTML.indexOf('function heroCarouselView(){');
   const heroEnd = APP_HTML.indexOf('\nfunction heroReducedMotion', heroStart);
