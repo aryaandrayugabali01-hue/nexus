@@ -253,3 +253,28 @@ test('First approved deposit verifies account and synchronizes display name to r
   assert.match(APP_HTML, /<small>NAMA AKUN<\/small>/);
   assert.match(APP_HTML, /isVerified&&user\.account_name\?user\.account_name/);
 });
+
+test('Admin portal uses one mobile-first navigation source without the duplicate bottom/Lainnya menu', () => {
+  assert.match(APP_HTML, /nx-admin-hamburger-grid\{display:flex!important;flex-wrap:nowrap!important/);
+  assert.match(APP_HTML, /overflow-x:auto!important/);
+  assert.doesNotMatch(APP_HTML, /html\+='<nav class="nx-admin-bottom"/);
+  assert.doesNotMatch(APP_HTML, /data-admin-more-toggle/);
+  assert.match(APP_HTML, /nx-admin-console\{width:100%!important;max-width:720px!important/);
+  assert.match(APP_HTML, /\.nx-admin-console \.grid\{display:grid!important;grid-template-columns:minmax\(0,1fr\)!important/);
+});
+
+test('Admin pending summary and live notification polling include open Trade settlements', () => {
+  assert.match(APP_HTML, /pendingDepositCount\+pendingWithdrawalCount\+pendingTradeCount/);
+  assert.match(APP_HTML, /api\('\/api\/admin\/trades'\)/);
+  assert.match(APP_HTML, /tradeResponse\.trades\|\|\[\]/);
+  assert.match(APP_HTML, /Trade · perlu settlement Admin/);
+  assert.match(APP_HTML, /data-admin-panel="trading"[^]*adminTradeSettlementMarkup\(t\.trades\|\|\[\]\)/);
+});
+
+test('Admin Trade settlement form remains connected to the idempotent settlement API', () => {
+  assert.match(APP_HTML, /id="admin-trade-settle-\'+esc\(x\.id\)\+'-form"/);
+  assert.match(APP_HTML, /f\.id\.startsWith\('admin-trade-settle-'\)/);
+  assert.match(APP_HTML, /api\('\/api\/admin\/trades\/\'+data\.positionId\+'\/settle'/);
+  assert.match(worker, /TRADE_SETTLEMENT/);
+  assert.match(worker, /TRADE_SETTLED/);
+});
