@@ -219,17 +219,22 @@ test('Retry after a committed settlement replays the stored result without settl
   assert.equal(db.wallet.available_units, 355000000);
 });
 
-test('Admin settlement rejects losses above locked margin and releases its idempotency ticket', async () => {
+test('Admin settlement accepts losses above locked margin without a system maximum', async () => {
   const db = new SettlementD1();
   const response = await app.fetch(adminRequest('/api/admin/trades/a1b2c3d4-1111-4222-8333-abcdef123456/settle', {
-    profitLoss: '-1.01', note: 'Loss outside margin'
+    profitLoss: '-1.01', note: 'Loss without system cap'
   }, 'settlement-loss-key-000001'), { DB: db }, {});
-  assert.equal(response.status, 400);
-  assert.equal((await response.json()).error.code, 'LOSS_EXCEEDS_MARGIN');
-  assert.equal(db.position.status, 'OPEN');
-  assert.equal(db.wallet.locked_units, 100000000);
-  assert.equal(db.ledger.length, 0);
-  assert.equal(db.idempotency.size, 0);
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.status, 'CLOSED');
+  assert.equal(body.profitLoss, -1.01);
+  assert.equal(body.returnedBalance, -0.01);
+  assert.equal(db.position.status, 'CLOSED');
+  assert.equal(db.wallet.locked_units, 0);
+  assert.equal(db.wallet.available_units, 249000000);
+  assert.equal(db.ledger.length, 1);
+  assert.equal(db.ledger[0].available_delta, -1000000);
+  assert.equal(db.idempotency.values().next().value.status, 'COMPLETED');
 });
 
 test('Settlement is blocked when the User locked margin is inconsistent', async () => {
