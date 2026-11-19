@@ -110,9 +110,10 @@ class SettlementD1 {
     for (const statement of statements) {
       const { sql, args } = statement;
       if (sql.includes("UPDATE positions SET status='CLOSED'")) {
-        const ticket = this.idempotency.get(this.idemKey(args[7], 'trade-settlement', args[8]));
+        const ticket = this.idempotency.get(this.idemKey(args[8], 'trade-settlement', args[9]));
         const valid = this.position?.id === args[6] && this.position.status === 'OPEN'
-          && this.wallet.locked_units >= this.position.margin_units && ticket?.status === 'PROCESSING';
+          && this.wallet.locked_units >= this.position.margin_units
+          && this.wallet.available_units + args[7] >= 0 && ticket?.status === 'PROCESSING';
         if (valid) {
           this.position.status = 'CLOSED';
           this.position.exit_price = args[0];
