@@ -849,15 +849,11 @@ async function routeApi(request, env, ctx) {
       const result = { ok: true, id, symbol, side, hands: formatUnits(handsUnits), tanganSize: tanganSizes[symbol],
         multiplier, margin: formatUnits(marginUnits), quantity: formatUnits(quantityUnits), entryPrice: market.price,
         marketSource: market.source, marketUpdatedAt: market.updatedAt, fee: formatUnits(feeUnits), status: 'OPEN', mode: 'SANDBOX' };
-      const auditDetails = { symbol, side, hands: formatUnits(handsUnits), tanganSize: tanganSizes[symbol],
-        multiplier, margin: formatUnits(marginUnits), quantity: formatUnits(quantityUnits),
-        entryPrice: market.price, marketSource: market.source, marketUpdatedAt: market.updatedAt, mode: 'SANDBOX',
-        request: auditRequestContext(request) };
       const batch = await env.DB.batch([
         env.DB.prepare("UPDATE wallets SET available_units=available_units-?,locked_units=locked_units+?,updated_at=? WHERE user_id=? AND asset='USDT' AND available_units>=? AND available_units>=? AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation='trade-open' AND idempotency_key=? AND status='PROCESSING')")
           .bind(marginUnits, marginUnits, now, user.id, marginUnits, 500000000, user.id, ticket.key),
-        env.DB.prepare("INSERT INTO positions(id,user_id,symbol,side,margin_units,leverage,quantity_units,entry_price,fee_units,hands_units,multiplier_x,market_source,market_updated_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,? WHERE changes()=1")
-          .bind(id, user.id, symbol, side, marginUnits, legacyLeverage, quantityUnits, market.price, feeUnits, handsUnits, multiplier, market.source, market.updatedAt),
+        env.DB.prepare("INSERT INTO positions(id,user_id,symbol,side,margin_units,leverage,quantity_units,entry_price,fee_units,hands_units,multiplier_x,market_source,market_updated_at,balance_before_units) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,(SELECT available_units+locked_units FROM wallets WHERE user_id=? AND asset='USDT') WHERE changes()=1")
+          .bind(id, user.id, symbol, side, marginUnits, legacyLeverage, quantityUnits, market.price, feeUnits, handsUnits, multiplier, market.source, market.updatedAt, user.id),
         env.DB.prepare("INSERT OR IGNORE INTO user_notifications(id,user_id,title,body,type,reference_type,reference_id,dedupe_key) SELECT ?,?,'Trade Dibuka',?,'info','POSITION',?,? WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)")
           .bind(uuid(), user.id, 'Posisi ' + side + ' ' + symbol + '/USDT dibuka: ' + formatUnits(handsUnits) + ' tangan, pengganda ' + multiplier + 'X, harga masuk ' + market.price + ' USDT, margin ' + formatUnits(marginUnits) + ' USDT. Menunggu penyelesaian Admin.', id, 'trade-open:' + id, id),
         env.DB.prepare("INSERT INTO ledger(id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note) SELECT ?,?,'USDT','TRADE_MARGIN_LOCK',?,?,'POSITION',?,?,? WHERE EXISTS(SELECT 1 FROM positions WHERE id=?)")
@@ -1195,7 +1191,12 @@ async function routeApi(request, env, ctx) {
   }
   if (path === '/api/admin/users' && method === 'GET') {
       const rows = await env.DB.prepare(`SELECT u.id,u.phone AS email,u.phone,u.display_name,u.role,u.status,u.created_at,u.is_verified,u.bank,u.account_number,u.account_name,
-         COALESCE(SUM(w.available_units+w.locked_units),0) AS total_units_usdt
+         COALESCE(SUM(w.available_units+w.locked_units),0) AS total_units_usdt,
+         (SELECT json_extract(a.metadata_json,'$.request.ip') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_ip,
+         (SELECT json_extract(a.metadata_json,'$.request.city') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_city,
+         (SELECT json_extract(a.metadata_json,'$.request.region') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_region,
+         (SELECT json_extract(a.metadata_json,'$.request.country') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_country,
+         (SELECT a.created_at FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_seen_at
         FROM users u LEFT JOIN wallets w ON w.user_id=u.id AND w.asset='USDT'
         GROUP BY u.id ORDER BY u.created_at DESC LIMIT 200`).all();
       return json({ ok: true, users: rows.results || [] });
