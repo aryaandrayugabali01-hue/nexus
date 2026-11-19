@@ -222,7 +222,7 @@ test('registration invite whitelist uses SHA-256 and preserves revoked records f
   assert.ok(worker.includes('UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1'));
   assert.ok(worker.includes('inviteCodeHash: inviteHash'));
   assert.doesNotMatch(invitationWhitelistSchema, /nexusline|inexus/i);
-  assert.doesNotMatch(currentInvitationSchema, /DMC\\+hpKCHALAQ33QYMji7CNldpwHnRpx4GOzMz8U5rA=/);
+  assert.doesNotMatch(currentInvitationSchema, /DMC\+hpKCHALAQ33QYMji7CNldpwHnRpx4GOzMz8U5rA=/);
   assert.ok(currentInvitationSchema.includes('bWkQlh9Orf4UB1nrDylu5iYvhK/2lrtvrNEbq4BiGhM='));
   assert.ok(currentInvitationSchema.includes('+pZuOf5C/WqJygYBpYDO4joUy4PcnSJ5hIPv5RWStDI='));
   assert.match(currentInvitationSchema, /invite_codes_whitelist_insert/);
