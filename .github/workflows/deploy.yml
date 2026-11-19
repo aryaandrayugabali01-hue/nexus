@@ -26,8 +26,9 @@ jobs:
         run: npm run check && npm test
       - name: Package exact source snapshot
         run: |
+          git ls-files -z | tar --null -T - -cf /tmp/nexustrade-source.tar
           mkdir -p /tmp/nexustrade-source
-          tar -cf - --exclude='./.git' --exclude='./node_modules' --exclude='./coverage' --exclude='./dist' --exclude='*.zip' --exclude='./.dev.vars' --exclude='./.env' . | tar -xf - -C /tmp/nexustrade-source
+          tar -xf /tmp/nexustrade-source.tar -C /tmp/nexustrade-source
           cd /tmp/nexustrade-source
           zip -qr "$GITHUB_WORKSPACE/NexusTrade-source.zip" .
       - name: Upload source ZIP
