@@ -37,9 +37,9 @@ test('paused application blocks public, market, and Admin APIs but keeps Owner l
   for (const path of ['/api/health', '/api/config', '/api/market', '/api/admin/login']) {
     const response = await app.fetch(new Request('https://nexustrade.web.id' + path), env, {});
     assert.equal(response.status, 503, path + ' must be blocked while paused');
-    assert.equal((await response.json()).code, 'SYSTEM_PAUSED');
+    assert.equal((await response.json()).error.code, 'SYSTEM_PAUSED');
   }
   const ownerLogin = await app.fetch(new Request('https://nexustrade.web.id/api/owner/login'), env, {});
   assert.equal(ownerLogin.status, 401);
-  assert.equal((await ownerLogin.json()).code, 'UNAUTHENTICATED');
+  assert.equal((await ownerLogin.json()).error.code, 'UNAUTHENTICATED');
 });
