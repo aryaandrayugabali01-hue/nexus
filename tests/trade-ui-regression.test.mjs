@@ -54,21 +54,15 @@ test('Trade user status never presents an automatic floating P/L or market mark'
   assert.doesNotMatch(worker.slice(positionsStart, positionsEnd), /getLiveTradeMarketData/);
 });
 
-test('User uses a vertical drawer and Trade confirmation replaces the fixed direction actions', () => {
+test('User navigation remains visible while Trade actions stay in normal page flow', () => {
   assert.match(APP_HTML, /class="nx-user-navigation-drawer"/);
   assert.match(APP_HTML, /data-global-menu-close/);
   assert.match(APP_HTML, /body\.nx-user-drawer-open #global-menu-panel/);
   assert.match(APP_HTML, /body\.nx-user-drawer-open:before/);
   assert.match(APP_HTML, /owner-bottom-nav/);
-  const dockStart=APP_HTML.lastIndexOf('body.trade-page-active .nx-trade-action-footer{');
-  assert.ok(dockStart>=0, 'fixed Trade action dock rule must exist');
-  const dockRule=APP_HTML.slice(dockStart,APP_HTML.indexOf('}',dockStart)+1);
-  assert.ok(dockRule.includes('position:fixed!important'));
-  assert.ok(dockRule.includes('bottom:calc(8px + env(safe-area-inset-bottom))!important'));
-  assert.ok(dockRule.includes('z-index:120!important'));
-  assert.match(APP_HTML, /nx-trade-sheet-backdrop/);
-  assert.match(APP_HTML, /nx-trade-sheet/);
-  assert.match(APP_HTML, /body\.trade-sheet-open> \.nx-trade-action-footer\{display:none!important/);
+  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-action-footer\{\s*position:relative!important/);
+  assert.match(APP_HTML, /body\.trade-page-active \.main\{padding-bottom:calc\(92px \+ env\(safe-area-inset-bottom\)\)!important\}/);
+  assert.match(APP_HTML, /body\.trade-sheet-open \.nx-trade-action-footer\{/);
   assert.match(APP_HTML, /data-trade-confirm/);
   assert.match(APP_HTML, /data-trade-cancel/);
 });
@@ -201,8 +195,9 @@ test('GOLD Trade instrument discloses the PAXG proxy instead of claiming spot go
 });
 
 
-test('Trade page reserves space for the shared bottom navigation without a large desktop dead zone', () => {
-  assert.ok(APP_HTML.includes("body.trade-page-active .main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}"));
+test('Trade page reserves only the shared bottom navigation and keeps action buttons with the form', () => {
+  assert.ok(APP_HTML.includes("body.trade-page-active .main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}"));
+  assert.ok(APP_HTML.includes("body.trade-page-active .nx-trade-page{padding-bottom:0!important}"));
 });
 
 test('Trade coin logos stay contained across desktop and mobile and quote remains compact', () => {
@@ -212,14 +207,16 @@ test('Trade coin logos stay contained across desktop and mobile and quote remain
   assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-chart\{height:clamp\(205px,60vw,270px\)!important;min-height:205px!important\}/);
 });
 
-test('Trade LONG SHORT dock is portaled outside the scrolling app container', () => {
-  assert.match(APP_HTML, /function syncTradeActionDock\(\)/);
-  assert.match(APP_HTML, /if\(external&&external!==inApp\)external\.remove\(\)/);
-  assert.match(APP_HTML, /document\.body\.appendChild\(inApp\)/);
-  assert.match(APP_HTML, /app\.innerHTML=\(views\[state\.page\]\|\|homeView\)\(\);syncTradeActionDock\(\)/);
-  assert.match(APP_HTML, /app\.innerHTML=authView\(\);syncTradeActionDock\(\);return/);
-  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-action-footer\{/);
-  assert.doesNotMatch(APP_HTML, /body\.trade-page-active #app \.nx-trade-action-footer\{/);
+test('Trade direction dock stays in the page while confirmation overlays are portaled to body', () => {
+  assert.match(APP_HTML, /function syncTradeOverlays\(\)/);
+  assert.match(APP_HTML, /app\?\.querySelector\(selector\)/);
+  assert.match(APP_HTML, /overlay\.dataset\.tradeOverlayRoot='true'/);
+  assert.match(APP_HTML, /document\.body\.appendChild\(overlay\)/);
+  assert.doesNotMatch(APP_HTML, /document\.body\.appendChild\(inApp\)/);
+  assert.match(APP_HTML, /app\.innerHTML=\(views\[state\.page\]\|\|homeView\)\(\);syncTradeOverlays\(\)/);
+  assert.match(APP_HTML, /app\.innerHTML=authView\(\);syncTradeOverlays\(\);return/);
+  assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-action-footer\{\s*position:relative!important/);
+  assert.match(APP_HTML, /\.nx-trade-sheet-backdrop,\.nx-trade-modal-backdrop\{\s*position:fixed!important;inset:0!important;z-index:20000!important/);
 });
 
 test('Trade quantity input keeps full decimal value visible on narrow phones', () => {
@@ -360,10 +357,12 @@ test('Owner login immediately activates the Owner-only header layout', () => {
   assert.ok(APP_HTML.includes('body.owner-portal-active .nx-global-menu-toggle,body.owner-portal-active .nx-global-profile{display:none!important}'));
 });
 
-test('User transaction cards enforce compact logos and row height', () => {
-  assert.ok(APP_HTML.includes('#tx-results .nx-history-asset-label>.nx-coin-badge.nx-history-coin{display:inline-flex!important;flex:0 0 20px!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-width:20px!important;max-height:20px!important;overflow:hidden!important;'));
-  assert.ok(APP_HTML.includes('#tx-results .nx-history-summary{padding:11px 13px!important}'));
-  assert.ok(APP_HTML.includes('#tx-results .nx-history-amount{min-height:24px!important;margin-top:6px!important;align-items:center!important}'));
+test('User transaction cards enforce compact rows and 18px coin logos on the live results container', () => {
+  assert.ok(APP_HTML.includes('#app #tx-results .nx-history-card{width:100%!important;min-height:0!important;height:auto!important;margin:0!important;overflow:hidden!important}'));
+  assert.ok(APP_HTML.includes('#app #tx-results .nx-history-summary{display:block!important;min-height:0!important;height:auto!important;padding:9px 11px!important}'));
+  assert.ok(APP_HTML.includes('#app #tx-results .nx-history-asset-label .nx-coin-badge.nx-history-coin{'));
+  assert.ok(APP_HTML.includes('flex:0 0 18px!important;'));
+  assert.ok(APP_HTML.includes('width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;'));
 });
 
 test('Trade confirmation uses one consistent bottom-sheet layout and colour system', () => {
@@ -373,7 +372,7 @@ test('Trade confirmation uses one consistent bottom-sheet layout and colour syst
   const modal=APP_HTML.slice(start,end);
   assert.match(modal,/class="nx-trade-sheet-backdrop"/);
   assert.match(modal,/class="nx-trade-modal nx-trade-sheet"/);
-  assert.ok(APP_HTML.includes('.nx-trade-sheet-backdrop{position:fixed!important;inset:0!important;z-index:160!important;display:flex!important;align-items:flex-end!important;'));
+  assert.ok(APP_HTML.includes('.nx-trade-sheet-backdrop,.nx-trade-modal-backdrop{\n position:fixed!important;inset:0!important;z-index:20000!important;isolation:isolate!important'));
   assert.ok(APP_HTML.includes('.nx-trade-sheet{box-sizing:border-box!important;display:block!important;flex:0 1 620px!important;width:min(100%,620px)!important;'));
   assert.ok(APP_HTML.includes('.nx-trade-sheet .nx-trade-modal-details{display:flex!important;flex-direction:column!important;gap:12px!important;margin:0!important;padding:14px!important;border:1px solid rgba(119,173,210,.22)!important;border-radius:16px!important;background:#071a2b!important}'));
 });
