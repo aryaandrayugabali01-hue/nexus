@@ -2030,6 +2030,45 @@ body.landing-screen .nx-global-header,body.landing-screen #bottom{display:none!i
 .nx-admin-console .formgrid button{width:100%;min-height:44px}
 @media(min-width:761px){body:has(.nx-admin-console){padding-bottom:0!important}.nx-admin-console{padding:16px 12px 28px!important}.nx-admin-console .grid{grid-template-columns:minmax(0,1fr)!important}}
 @media(max-width:390px){.nx-admin-stat-grid{gap:7px!important}.nx-admin-stat{padding:10px!important}.nx-admin-stat strong{font-size:17px!important}.nx-global-menu-admin .nx-admin-hamburger-grid button{padding:8px 9px!important}}
+
+/* NEXUS MOBILE-ONLY CANVAS: shared by public, user, admin and owner portals */
+html{width:100%!important;min-width:0!important;overflow-x:hidden!important}
+body{width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:hidden!important}
+#app{display:block!important;width:min(100%,430px)!important;max-width:430px!important;min-width:0!important;min-height:100dvh!important;margin-left:auto!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important;overflow-x:clip!important}
+#app *{min-width:0}
+#app .wrap,#app .nx-public-shell,#app .nx-admin-console,#app .nx-trade-page,#app .nx-user-mou{width:100%!important;max-width:430px!important;margin-left:auto!important;margin-right:auto!important}
+#app .wrap{padding-left:12px!important;padding-right:12px!important}
+#app .nx-public-shell{padding-left:14px!important;padding-right:14px!important}
+#app .grid{grid-template-columns:minmax(0,1fr)!important}
+#app .grid>.span12,#app .grid>.span8,#app .grid>.span7,#app .grid>.span6,#app .grid>.span5,#app .grid>.span4{grid-column:1/-1!important}
+#app .card{max-width:100%!important}
+#app .formgrid{grid-template-columns:minmax(0,1fr)!important}
+#app .nx-trade-page{padding-left:10px!important;padding-right:10px!important}
+#app .nx-admin-console{padding-left:0!important;padding-right:0!important}
+#app .nx-user-mou{padding-left:0!important;padding-right:0!important}
+#app .nx-public-terminal{width:100%!important;max-width:100%!important;transform:none!important}
+#app .nx-public-landing{width:100%!important;max-width:430px!important;overflow:hidden!important}
+#app .nx-global-header .topin,#app .topin{width:100%!important;max-width:430px!important;padding-left:12px!important;padding-right:12px!important}
+#app .nx-admin-users-scroll,#app .nx-admin-console .nx-admin-table-wrap,#app .overflow-x-auto{max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain!important}
+#app .nx-admin-users-table{min-width:620px!important;max-width:none!important}
+#app .nx-admin-console .nx-admin-table-wrap table{min-width:520px!important;max-width:none!important}
+#app .bottom,#app .nx-admin-bottom{position:fixed!important;left:50%!important;right:auto!important;bottom:0!important;width:min(100vw,430px)!important;max-width:430px!important;transform:translateX(-50%)!important}
+#app .bottomin{width:100%!important;max-width:430px!important}
+#app .nx-global-menu-panel:has(.nx-global-menu-admin){width:min(340px,88vw)!important;max-width:88vw!important}
+#app .nx-mou-review-dialog,#app .owner-proof-modal{width:min(100%,406px)!important;max-width:406px!important;max-height:calc(100dvh - 24px)!important}
+#app .nx-mou-review-backdrop{padding:12px!important}
+#app img,#app video,#app canvas,#app svg{max-width:100%}
+#app input,#app select,#app textarea,#app button{max-width:100%}
+#app .nx-trade-page *,#app .nx-admin-console *,#app .nx-page *{overflow-wrap:anywhere}
+@media(min-width:431px){
+ body{background-color:#050a12!important}
+ #app{box-shadow:0 0 0 1px rgba(148,163,184,.12),0 18px 70px rgba(0,0,0,.32)!important}
+}
+@media(max-width:360px){
+ #app .wrap{padding-left:9px!important;padding-right:9px!important}
+ #app .card{padding:12px!important}
+ #app .nx-trade-page{padding-left:8px!important;padding-right:8px!important}
+}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
