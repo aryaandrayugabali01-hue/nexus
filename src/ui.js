@@ -1854,158 +1854,135 @@ body:has(.nx-admin-console){background:#f3f6fb!important;color:#172033!important
 
 
 
-/* Public NexusTrade landing: mobile-first responsive */
-body.landing-screen{padding-bottom:0!important;overflow-x:hidden;background:#f7fbff!important;color:#142d46!important}
+/* NEXUS public landing: reference-matched mobile-first composition */
+body.landing-screen{padding-bottom:0!important;overflow-x:hidden!important;background:#06122b!important;color:#0a1d3e!important}
 body.landing-screen .main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 body.landing-screen .nx-global-header,body.landing-screen #bottom{display:none!important}
-.nx-public-landing{--nx-accent:#168bff;--nx-muted:#60768b;--nx-line:rgba(21,108,190,.14);width:100%;min-height:100vh;overflow:hidden;background:radial-gradient(ellipse at 78% 8%,rgba(30,143,255,.10),transparent 34%),radial-gradient(ellipse at 2% 38%,rgba(35,141,255,.06),transparent 31%),#f7fbff;color:#142d46}
-.nx-public-shell{width:min(1180px,100%);margin:0 auto;padding:0 28px}
-.nx-public-topbar{height:82px;display:flex;align-items:center;justify-content:space-between;gap:22px;border-bottom:1px solid var(--nx-line)}
-.nx-public-brand{display:inline-flex;align-items:center;flex:0 0 auto;width:206px}
-.nx-public-brand img{display:block;width:100%;height:auto}
-.nx-public-links{display:flex;align-items:center;gap:30px;margin-left:auto}
-.nx-public-links a{color:#526b82;text-decoration:none;font-size:13px;font-weight:650;transition:color .2s}
-.nx-public-links a:hover{color:#fff}
-.nx-public-actions{display:flex;align-items:center;gap:9px}
-.nx-public-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:1px solid transparent;border-radius:13px;text-decoration:none;font-size:13px;font-weight:850;transition:transform .2s,background .2s,border-color .2s}
-.nx-public-btn:hover{transform:translateY(-2px)}
-.nx-public-btn.primary{background:linear-gradient(115deg,#25d4ff,#167cff);color:#082743;box-shadow:0 9px 25px rgba(20,132,255,.18)}
-.nx-public-btn.secondary{border-color:rgba(29,114,198,.28);background:rgba(255,255,255,.88);color:#16304a}
-.nx-public-hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:center;gap:34px;padding:76px 0 62px}
-.nx-public-eyebrow{display:inline-flex;align-items:center;gap:9px;color:#168bff;font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
-.nx-public-eyebrow:before{content:"";width:22px;height:2px;border-radius:2px;background:#168bff}
-.nx-public-hero h1{max-width:610px;margin:19px 0 17px;font-size:clamp(36px,5vw,62px);line-height:1.04;font-weight:900;letter-spacing:-.055em;text-wrap:balance}
-.nx-public-hero h1 span{color:#137fff}
-.nx-public-lead{max-width:520px;margin:0;color:#526b82;font-size:16px;line-height:1.75}
-.nx-public-hero-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:27px}
-.nx-public-helper{margin:16px 0 0;color:#71869b;font-size:11px;line-height:1.6}
-.nx-public-helper b{color:#344c64}
-.nx-public-proofline{display:flex;gap:17px;flex-wrap:wrap;margin-top:30px;padding-top:19px;border-top:1px solid var(--nx-line)}
-.nx-public-proofline span{display:inline-flex;align-items:center;gap:8px;color:#425a73;font-size:11px;font-weight:700}
-.nx-public-proofline i{width:7px;height:7px;border-radius:50%;background:#168bff;box-shadow:0 0 12px rgba(22,139,255,.65)}
-.nx-public-visual{position:relative;min-width:0;min-height:420px;display:grid;place-items:center;isolation:isolate}
-.nx-public-visual:before{content:"";position:absolute;z-index:-1;width:75%;height:68%;border-radius:50%;background:rgba(32,137,255,.13);filter:blur(68px)}
-.nx-public-terminal{position:relative;width:100%;max-width:610px;padding:17px;border:1px solid rgba(80,154,224,.24);border-radius:23px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(243,249,255,.98));box-shadow:0 28px 75px rgba(25,81,135,.13),inset 0 1px rgba(18,111,208,.06);transform:perspective(1200px) rotateY(-5deg) rotateX(2deg)}
-.nx-public-terminal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 2px 14px;border-bottom:1px solid var(--nx-line)}
-.nx-public-terminal-title{display:flex;align-items:center;gap:9px;color:#1e3a55;font-size:11px;font-weight:900;letter-spacing:.12em}
-.nx-public-terminal-title img{width:22px;height:24px;object-fit:contain}
-.nx-public-terminal-state{color:#168bff;font-size:9px;font-weight:800;letter-spacing:.1em}
-.nx-public-tickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
-.nx-public-ticker{min-width:0;padding:10px;border:1px solid rgba(18,111,208,.12);border-radius:11px;background:rgba(19,113,204,.035)}
-.nx-public-ticker b{display:block;color:#20364d;font-size:12px}
-.nx-public-ticker small{display:block;margin-top:3px;color:#73879c;font-size:9px}
-.nx-public-chart{width:100%;height:auto;display:block;overflow:visible;border:1px solid rgba(18,111,208,.10);border-radius:13px;background:linear-gradient(180deg,rgba(244,249,255,.95),rgba(237,246,255,.70))}
-.nx-public-terminal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px}
-.nx-public-terminal-foot span{display:block;color:#73879a;font-size:9px;letter-spacing:.08em}
-.nx-public-terminal-foot b{display:block;margin-top:4px;color:#1f3851;font-size:11px}
-.nx-public-device{position:absolute;right:-11px;bottom:-13px;width:145px;padding:9px;border:1px solid rgba(65,141,211,.35);border-radius:25px;background:linear-gradient(145deg,#f4f9ff,#e7f1fb);box-shadow:0 15px 45px rgba(30,76,120,.18);transform:rotate(7deg)}
-.nx-public-device-screen{padding:11px 9px;border-radius:18px;background:#f4f9ff}
-.nx-public-device-top{display:flex;align-items:center;gap:6px;color:#1f3851;font-size:8px;font-weight:900}
-.nx-public-device-top img{width:14px;height:16px;object-fit:contain}
-.nx-public-device-caption{margin:13px 0 7px;color:#647c92;font-size:8px}
-.nx-public-device-chart{width:100%;height:auto;display:block}
-.nx-public-device-foot{margin-top:8px;padding-top:8px;border-top:1px solid rgba(18,111,208,.13);color:#168bff;font-size:8px;font-weight:800}
-.nx-public-quickfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 78px}
-.nx-public-fact{padding:18px;border:1px solid var(--nx-line);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(245,250,255,.95))}
-.nx-public-fact b{display:block;color:#20364d;font-size:14px}
-.nx-public-fact small{display:block;margin-top:5px;color:#657b91;font-size:11px;line-height:1.55}
-.nx-public-section{padding:67px 0}
-.nx-public-section.dark{position:relative;background:linear-gradient(120deg,#f7fbff,#f1f7ff 65%,#f7fbff);border-top:1px solid rgba(18,111,208,.12);border-bottom:1px solid rgba(18,111,208,.12)}
-.nx-public-section-head{max-width:650px;margin:0 auto 29px;text-align:center}
-.nx-public-section-head small{color:#168bff;font-size:10px;font-weight:900;letter-spacing:.2em}
-.nx-public-section-head h2{margin:11px 0 10px;color:#20364d;font-size:clamp(27px,3.4vw,39px);line-height:1.12;letter-spacing:-.035em}
-.nx-public-section-head p{margin:0;color:#687e93;font-size:13px;line-height:1.7}
-.nx-public-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-.nx-public-feature{min-height:164px;padding:21px;border:1px solid rgba(18,111,208,.14);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(246,250,255,.98))}
-.nx-public-feature-no{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(20,137,255,.22);border-radius:11px;background:rgba(22,139,255,.08);color:#168bff;font-size:11px;font-weight:900}
-.nx-public-feature h3{margin:17px 0 7px;color:#1e3650;font-size:15px}
-.nx-public-feature p{margin:0;color:#647a90;font-size:11px;line-height:1.7}
-.nx-public-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.nx-public-step{padding:21px;border:1px solid var(--nx-line);border-radius:17px;background:rgba(19,113,204,.035)}
-.nx-public-step>span{color:#168bff;font-size:11px;font-weight:900;letter-spacing:.15em}
-.nx-public-step h3{margin:12px 0 7px;font-size:15px;color:#20364d}
-.nx-public-step p{margin:0;color:#62798f;font-size:11px;line-height:1.7}
-.nx-public-cta{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:30px;border:1px solid rgba(23,132,255,.23);border-radius:22px;background:radial-gradient(ellipse at 100% 0,rgba(25,143,255,.15),transparent 50%),linear-gradient(120deg,#126ed0,#0b3b75)}
-.nx-public-cta h2{max-width:600px;margin:0;color:#ffffff;font-size:clamp(23px,3vw,33px);line-height:1.15}
-.nx-public-cta p{margin:8px 0 0;color:#d9eaff;font-size:12px;line-height:1.6}
-.nx-public-footer{padding:42px 0 28px;background:#03070c;border-top:0;color:#f2f7fc}
-.nx-public-footer-copy{color:#a9b8c8}
-.nx-public-footer-copy strong{color:#f4f8fc}
-.nx-public-footer-bottom{border-top-color:rgba(177,204,231,.18);color:#8094a9}
-.nx-public-footer-brand{width:190px}
-.nx-public-footer-top{display:flex;align-items:center;justify-content:space-between;gap:25px}
-.nx-public-footer-brand{width:170px}
-.nx-public-footer-brand img{display:block;width:100%;height:auto}
-.nx-public-footer-copy{max-width:690px;color:#667d95;font-size:10px;line-height:1.75}
-.nx-public-footer-copy strong{color:#425a73}
-.nx-public-footer-bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:15px;border-top:1px solid var(--nx-line);color:#71869c;font-size:9px}
-@media(max-width:900px){
- .nx-public-shell{padding-right:22px;padding-left:22px}
- .nx-public-hero{gap:20px;padding:57px 0 48px}
- .nx-public-visual{min-height:360px}
- .nx-public-terminal{padding:13px}
- .nx-public-quickfacts{margin-bottom:55px}
+body.landing-screen #app{width:min(100%,512px)!important;max-width:512px!important;min-height:100dvh!important;margin:0 auto!important;padding:0!important;overflow:hidden!important;background:#eef5ff!important}
+.nx-public-landing{--blue:#075dff;--cyan:#11dff0;width:100%;max-width:512px;min-height:100vh;margin:0 auto;overflow:hidden;background:linear-gradient(180deg,#06122c 0,#061c4b 21%,#edf5ff 25%,#f4f8ff 100%);color:#0b1e40;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body.landing-screen #app .nx-public-landing{width:100%!important;max-width:512px!important;margin:0 auto!important}
+body.landing-screen #app .nx-public-shell{width:100%!important;max-width:512px!important;margin:0 auto!important;padding-left:16px!important;padding-right:16px!important}
+.nx-public-topbar{height:76px;display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:9px;padding:8px 16px 5px;background:linear-gradient(110deg,#06132f,#06215b 65%,#06163a);color:#fff}
+.nx-public-menu{width:34px;height:38px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:#fff;text-decoration:none}
+.nx-public-menu svg{width:24px;height:24px}
+.nx-public-brand{justify-self:start;display:flex;flex-direction:column;align-items:center;gap:0;width:max-content;max-width:100%;text-decoration:none;line-height:1}
+.nx-public-logo-word{color:#fff;font-size:28px;font-weight:950;letter-spacing:-1.65px;line-height:.95;text-shadow:0 2px 13px rgba(0,0,0,.2)}
+.nx-public-logo-word span{background:linear-gradient(120deg,#13d8e7 0 38%,#19c77d 43% 65%,#fa4057 74% 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.nx-public-brand small{margin-top:2px;color:#f0f7ff;font-size:10px;font-weight:800;letter-spacing:.03em}
+.nx-public-login{height:39px;min-width:87px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 13px;border-radius:24px;background:#fff;color:#0b1e40;text-decoration:none;font-size:12px;font-weight:850;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.nx-public-login svg{width:16px;height:16px;color:#0863e9}
+.nx-public-hero{position:relative;padding:20px 16px 17px;overflow:hidden;background:radial-gradient(ellipse at 80% 68%,rgba(0,118,255,.42),transparent 47%),linear-gradient(112deg,#061333 0,#06205a 68%,#03102a 100%);color:#fff}
+.nx-public-hero:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-27px;height:54px;border-radius:50% 50% 0 0/45% 45% 0 0;background:linear-gradient(90deg,#087dff,#18dff0 48%,#075bff);filter:blur(10px);opacity:.75}
+.nx-public-hero-stage{position:relative;min-height:228px;isolation:isolate}
+.nx-public-hero-copy{position:relative;z-index:2;width:65%;padding-top:4px}
+.nx-public-hero h1{max-width:330px;margin:0 0 12px;color:#f7fbff;font-size:clamp(27px,6.3vw,35px);font-weight:950;line-height:1.03;letter-spacing:-1.2px}
+.nx-public-hero h1 span{color:#14e4ec}
+.nx-public-lead{max-width:260px;margin:0;color:#e5efff;font-size:13px;line-height:1.35;font-weight:450}
+.nx-public-hero-art{position:absolute;z-index:1;right:-20px;top:-16px;width:65%;height:254px;object-fit:contain;object-position:center right;filter:drop-shadow(0 10px 26px rgba(0,112,255,.36));pointer-events:none}
+.nx-public-hero-actions{position:relative;z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:1px}
+.nx-public-btn{min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;border:1px solid transparent;border-radius:15px;text-decoration:none;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 7px 18px rgba(6,40,110,.16)}
+.nx-public-btn.primary{background:linear-gradient(105deg,#09c8f3,#0758ed);color:#fff;box-shadow:0 7px 20px rgba(0,111,255,.32)}
+.nx-public-btn.secondary{background:linear-gradient(180deg,#fff,#edf3ff);color:#081b3e;border-color:rgba(255,255,255,.86)}
+.nx-public-trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:14px 12px 13px;background:linear-gradient(180deg,#f1f7ff,#eaf3ff);color:#0a2145}
+.nx-public-trust-item{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:2px 5px;text-align:center;border-right:1px solid rgba(34,105,195,.13)}
+.nx-public-trust-item:last-child{border-right:0}
+.nx-public-trust-item svg{width:25px;height:25px;stroke:#0965f6;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.nx-public-trust-item b{font-size:10px;font-weight:850;line-height:1.16}
+.nx-public-market{padding:4px 15px 0;background:#eef5ff}
+.nx-public-market-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 1px 8px;color:#6a80a1;font-size:8px;font-weight:900;letter-spacing:.13em}
+.nx-public-market-head span:last-child{display:inline-flex;align-items:center;gap:5px;color:#087dcb;letter-spacing:.04em}
+.nx-public-market-head i{width:6px;height:6px;border-radius:50%;background:#13bf78;box-shadow:0 0 8px #13bf78}
+.nx-public-tickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 5px;border:1px solid rgba(40,114,209,.10);border-radius:17px;background:linear-gradient(145deg,#fff,#f7faff);box-shadow:0 7px 17px rgba(26,87,163,.13)}
+.nx-public-ticker{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border-right:1px solid rgba(28,103,194,.10);text-align:center}
+.nx-public-ticker:last-child{border-right:0}
+.nx-public-ticker-head{display:flex;align-items:center;justify-content:center;gap:5px;color:#10264a;font-size:11px;font-weight:900}
+.nx-public-ticker .nx-coin-badge{width:25px;height:25px;flex:0 0 25px;display:inline-grid;place-items:center}
+.nx-public-ticker .nx-coin-badge img{width:100%;height:100%;object-fit:contain}
+.nx-public-ticker strong{display:block;color:#101c34;font-size:12px;font-weight:950;letter-spacing:-.25px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nx-public-ticker small{font-size:10px;font-weight:850;font-variant-numeric:tabular-nums}
+.nx-public-ticker small.up{color:#10a95a}
+.nx-public-ticker small.down{color:#e04455}
+.nx-public-promo-wrap{padding:17px 15px 7px;background:#eef5ff}
+.nx-public-promo{position:relative;min-height:156px;overflow:hidden;display:flex;align-items:center;padding:17px 16px;border-radius:19px;background:radial-gradient(ellipse at 73% 40%,rgba(0,129,255,.38),transparent 45%),linear-gradient(105deg,#07132c,#06285f 65%,#03132e);box-shadow:0 8px 19px rgba(10,40,88,.16);color:#fff}
+.nx-public-promo:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,14,36,.15),transparent 62%);pointer-events:none}
+.nx-public-promo-copy{position:relative;z-index:2;width:62%;min-width:0}
+.nx-public-promo-brand{display:block;margin-bottom:7px;color:#fff;font-size:16px;font-weight:950;letter-spacing:-.6px}
+.nx-public-promo-brand span{display:block;margin-top:-1px;font-size:9px;font-weight:800}
+.nx-public-promo h2{margin:0 0 7px;color:#fff;font-size:22px;font-weight:950;line-height:1.04;letter-spacing:-.65px}
+.nx-public-promo p{margin:0;color:#dceaff;font-size:10px;line-height:1.5;font-weight:650}
+.nx-public-promo-art{position:absolute;right:-8px;bottom:-13px;width:54%;height:100%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 8px 15px rgba(0,115,255,.26))}
+.nx-public-dots{display:flex;justify-content:center;gap:7px;padding:9px 0 0}
+.nx-public-dots i{width:10px;height:10px;border-radius:50%;background:#d4e4fb}
+.nx-public-dots i:first-child{background:#096bfa}
+.nx-public-section{padding:18px 15px 17px;background:#eef5ff}
+.nx-public-section-head{text-align:center;margin:0 auto 16px;max-width:470px}
+.nx-public-section-head small{display:inline-flex;align-items:center;gap:9px;color:#0966ed;font-size:10px;font-weight:950;letter-spacing:.17em}
+.nx-public-section-head small:before,.nx-public-section-head small:after{content:"";width:22px;height:2px;background:#1475ff;border-radius:2px}
+.nx-public-section-head h2{margin:7px 0 7px;color:#071b3e;font-size:clamp(24px,5.7vw,30px);font-weight:950;line-height:1.06;letter-spacing:-.8px}
+.nx-public-section-head p{max-width:400px;margin:0 auto;color:#435a79;font-size:12px;line-height:1.45}
+.nx-public-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.nx-public-feature{min-width:0;min-height:72px;display:grid;grid-template-columns:36px minmax(0,1fr) 15px;align-items:center;gap:8px;padding:10px 9px;border:1px solid rgba(39,111,194,.09);border-radius:16px;background:linear-gradient(145deg,#fff,#f9fbff);box-shadow:0 5px 13px rgba(25,75,139,.10)}
+.nx-public-feature-icon{width:34px;height:34px;display:grid;place-items:center;color:#0875ff}
+.nx-public-feature-icon svg{width:31px;height:31px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.nx-public-feature:nth-child(3) .nx-public-feature-icon{color:#0bb37d}
+.nx-public-feature h3{margin:0 0 3px;color:#091b3a;font-size:11px;font-weight:950;line-height:1.15}
+.nx-public-feature p{margin:0;color:#304762;font-size:9px;line-height:1.25}
+.nx-public-feature-arrow{color:#086bfa;font-size:24px;line-height:1;font-weight:500}
+.nx-public-cta-wrap{padding:5px 15px 15px;background:#eef5ff}
+.nx-public-cta{position:relative;min-height:146px;display:flex;align-items:center;overflow:hidden;padding:17px 16px;border-radius:18px;background:radial-gradient(ellipse at 85% 52%,rgba(0,153,255,.48),transparent 42%),linear-gradient(110deg,#06429b,#075fe3 58%,#032b73);box-shadow:0 8px 20px rgba(9,59,130,.19);color:#fff}
+.nx-public-cta-copy{position:relative;z-index:2;width:62%}
+.nx-public-cta h2{max-width:245px;margin:0 0 7px;color:#fff;font-size:22px;font-weight:950;line-height:1.02;letter-spacing:-.7px}
+.nx-public-cta p{max-width:240px;margin:0;color:#e3efff;font-size:10px;line-height:1.38}
+.nx-public-cta-buttons{display:flex;gap:7px;margin-top:11px}
+.nx-public-cta-buttons .nx-public-btn{min-height:38px;min-width:0;padding:0 11px;border-radius:12px;font-size:10px}
+.nx-public-cta-art{position:absolute;right:-1px;bottom:-14px;width:47%;height:100%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 8px 16px rgba(0,173,255,.35))}
+.nx-public-benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0 12px 16px;background:#eef5ff}
+.nx-public-benefit{display:flex;flex-direction:column;align-items:center;gap:5px;padding:3px 5px;text-align:center;border-right:1px solid rgba(39,111,194,.12)}
+.nx-public-benefit:last-child{border:0}
+.nx-public-benefit svg{width:25px;height:25px;stroke:#0b69f6;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.nx-public-benefit b{color:#14284a;font-size:9px;font-weight:850;line-height:1.2}
+.nx-public-footer{position:relative;overflow:hidden;padding:0 17px 19px;background:linear-gradient(180deg,#061a49,#020b20 37%,#020817);color:#f5f9ff}
+.nx-public-footer-wave{height:38px;margin:0 -17px 9px;background:linear-gradient(165deg,transparent 0 15%,#0678ff 16% 31%,#073b9b 32% 49%,#051c52 50% 64%,#020a1e 65%);clip-path:polygon(0 31%,10% 18%,21% 30%,33% 11%,47% 29%,58% 7%,72% 24%,85% 11%,100% 26%,100% 100%,0 100%)}
+.nx-public-footer-brand{display:flex;flex-direction:column;align-items:center;gap:0;margin:0 auto 11px;text-align:center}
+.nx-public-footer-logo{color:#fff;font-size:29px;font-weight:950;letter-spacing:-1.5px;line-height:.98}
+.nx-public-footer-logo span{background:linear-gradient(120deg,#13d8e7 0 38%,#19c77d 43% 65%,#fa4057 74% 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.nx-public-footer-brand small{margin-top:3px;color:#fff;font-size:10px;font-weight:850}
+.nx-public-footer-tagline{margin-top:7px;color:#12dbe4;font-size:8px;font-weight:900;letter-spacing:.19em}
+.nx-public-footer-copy{max-width:430px;margin:0 auto;color:#c5d1e2;font-size:9px;line-height:1.48;text-align:center}
+.nx-public-footer-bottom{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:14px;padding-top:10px;border-top:1px solid rgba(198,219,244,.25);color:#a9b7cb;font-size:8px}
+@media(max-width:390px){
+ .nx-public-topbar{height:70px;padding-right:13px;padding-left:13px}
+ .nx-public-logo-word{font-size:25px}
+ .nx-public-hero{padding-right:13px;padding-left:13px}
+ .nx-public-hero-stage{min-height:216px}
+ .nx-public-hero-copy{width:67%}
+ .nx-public-hero h1{font-size:27px}
+ .nx-public-lead{font-size:12px;max-width:230px}
+ .nx-public-hero-art{right:-23px;width:64%;height:242px}
+ .nx-public-hero-actions{gap:8px}
+ .nx-public-trust{padding-right:8px;padding-left:8px}
+ .nx-public-trust-item b{font-size:9px}
+ .nx-public-market{padding-right:10px;padding-left:10px}
+ .nx-public-tickers{gap:2px;padding-right:3px;padding-left:3px}
+ .nx-public-ticker strong{font-size:10px}
+ .nx-public-ticker .nx-coin-badge{width:22px;height:22px;flex-basis:22px}
+ .nx-public-promo-wrap,.nx-public-section,.nx-public-cta-wrap{padding-right:11px;padding-left:11px}
+ .nx-public-promo{min-height:143px;padding:13px}
+ .nx-public-promo-copy{width:65%}
+ .nx-public-promo h2{font-size:19px}
+ .nx-public-promo-art{width:53%}
+ .nx-public-feature{grid-template-columns:30px minmax(0,1fr) 11px;gap:5px;padding:8px 6px}
+ .nx-public-feature-icon{width:29px;height:30px}
+ .nx-public-feature-icon svg{width:27px;height:27px}
+ .nx-public-feature h3{font-size:10px}
+ .nx-public-feature p{font-size:8px}
+ .nx-public-cta{min-height:138px;padding:13px}
+ .nx-public-cta-copy{width:66%}
+ .nx-public-cta h2{font-size:20px}
+ .nx-public-cta-art{width:45%}
+ .nx-public-benefit b{font-size:8px}
 }
-@media(max-width:700px){
- .nx-public-shell{padding-right:18px;padding-left:18px}
- .nx-public-topbar{height:70px}
- .nx-public-brand{width:174px}
- .nx-public-links{display:none}
- .nx-public-actions .secondary{min-height:39px;padding:0 14px;font-size:11px}
- .nx-public-actions .primary{display:none}
- .nx-public-hero{grid-template-columns:1fr;gap:25px;padding:48px 0 35px}
- .nx-public-hero h1{max-width:590px;font-size:clamp(35px,8vw,52px)}
- .nx-public-lead{font-size:14px}
- .nx-public-visual{width:100%;max-width:620px;min-height:0;padding:0 10px 23px;margin:0 auto}
- .nx-public-terminal{transform:none}
- .nx-public-device{right:-1px;bottom:0;width:125px}
- .nx-public-quickfacts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:43px}
- .nx-public-fact{padding:14px}
- .nx-public-section{padding:52px 0}
- .nx-public-features{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .nx-public-feature{min-height:155px;padding:16px}
- .nx-public-how{grid-template-columns:1fr;gap:10px}
- .nx-public-cta{align-items:flex-start;flex-direction:column;padding:23px}
- .nx-public-footer-top{flex-direction:column}
-}
-@media(max-width:420px){
- .nx-public-shell{padding-right:15px;padding-left:15px}
- .nx-public-topbar{height:64px}
- .nx-public-brand{width:151px}
- .nx-public-actions .secondary{min-height:36px;padding:0 12px}
- .nx-public-hero{padding-top:38px;gap:22px}
- .nx-public-hero h1{font-size:36px;line-height:1.06}
- .nx-public-hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:21px}
- .nx-public-btn{min-height:45px;padding:0 12px;font-size:12px}
- .nx-public-proofline{gap:10px;margin-top:23px;padding-top:15px}
- .nx-public-proofline span{font-size:9px}
- .nx-public-visual{padding:0 3px 16px}
- .nx-public-terminal{padding:10px;border-radius:17px}
- .nx-public-terminal-title{font-size:9px}
- .nx-public-terminal-state{font-size:7px}
- .nx-public-tickers{gap:5px;margin:10px 0}
- .nx-public-ticker{padding:7px 6px}
- .nx-public-ticker b{font-size:10px}
- .nx-public-ticker small{font-size:8px}
- .nx-public-terminal-foot b{font-size:9px}
- .nx-public-device{right:-2px;bottom:0;width:105px;padding:6px;border-radius:19px}
- .nx-public-device-screen{padding:8px 7px;border-radius:14px}
- .nx-public-quickfacts{gap:8px;margin-bottom:34px}
- .nx-public-fact{padding:12px;border-radius:13px}
- .nx-public-fact b{font-size:12px}
- .nx-public-fact small{font-size:9px}
- .nx-public-section{padding:43px 0}
- .nx-public-section-head{margin-bottom:21px}
- .nx-public-section-head h2{font-size:28px}
- .nx-public-features{grid-template-columns:1fr}
- .nx-public-feature{min-height:0;padding:16px}
- .nx-public-feature h3{margin-top:12px}
- .nx-public-cta{padding:19px;border-radius:17px}
- .nx-public-footer-brand{width:148px}
-}
-@media(prefers-reduced-motion:reduce){
- .nx-public-landing *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
-}
+@media(prefers-reduced-motion:reduce){.nx-public-landing *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 .nx-admin-users-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.nx-admin-users-table{min-width:980px;width:100%;border-collapse:separate;border-spacing:0;font-size:12px}.nx-admin-users-table th{position:sticky;top:0;background:#142039;color:#c5d4e9;font-size:10px;letter-spacing:.05em;white-space:nowrap}.nx-admin-users-table td{vertical-align:middle;padding:11px 9px;white-space:nowrap}.nx-admin-users-table td:first-child{white-space:normal;min-width:145px}.nx-admin-users-table td small{display:block;margin-top:4px;color:var(--muted);font-size:10px;white-space:normal}.nx-admin-users-table code{font-size:10px;color:#9fb7d9}.nx-admin-users-table button{padding:7px 10px;font-size:10px}/* Admin portal: one mobile-first layout and one navigation source */
 .nx-admin-console{width:100%!important;max-width:720px!important;margin:0 auto!important;padding:10px 0 28px!important;gap:14px!important}
 .nx-admin-console .grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
@@ -2601,62 +2578,55 @@ function isPublicLandingRoute(){
  const auth=new URLSearchParams(location.search).get('auth');
  return state.portal==='user'&&(path==='/'||path==='/index.html')&&auth!=='login'&&auth!=='register';
 }
+function publicLandingMarketCard(symbol){
+ const config={PAXG:{name:'PAXG',digits:2},BTC:{name:'BTC',digits:2},ETH:{name:'ETH',digits:2},USDT:{name:'USDT',digits:4}};
+ const meta=config[symbol]||{name:symbol,digits:2};
+ const row=(state.market||[]).find(function(item){return String(item.base||item.symbol||'').replace(/USDT$/,'').toUpperCase()===symbol;});
+ const price=Number(row&&row.price),change=Number(row&&row.change24h);
+ const hasPrice=Number.isFinite(price)&&price>0,hasChange=Number.isFinite(change);
+ const priceText=hasPrice?'$ '+price.toLocaleString('en-US',{minimumFractionDigits:meta.digits,maximumFractionDigits:meta.digits}):'—';
+ const changeText=hasChange?(change>=0?'▲ +':'▼ ')+Math.abs(change).toFixed(2)+'%':'Menunggu data';
+ const changeClass=hasChange?(change>=0?'up':'down'):'';
+ return '<article class="nx-public-ticker"><div class="nx-public-ticker-head">'+coinLogo(symbol,'nx-public-landing-coin')+'<b>'+meta.name+'</b></div><strong>'+priceText+'</strong><small class="'+changeClass+'">'+changeText+'</small></article>';
+}
 function publicLandingView(){
+ const marketStatus=state.marketLive?'LIVE':state.marketStale?'SNAPSHOT':'DATA MENUNGGU';
  return '<div class="nx-public-landing" id="nx-public-top">'+
-  '<div class="nx-public-shell">'+
-   '<header class="nx-public-topbar">'+
-    '<a class="nx-public-brand" href="/" aria-label="NEXUS — halaman utama"><img src="/nexus-wordmark-dark.svg" alt="NEXUS — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621"></a>'+
-    '<nav class="nx-public-links" aria-label="Navigasi landing"><a href="#nx-public-features">Keunggulan</a><a href="#nx-public-how">Cara kerja</a><a href="#nx-public-platform">Platform</a></nav>'+
-    '<div class="nx-public-actions"><a class="nx-public-btn secondary" href="/?auth=login">Login</a><a class="nx-public-btn primary" href="/?auth=register">Daftar</a></div>'+
-   '</header>'+
-   '<section class="nx-public-hero" aria-labelledby="nx-public-title">'+
-    '<div class="nx-public-copy">'+
-     '<span class="nx-public-eyebrow">NEXUS · NEXUSTRADE</span>'+
-     '<h1 id="nx-public-title">Ruang kerja aset digital <span>dalam satu ekosistem.</span></h1>'+
-     '<p class="nx-public-lead">Pantau informasi pasar, kelola wallet multi-aset, dan jelajahi fitur Long atau Short dalam satu antarmuka yang dirancang responsif untuk ponsel maupun desktop.</p>'+
-     '<div class="nx-public-hero-actions"><a class="nx-public-btn primary" href="/?auth=register">Buat Akun <span aria-hidden="true">&nbsp;↗</span></a><a class="nx-public-btn secondary" href="/?auth=login">Masuk ke Akun</a></div>'+
-     '<p class="nx-public-helper">Registrasi menggunakan <b>nomor WhatsApp</b> dan kode undangan yang diberikan. Login menggunakan nomor WhatsApp dan kata sandi.</p>'+
-     '<div class="nx-public-proofline"><span><i></i> Wallet multi-aset</span><span><i></i> Market information</span><span><i></i> Mobile-first</span></div>'+
-    '</div>'+
-    '<div class="nx-public-visual" aria-label="Ilustrasi ruang kerja pasar NEXUS">'+
-     '<div class="nx-public-terminal">'+
-      '<div class="nx-public-terminal-head"><div class="nx-public-terminal-title"><img src="/nexus-mark.svg" alt="">NEXUS MARKET WORKSPACE</div><span class="nx-public-terminal-state">MARKET OVERVIEW</span></div>'+
-      '<div class="nx-public-tickers"><div class="nx-public-ticker"><b>PAXG</b><small>Precious metal</small></div><div class="nx-public-ticker"><b>BTC</b><small>Digital asset</small></div><div class="nx-public-ticker"><b>ETH</b><small>Digital asset</small></div><div class="nx-public-ticker"><b>USDT</b><small>Stablecoin</small></div></div>'+
-      '<svg class="nx-public-chart" viewBox="0 0 620 260" role="img" aria-label="Ilustrasi grafik pasar, bukan kuotasi langsung">'+
-       '<defs><linearGradient id="nx-public-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#188bff" stop-opacity=".3"/><stop offset="1" stop-color="#188bff" stop-opacity="0"/></linearGradient></defs>'+
-       '<g stroke="rgba(45,125,210,.15)" stroke-width="1"><path d="M20 45H600M20 95H600M20 145H600M20 195H600M20 245H600"/><path d="M100 20V245M200 20V245M300 20V245M400 20V245M500 20V245"/></g>'+
-       '<path d="M20 207 L55 193 L83 201 L112 170 L142 178 L170 144 L198 155 L230 121 L260 133 L290 105 L320 116 L350 83 L382 99 L410 72 L442 89 L470 61 L500 80 L530 48 L565 63 L600 34 L600 245 L20 245Z" fill="url(#nx-public-fill)"/>'+
-       '<path d="M20 207 L55 193 L83 201 L112 170 L142 178 L170 144 L198 155 L230 121 L260 133 L290 105 L320 116 L350 83 L382 99 L410 72 L442 89 L470 61 L500 80 L530 48 L565 63 L600 34" fill="none" stroke="#1596ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
-       '<circle cx="600" cy="34" r="5" fill="#1596ff" stroke="#e7f5ff" stroke-width="2"/>'+
-      '</svg>'+
-      '<div class="nx-public-terminal-foot"><div><span>WORKSPACE</span><b>Wallet · Market · Trade</b></div><div><span>PLATFORM</span><b>NexusTrade</b></div></div>'+
-     '</div>'+
-     '<div class="nx-public-device" aria-hidden="true"><div class="nx-public-device-screen"><div class="nx-public-device-top"><img src="/nexus-mark.svg" alt="">NEXUS</div><div class="nx-public-device-caption">Market overview</div><svg class="nx-public-device-chart" viewBox="0 0 120 82"><path d="M2 66L17 59L30 63L44 42L58 48L74 25L88 35L103 14L118 20" fill="none" stroke="#22c8ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 66L17 59L30 63L44 42L58 48L74 25L88 35L103 14L118 20V80H2Z" fill="rgba(34,139,255,.13)"/></svg><div class="nx-public-device-foot">PORTFOLIO OVERVIEW</div></div></div>'+
-    '</div>'+
-   '</section>'+
-   '<section class="nx-public-quickfacts" aria-label="Ringkasan fitur"><div class="nx-public-fact"><b>Multi-aset</b><small>Wallet aset digital dan IDR dalam satu akun.</small></div><div class="nx-public-fact"><b>Informasi pasar</b><small>Ticker dari sumber data pasar yang tersedia.</small></div><div class="nx-public-fact"><b>Long / Short</b><small>Kontrol posisi melalui lingkungan trading sandbox.</small></div><div class="nx-public-fact"><b>Riwayat aktivitas</b><small>Periksa status transaksi dan aktivitas akun.</small></div></section>'+
-  '</div>'+
-  '<section class="nx-public-section dark" id="nx-public-features"><div class="nx-public-shell">'+
-   '<div class="nx-public-section-head"><small>FITUR NEXUSTRADE</small><h2>Semua aktivitas tersusun dalam satu ruang kerja.</h2><p>Antarmuka akun, pasar, dan transaksi dirancang agar alur penggunaan lebih mudah dipahami dari layar kecil maupun besar.</p></div>'+
+  '<header class="nx-public-topbar">'+
+   '<a class="nx-public-menu" href="#nx-public-features" aria-label="Lihat fitur NexusTrade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></a>'+
+   '<a class="nx-public-brand" href="/" aria-label="NEXUS Trade"><span class="nx-public-logo-word">NE<span>X</span>US</span><small>Trade</small></a>'+
+   '<a class="nx-public-login" href="/?auth=login"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0 0-8.4A4.2 4.2 0 0 0 12 12Zm-8 9c.6-4.2 3.3-6.4 8-6.4s7.4 2.2 8 6.4" fill="currentColor"/></svg>Login</a>'+
+  '</header>'+
+  '<section class="nx-public-hero" aria-labelledby="nx-public-title">'+
+   '<div class="nx-public-hero-stage">'+
+    '<div class="nx-public-hero-copy"><h1 id="nx-public-title">Ruang kerja aset digital dalam <span>satu ekosistem.</span></h1><p class="nx-public-lead">Pantau informasi pasar, kelola wallet multi-aset, dan jelajahi fitur Long atau Short dalam satu antarmuka yang responsif.</p></div>'+
+    '<img class="nx-public-hero-art" src="/hero/nexus-landing-hero.svg" alt="Ilustrasi ponsel trading, emas, Bitcoin dan Ethereum" width="440" height="440" fetchpriority="high">'+
+   '</div>'+
+   '<div class="nx-public-hero-actions"><a class="nx-public-btn primary" href="/?auth=register">Buat Akun <span aria-hidden="true">→</span></a><a class="nx-public-btn secondary" href="/?auth=login">Masuk ke Akun</a></div>'+
+  '</section>'+
+  '<section class="nx-public-trust" aria-label="Keunggulan NexusTrade">'+
+   '<div class="nx-public-trust-item"><svg viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 5-3.4 8.7-8 11-4.6-2.3-8-6-8-11V5l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg><b>Aman &amp;<br>Terpercaya</b></div>'+
+   '<div class="nx-public-trust-item"><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg><b>Cepat &amp;<br>Stabil</b></div>'+
+   '<div class="nx-public-trust-item"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4M11 18h2"/></svg><b>Mobile-<br>First</b></div>'+
+   '<div class="nx-public-trust-item"><svg viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></svg><b>Ekosistem<br>Terpadu</b></div>'+
+  '</section>'+
+  '<section class="nx-public-market" aria-label="Harga aset terkini"><div class="nx-public-market-head"><span>ASET POPULER</span><span><i></i>'+marketStatus+'</span></div><div class="nx-public-tickers">'+['PAXG','BTC','ETH','USDT'].map(publicLandingMarketCard).join('')+'</div></section>'+
+  '<section class="nx-public-promo-wrap" aria-label="Sorotan trading"><div class="nx-public-promo"><div class="nx-public-promo-copy"><span class="nx-public-promo-brand">NEXUS <span>Trade</span></span><h2>Trading Aset Digital Lebih Fleksibel</h2><p>PAXG · BTC · ETH · GOLD<br>Leverage · Long / Short</p></div><img class="nx-public-promo-art" src="/hero/nexus-landing-promo.svg" alt="" loading="lazy" decoding="async"></div><div class="nx-public-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section>'+
+  '<section class="nx-public-section" id="nx-public-features"><header class="nx-public-section-head"><small>FITUR NEXUSTRADE</small><h2>Semua aktivitas tersusun dalam satu ruang kerja.</h2><p>Antarmuka akun, pasar, dan transaksi dirancang agar alur penggunaan lebih mudah dipahami.</p></header>'+
    '<div class="nx-public-features">'+
-    '<article class="nx-public-feature"><span class="nx-public-feature-no">01</span><h3>Wallet multi-aset</h3><p>Kelola saldo tersedia dan saldo terkunci untuk aset yang didukung aplikasi.</p></article>'+
-    '<article class="nx-public-feature"><span class="nx-public-feature-no">02</span><h3>Informasi pasar</h3><p>Lihat ticker pasar dari penyedia publik dengan snapshot tervalidasi dan informasi waktu pembaruan.</p></article>'+
-    '<article class="nx-public-feature"><span class="nx-public-feature-no">03</span><h3>Long dan Short</h3><p>Pelajari alur pembukaan posisi serta pengelolaan margin dalam lingkungan sandbox.</p></article>'+
-    '<article class="nx-public-feature"><span class="nx-public-feature-no">04</span><h3>Transaksi terpantau</h3><p>Ajukan deposit atau penarikan dan pantau status peninjauan pada halaman akun.</p></article>'+
-    '<article class="nx-public-feature"><span class="nx-public-feature-no">05</span><h3>Riwayat aktivitas</h3><p>Periksa catatan transaksi, status, dan perubahan yang ditampilkan pada akun.</p></article>'+
-    '<article class="nx-public-feature"><span class="nx-public-feature-no">06</span><h3>Nyaman di ponsel</h3><p>Navigasi, kartu, formulir, dan panel disusun agar menyesuaikan ukuran layar.</p></article>'+
-   '</div></div></section>'+
-  '<section class="nx-public-section" id="nx-public-how"><div class="nx-public-shell">'+
-   '<div class="nx-public-section-head"><small>MULAI MENGGUNAKAN NEXUS</small><h2>Alur sederhana, informasi tetap jelas.</h2><p>Masuk ke aplikasi melalui langkah akun yang sudah tersedia.</p></div>'+
-   '<div class="nx-public-how">'+
-    '<article class="nx-public-step"><span>LANGKAH 01</span><h3>Buat akun</h3><p>Masukkan nomor WhatsApp, buat kata sandi, lalu gunakan kode undangan yang diberikan.</p></article>'+
-    '<article class="nx-public-step"><span>LANGKAH 02</span><h3>Kelola akun</h3><p>Periksa wallet, informasi pasar, dan halaman profil untuk melihat data akun.</p></article>'+
-    '<article class="nx-public-step"><span>LANGKAH 03</span><h3>Gunakan fitur</h3><p>Jelajahi fitur transaksi dan trading sandbox sesuai aturan yang ditampilkan aplikasi.</p></article>'+
-   '</div></div></section>'+
-  '<section class="nx-public-section" id="nx-public-platform"><div class="nx-public-shell">'+
-   '<div class="nx-public-cta"><div><h2>Mulai dari ruang kerja NexusTrade.</h2><p>Daftar untuk membuat akun baru atau masuk menggunakan akun yang sudah terdaftar.</p></div><div class="nx-public-hero-actions" style="margin:0"><a class="nx-public-btn primary" href="/?auth=register">Buat Akun</a><a class="nx-public-btn secondary" href="/?auth=login">Login</a></div></div>'+
-  '</div></section>'+
-  '<footer class="nx-public-footer"><div class="nx-public-shell"><div class="nx-public-footer-top"><a class="nx-public-footer-brand" href="/" aria-label="NEXUS"><img src="/nexus-wordmark.svg" alt="NEXUS — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621"></a><div class="nx-public-footer-copy"><strong>Informasi penting:</strong> NexusTrade merupakan aplikasi sandbox untuk evaluasi fungsional. Posisi Long/Short tidak dikirim ke broker atau bursa. Tidak ada payment gateway, verifikasi rekening otomatis, kustodian, atau integrasi payout eksternal yang dikonfigurasi. Persetujuan transaksi pada aplikasi hanya memperbarui ledger internal; pembayaran bank eksternal tetap manual.</div></div><div class="nx-public-footer-bottom"><span>© NEXUS · NexusTrade</span><span>Connecting markets. Creating value.</span></div></div></footer>'+
+    '<article class="nx-public-feature"><span class="nx-public-feature-icon"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v12a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-12Z"/><path d="M3 8h18M16 14h5"/></svg></span><div><h3>Wallet Multi-aset</h3><p>Kelola saldo aset digital dalam satu akun.</p></div><span class="nx-public-feature-arrow">›</span></article>'+
+    '<article class="nx-public-feature"><span class="nx-public-feature-icon"><svg viewBox="0 0 24 24"><path d="M4 20V12M10 20V7M16 20V3M22 20V10"/></svg></span><div><h3>Informasi Pasar</h3><p>Pantau pergerakan harga dan data pasar terkini.</p></div><span class="nx-public-feature-arrow">›</span></article>'+
+    '<article class="nx-public-feature"><span class="nx-public-feature-icon"><svg viewBox="0 0 24 24"><path d="M7 3v18M7 3 3 7M7 3l4 4M17 21V3m0 18-4-4m4 4 4-4"/></svg></span><div><h3>Long / Short</h3><p>Buka posisi sesuai strategi pasar.</p></div><span class="nx-public-feature-arrow">›</span></article>'+
+    '<article class="nx-public-feature"><span class="nx-public-feature-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><h3>Riwayat Aktivitas</h3><p>Lihat dan pantau semua transaksi akun.</p></div><span class="nx-public-feature-arrow">›</span></article>'+
+   '</div></section>'+
+  '<section class="nx-public-cta-wrap" id="nx-public-platform"><div class="nx-public-cta"><div class="nx-public-cta-copy"><h2>Mulai di NexusTrade sekarang!</h2><p>Buat akun baru atau masuk ke akun yang sudah terdaftar.</p><div class="nx-public-cta-buttons"><a class="nx-public-btn primary" href="/?auth=register">Buat Akun →</a><a class="nx-public-btn secondary" href="/?auth=login">Login</a></div></div><img class="nx-public-cta-art" src="/hero/nexus-landing-cta.svg" alt="" loading="lazy" decoding="async"></div></section>'+
+  '<section class="nx-public-benefits" aria-label="Keunggulan layanan">'+
+   '<div class="nx-public-benefit"><svg viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 5-3.4 8.7-8 11-4.6-2.3-8-6-8-11V5l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg><b>Keamanan<br>Tingkat Tinggi</b></div>'+
+   '<div class="nx-public-benefit"><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg><b>Akses<br>Cepat</b></div>'+
+   '<div class="nx-public-benefit"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4M11 18h2"/></svg><b>Optimasi<br>Mobile</b></div>'+
+   '<div class="nx-public-benefit"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13h3v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 1-2Zm16 0h-3v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-1-2ZM17 20c-1 1-2.5 1.5-5 1.5"/></svg><b>Dukungan<br>Responsif</b></div>'+
+  '</section>'+
+  '<footer class="nx-public-footer"><div class="nx-public-footer-wave" aria-hidden="true"></div><a class="nx-public-footer-brand" href="/" aria-label="NEXUS Trade"><span class="nx-public-footer-logo">NE<span>X</span>US</span><small>Trade</small><span class="nx-public-footer-tagline">CONNECTING MARKETS. CREATING VALUE.</span></a><div class="nx-public-footer-copy">NexusTrade merupakan aplikasi sandbox untuk evaluasi fungsional. Posisi Long/Short tidak dikirim ke broker atau bursa. Tidak ada payment gateway, verifikasi rekening otomatis, kustodian, atau integrasi payout eksternal. Persetujuan transaksi hanya memperbarui ledger internal; pembayaran bank eksternal tetap manual.</div><div class="nx-public-footer-bottom"><span>© NEXUS · NexusTrade</span><span>Connecting markets. Creating value.</span></div></footer>'+
  '</div>';
 }
 function heroCarouselView(){
