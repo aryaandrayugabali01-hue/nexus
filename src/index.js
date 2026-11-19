@@ -630,7 +630,7 @@ async function routeApi(request, env, ctx) {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return fail('ID MOU tidak valid.', 400, 'INVALID_MOU_ID');
     const body = await readJson(request);
     const signatureDataUrl = String(body.signatureDataUrl || '');
-    if (signatureDataUrl.length < 100 || signatureDataUrl.length > 600000 || !/^data:image\\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(signatureDataUrl)) {
+    if (signatureDataUrl.length < 100 || signatureDataUrl.length > 600000 || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(signatureDataUrl)) {
       return fail('Tanda tangan harus berupa gambar PNG yang valid dan berukuran maksimal 450 KB.', 400, 'INVALID_MOU_SIGNATURE');
     }
     const document = await env.DB.prepare("SELECT id,title,body_sha256,status,investor_full_name FROM mou_documents WHERE id=? AND user_id=? LIMIT 1").bind(id, user.id).first();
