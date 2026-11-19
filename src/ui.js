@@ -1942,7 +1942,7 @@ function notificationIconSvg(){
 }
 function notificationBell(){
  const unread=Math.max(0,Number(state.notificationsUnread)||0);
- const label=unread>0?'Notifikasi, '+unread+' belum dibaca':'Notifikasi';
+ const label=unread>0?'Notifikasi, '+unread+' belum dibaca atau perlu tindakan':'Notifikasi';
  const badge=unread>0?'<span class="nx-trade-bell-dot" aria-hidden="true">'+(unread>99?'99+':unread)+'</span>':'';
  return '<button type="button" class="nx-trade-bell" data-notifications-toggle aria-label="'+label+'" aria-expanded="'+(state.notificationsOpen?'true':'false')+'" aria-controls="global-notifications-root">'+notificationIconSvg()+badge+'</button>';
 }
@@ -1963,7 +1963,7 @@ function notificationsPanel(){
   const unread=Number(item.is_read)!==1;
   return '<button type="button" class="nx-notification-item '+(unread?'is-unread':'')+'" data-notification-read="'+esc(item.id)+'" '+(item.reference_type==='MOU'?'data-notification-mou="'+esc(item.reference_id||'')+'"':'')+'>'+(unread?'<em></em>':'')+'<strong>'+esc(item.title||'Notifikasi')+'</strong><small>'+esc(date)+' · '+esc(String(item.type||'info').toUpperCase())+'</small><p>'+esc(item.body||'')+'</p>'+(item.reference_type==='MOU'?'<span class="nx-mou-notification-action">Buka dokumen & tanda tangani →</span>':'')+'</button>';
  }).join('');
- return '<section class="nx-notifications-panel" aria-label="Notifikasi transaksi"><div class="nx-notifications-head"><b>Notifikasi · '+Number(state.notificationsUnread||0)+' belum dibaca</b><button type="button" data-notifications-read-all '+(Number(state.notificationsUnread||0)===0?'disabled':'')+'>Tandai semua dibaca</button></div>'+(items||'<div class="nx-notifications-empty">'+(state.notificationsError?esc(state.notificationsError):'Belum ada notifikasi transaksi.')+'</div>')+'</section>';
+ return '<section class="nx-notifications-panel" aria-label="Notifikasi transaksi"><div class="nx-notifications-head"><b>Notifikasi · '+Number(state.notificationsUnread||0)+' belum dibaca / perlu tindakan</b><button type="button" data-notifications-read-all '+(Number(state.notificationsUnread||0)===0?'disabled':'')+'>Tandai semua dibaca</button></div>'+(items||'<div class="nx-notifications-empty">'+(state.notificationsError?esc(state.notificationsError):'Belum ada notifikasi transaksi.')+'</div>')+'</section>';
 }
 function globalMenu(){
  if(!state.user)return '';
