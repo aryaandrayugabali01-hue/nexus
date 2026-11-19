@@ -14,7 +14,8 @@ test('generated browser application script parses before deployment', () => {
   try { new vm.Script(browserSource, { filename: 'nexustrade-browser.js' }); }
   catch (error) {
     console.error('SCRIPT CLOSE INDEX', contentEnd, 'LAST CLOSE', APP_HTML.lastIndexOf('</script>'));
-    console.error(browserSource.split('\\n').filter(line => line.includes('mouDocumentHtml') || line.includes('replace(') || line.includes('MOU_TEMPLATE_CLIENT_SCRIPT')).join('\\n'));
+    console.error('ERROR STACK', error.stack);
+    console.error('REGEX CANDIDATES', [...browserSource.matchAll(/\\/([^\\/\\n]|\\\\.)+\\/[a-z]*/g)].map(match => match[0]).join(' | '));
     throw error;
   }
 });
