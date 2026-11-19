@@ -626,7 +626,7 @@ async function routeApi(request, env, ctx) {
     const id = path.split('/')[3];
     if (!/^[0-9a-f-]{36}$/i.test(id)) return fail('ID MOU tidak valid.', 400, 'INVALID_MOU_ID');
     const body = await readJson(request);
-    const signatureName = String(body.signatureName || '').trim().replace(/\\s+/g, ' ');
+    const signatureName = String(body.signatureName || '').trim().replace(/\s+/g, ' ');
     if (signatureName.length < 2 || signatureName.length > 100) return fail('Nama tanda tangan harus 2 sampai 100 karakter.', 400, 'INVALID_SIGNATURE_NAME');
     if (body.accepted !== true) return fail('Persetujuan tanda tangan wajib dicentang.', 400, 'MOU_CONSENT_REQUIRED');
     const document = await env.DB.prepare("SELECT id,title,body,body_sha256,status FROM mou_documents WHERE id=? AND user_id=? LIMIT 1").bind(id, user.id).first();
@@ -1082,7 +1082,7 @@ async function routeApi(request, env, ctx) {
       if (!/^[0-9a-f-]{36}$/i.test(targetId)) return fail('Pilih pengguna yang valid.', 400, 'INVALID_MOU_USER');
       if (title.length < 3) return fail('Judul MOU minimal 3 karakter.', 400, 'INVALID_MOU_TITLE');
       if (documentNumber.length > 80) return fail('Nomor dokumen maksimal 80 karakter.', 400, 'INVALID_MOU_NUMBER');
-      if (effectiveDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(effectiveDate)) return fail('Tanggal berlaku tidak valid.', 400, 'INVALID_MOU_DATE');
+      if (effectiveDate && !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) return fail('Tanggal berlaku tidak valid.', 400, 'INVALID_MOU_DATE');
       if (documentBody.length < 20 || documentBody.length > 50000) return fail('Isi MOU wajib 20 sampai 50.000 karakter.', 400, 'INVALID_MOU_BODY');
       const target = await env.DB.prepare("SELECT id,display_name,role,status FROM users WHERE id=? LIMIT 1").bind(targetId).first();
       if (!target || target.role !== 'user' || target.status !== 'ACTIVE') return fail('Pengguna tidak ditemukan atau tidak aktif.', 404, 'MOU_USER_NOT_AVAILABLE');
