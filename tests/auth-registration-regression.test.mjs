@@ -62,7 +62,7 @@ test('User registration creates only a zero-balance ShariaEarn wallet asset set'
 test('production invitation migration activates only inexus and nexuslive hashes', () => {
   const allowed = ['inexus', 'nexuslive'].map(code => createHash('sha256').update(code).digest('base64'));
   for (const hash of allowed) assert.ok(currentWhitelistMigration.includes(hash));
-  assert.match(currentWhitelistMigration, /UPDATE invite_codes[\\s\\S]*?SET is_active = 0[\\s\\S]*?WHERE code_hash NOT IN/);
+  assert.match(currentWhitelistMigration, /UPDATE invite_codes[\s\S]*?SET is_active = 0[\s\S]*?WHERE code_hash NOT IN/);
   assert.match(currentWhitelistMigration, /CREATE TRIGGER invite_codes_whitelist_insert/);
   assert.match(currentWhitelistMigration, /CREATE TRIGGER invite_codes_whitelist_activate/);
   assert.ok(worker.includes("const INVITE_CODE_WHITELIST = Object.freeze(['inexus', 'nexuslive'])"));
