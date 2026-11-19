@@ -454,11 +454,10 @@ th{color:#9bb5cd;font-weight:750}
 
 /* Splash / login / registration */
 .nx-boot-splash{
- background:
-  radial-gradient(ellipse at 50% -6%,rgba(0,151,158,.19),transparent 42%),
-  radial-gradient(ellipse at 50% 110%,rgba(30,80,156,.21),transparent 48%),
-  linear-gradient(180deg,#061421 0%,#0a1830 100%);
- gap:43px;
+ background:rgba(255,255,255,.94);
+ -webkit-backdrop-filter:blur(14px);
+ backdrop-filter:blur(14px);
+ gap:30px;
 }
 .nx-boot-logo{width:min(76vw,520px)}
 .nx-boot-loader{width:82px;height:82px}
@@ -962,11 +961,11 @@ body.auth-screen .top{display:none}
 @keyframes nx-user-arrive{0%{opacity:0;transform:perspective(1100px) translateY(13px) rotateX(1.5deg)}100%{opacity:1;transform:perspective(1100px) translateY(0) rotateX(0)}}
 @keyframes nx-user-float{0%,100%{transform:perspective(1200px) rotateX(0deg) translateY(0)}50%{transform:perspective(1200px) rotateX(.9deg) translateY(-4px)}}
 @keyframes nx-user-glint{0%,68%{transform:translateX(-125%) rotate(16deg);opacity:0}78%{opacity:.32}100%{transform:translateX(150%) rotate(16deg);opacity:0}}
-#nx-boot-splash{gap:24px!important;background:radial-gradient(ellipse at 50% 22%,rgba(25,195,171,.12),transparent 42%),radial-gradient(ellipse at 50% 100%,rgba(43,117,231,.19),transparent 52%),linear-gradient(180deg,#061421 0%,#0a1830 100%)}
-#nx-boot-splash .nx-boot-logo{filter:drop-shadow(0 12px 30px rgba(22,201,190,.17));animation:nx-boot-logo-float 4.6s ease-in-out infinite}
-#nx-boot-splash .nx-boot-loader{animation:nx-boot-spin 1.15s linear infinite}
-#nx-boot-splash .nx-boot-caption{margin:0;color:#c0d3df;font-size:12px;letter-spacing:.04em}
-.nx-boot-progress{position:relative;width:min(220px,58vw);height:3px;overflow:hidden;border-radius:99px;background:rgba(154,190,211,.15);box-shadow:0 0 18px rgba(24,192,191,.12)}
+#nx-boot-splash{gap:22px!important;background:rgba(255,255,255,.94)!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
+#nx-boot-splash .nx-boot-logo{width:min(72vw,360px)!important;max-height:116px!important;filter:drop-shadow(0 5px 16px rgba(15,23,42,.08));animation:none!important}
+#nx-boot-splash .nx-boot-loader{width:58px!important;height:58px!important;filter:none!important;animation:nx-boot-spin 1s linear infinite!important}
+#nx-boot-splash .nx-boot-caption{display:none!important}
+.nx-boot-progress{display:none!important}
 .nx-boot-progress span{display:block;width:34%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#29d6b5,#49a9ff);box-shadow:0 0 12px rgba(43,215,201,.55);animation:nx-boot-progress 1.55s cubic-bezier(.4,0,.2,1) infinite}
 .auth{position:relative;isolation:isolate;overflow:hidden;transform-style:preserve-3d;animation:nx-auth-arrive .62s cubic-bezier(.2,.8,.2,1) both}
 .auth::before{content:"";position:absolute;z-index:-1;inset:-45% -25% auto 28%;height:78%;border-radius:50%;background:radial-gradient(ellipse,rgba(27,183,172,.16),transparent 68%);pointer-events:none}
@@ -2725,9 +2724,9 @@ body.landing-screen #app{background:#eaf8ff!important}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
- <img class="nx-boot-logo" src="/nexus-wordmark.svg" alt="NEXUS — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621">
+ <img class="nx-boot-logo" src="/nexus-wordmark-dark.svg" alt="NEXUS — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621">
  <svg class="nx-boot-loader" viewBox="0 0 80 80" aria-hidden="true" focusable="false">
-  <g fill="#13b7ca">
+  <g fill="#737b85">
    <circle cx="40" cy="8" r="7.5" opacity="1"/>
    <circle cx="62.6" cy="17.4" r="7.5" opacity=".78"/>
    <circle cx="72" cy="40" r="7.5" opacity=".58"/>
@@ -2738,8 +2737,6 @@ body.landing-screen #app{background:#eaf8ff!important}
    <circle cx="17.4" cy="17.4" r="7.5" opacity=".76"/>
   </g>
  </svg>
- <span class="nx-boot-caption">Menyiapkan ruang kerja...</span>
- <div class="nx-boot-progress" aria-hidden="true"><span></span></div>
 </div>
 <header class="top nx-global-header"><div class="wrap topin"><button type="button" class="nx-global-menu-toggle" data-global-menu-toggle aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="global-menu-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="nx-global-brand" href="/" aria-label="NEXUS Home"><img src="/nexus-wordmark.svg" alt="NEXUS — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621"></a><div class="nx-global-actions"><span id="whoami" class="nx-global-user sr-only">Guest</span><span id="global-notification-slot" class="nx-global-notification-slot"></span><button type="button" class="nx-global-profile" data-global-profile aria-label="Buka profil atau akun"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3 21c.5-4.4 3.6-7 9-7s8.5 2.6 9 7z"/></svg></button></div></div><div id="global-menu-panel" class="nx-global-menu-panel" hidden></div><div id="global-notifications-root" class="nx-global-notifications-root"></div></header><main id="app" class="wrap main"><div class="empty">Memuat NexusTrade…</div></main><nav id="bottom" class="bottom" aria-label="Navigasi utama"><div class="bottomin"><button type="button" class="navbtn active" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button type="button" class="navbtn" data-nav="transactions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15m-4-3 4 3-4 3"/><path d="M20 17H5m4-3-4 3 4 3"/></svg><span>Transaksi</span></button><button type="button" class="navbtn" data-nav="trade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-5M10 20V9M16 20V4M22 20V2"/></svg><span>Trading</span></button><button type="button" class="navbtn" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"/></svg><span>Profile</span></button></div></nav><div id="toast" class="toast hidden"></div>
 <script>
