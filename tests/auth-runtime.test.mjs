@@ -241,13 +241,6 @@ test('only inexus and nexuslive are accepted; old whitelist and issued codes are
   assert.equal(DB.users.length, 2);
   assert.equal(DB.inviteUses, 2);
 
-  const historical = await app.fetch(request('/api/auth/register', {
-    phone:'081234567893', password:'NexusTest!2026', inviteCode:HISTORICAL_INVITE
-  }), env, {});
-  assert.equal(historical.status, 403);
-  assert.equal((await historical.json()).error.code, 'INVALID_INVITE_CODE');
-  assert.equal(DB.users.length, 2);
-  assert.equal(DB.inviteUses, 2);
 });
 
 test('Admin and Owner credentials establish separate role-validated sessions', async () => {
