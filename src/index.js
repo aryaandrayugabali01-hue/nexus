@@ -651,7 +651,8 @@ async function routeApi(request, env, ctx) {
     const rawLimit = Number(url.searchParams.get('limit') || 30);
     if (!Number.isSafeInteger(rawLimit) || rawLimit < 1 || rawLimit > 100) return fail('limit harus 1 sampai 100.', 400, 'INVALID_NOTIFICATION_LIMIT');
     const [rows, unread] = await Promise.all([
-      env.DB.prepare(`SELECT id,title,body,type,reference_type,reference_id,is_read,created_at,read_at
+      env.DB.prepare(`SELECT id,title,body,type,reference_type,reference_id,is_read,created_at,read_at,
+          CASE WHEN reference_type='MOU' AND EXISTS (SELECT 1 FROM mou_documents m WHERE m.id=user_notifications.reference_id AND m.status='PENDING_SIGNATURE') THEN 1 ELSE 0 END AS requires_action
         FROM user_notifications WHERE user_id=? AND (?=0 OR is_read=0)
         ORDER BY created_at DESC LIMIT ?`).bind(user.id, unreadOnly ? 1 : 0, rawLimit).all(),
       env.DB.prepare(SELECT COUNT(*) AS unread_count FROM user_notifications n WHERE n.user_id=? AND (n.is_read=0 OR (n.reference_type='MOU' AND EXISTS (SELECT 1 FROM mou_documents m WHERE m.id=n.reference_id AND m.status='PENDING_SIGNATURE')))).bind(user.id).first()
