@@ -25,7 +25,7 @@ jobs:
       - name: Validate
         run: npm run check && npm test
       - name: Package exact source snapshot
-        run: zip -r NexusTrade-source.zip . -x '.git/*' 'node_modules/*' '.dev.vars' '.env' 'coverage/*' 'dist/*' 'NexusTrade-source.zip'
+        run: find . -type f ! -path './.git/*' ! -path './node_modules/*' ! -path './coverage/*' ! -path './dist/*' ! -name '*.zip' ! -name '.dev.vars' ! -name '.env' -print0 | xargs -0 zip -q NexusTrade-source.zip
       - name: Upload source ZIP
         uses: actions/upload-artifact@v4
         with:
