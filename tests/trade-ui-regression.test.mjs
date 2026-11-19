@@ -228,3 +228,26 @@ test('Dashboard popular crypto markets can all open their matching Trade pair', 
   assert.match(APP_HTML, /data-trade-symbol=.*item\[0\]/);
   assert.match(APP_HTML, /BNB:0\.01,SOL:0\.1,XRP:10/);
 });
+
+
+test('Trade quantity starts at 0.01 hands and resets to the same default after an order', () => {
+  assert.match(APP_HTML, /tradeQuantity:'0\.01'/);
+  assert.match(APP_HTML, /id="trade-quantity"[^>]*placeholder="0\.01"/);
+  assert.match(APP_HTML, /state\.tradeQuantity='0\.01'/);
+});
+
+test('Trade asset selector shows four cards per row and pages through all seven instruments', () => {
+  assert.match(APP_HTML, /nx-trade-assets-viewport/);
+  assert.match(APP_HTML, /data-trade-assets-scroll="prev"/);
+  assert.match(APP_HTML, /data-trade-assets-scroll="next"/);
+  assert.match(APP_HTML, /flex:0 0 calc\(\(100% - 24px\)\/4\)!important/);
+  for (const symbol of ['PAXG','BTC','ETH','BNB','SOL','XRP','GOLD']) assert.ok(APP_HTML.includes("['"+symbol+"'"));
+  assert.match(APP_HTML, /\['PAXG','BTC','ETH','BNB','SOL','XRP','GOLD'\]\.includes\(selected\)/);
+});
+
+test('First approved deposit verifies account and synchronizes display name to registered account holder', () => {
+  assert.match(worker, /UPDATE users SET display_name=CASE WHEN trim\(COALESCE\(account_name,''\)\)<>'' THEN account_name ELSE display_name END,is_verified=CASE WHEN trim\(COALESCE\(bank,''\)\)<>'' AND trim\(COALESCE\(account_number,''\)\)<>'' AND trim\(COALESCE\(account_name,''\)\)<>'' THEN 1 ELSE is_verified END/);
+  assert.match(worker, /batch\[4\]\?\.meta\?\.changes > 0/);
+  assert.match(APP_HTML, /<small>NAMA AKUN<\/small>/);
+  assert.match(APP_HTML, /isVerified&&user\.account_name\?user\.account_name/);
+});
