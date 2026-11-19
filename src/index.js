@@ -1,4 +1,5 @@
 import { APP_HTML } from './ui.js';
+import { MOU_TEMPLATE_HTML } from './mou-template.js';
 import { getLiveMarketSnapshot, getLiveTradeMarketData } from './market-data.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
@@ -93,7 +94,8 @@ function isValidDepositProof(value) {
   if (match[1] === 'png') return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
   return bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
 }
-async function digest(value) {
+async function mouEscapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
+function digest(value) {
   return base64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)));
 }
 async function hashPassword(password) {
@@ -618,7 +620,7 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/mous' && method === 'GET') {
     requireRole(user, ['user']);
     const rows = await env.DB.prepare(`SELECT id,title,document_number,effective_date,status,signature_name,signed_at,created_at,sent_at,
-      investor_full_name,investor_phone,investor_address,investment_amount,tenor,body_sha256,signature_data_url
+      investor_full_name,investor_phone,investor_address,investment_amount,tenor,body,body_sha256,signature_data_url
       FROM mou_documents WHERE user_id=? ORDER BY created_at DESC LIMIT 50`).bind(user.id).all();
     return json({ ok: true, documents: rows.results || [] });
   }
@@ -1094,8 +1096,8 @@ async function routeApi(request, env, ctx) {
       if (!target || target.role !== 'user' || target.status !== 'ACTIVE') return fail('Pengguna tidak ditemukan atau tidak aktif.', 404, 'MOU_USER_NOT_AVAILABLE');
       const id = uuid(), now = new Date().toISOString();
       const documentNumber = 'NEX-MOU-' + now.slice(0,10).replace(/-/g,'') + '-' + id.slice(0,6).toUpperCase();
-      const documentData = { documentNumber, createdAt: now, investorName, investorPhone, investorAddress, investmentAmount, tenor };
-      const documentBody = JSON.stringify(documentData);
+      const templateValues = { DOCUMENT_NUMBER: documentNumber, CREATED_DATE: new Date(now).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).toUpperCase(), INVESTOR_NAME: investorName, INVESTOR_PHONE: investorPhone, INVESTOR_ADDRESS: investorAddress, INVESTMENT_AMOUNT: investmentAmount, TENOR: tenor };
+      const documentBody = MOU_TEMPLATE_HTML.replace(/\{\{([A-Z_]+)\}\}/g, (all, key) => mouEscapeHtml(templateValues[key] || ''));
       const bodyHash = await digest(documentBody);
       const notificationBody = 'Dokumen MOU ' + documentNumber + ' menunggu tanda tangan digital Anda. Buka notifikasi ini untuk membaca dan menandatangani dokumen.';
       await env.DB.batch([
