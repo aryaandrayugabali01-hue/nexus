@@ -584,12 +584,22 @@ test('User login stays on the existing WhatsApp/password and registration flow w
   assert.doesNotMatch(APP_HTML, /MODE SIMULASI:\s*transaksi hanya berjalan pada saldo simulasi/i);
 });
 
-test('Landing and boot splash provide a clear animated loading cue and the splash is dismissible', () => {
+test('Landing and boot splash show only the NEXUS logo and neutral spinner on a solid white canvas', () => {
   assert.match(APP_HTML, /id="nx-boot-splash"/);
-  assert.match(APP_HTML, /class="nx-boot-progress"/);
-  assert.match(APP_HTML, /Menyiapkan ruang kerja/);
-  assert.match(APP_HTML, /nx-boot-progress/);
+  assert.match(APP_HTML, /class="nx-boot-logo" src="\/nexus-wordmark-dark\.svg"/);
+  assert.match(APP_HTML, /class="nx-boot-loader"/);
+  assert.match(APP_HTML, /<g fill="#737b85">/);
+  assert.match(APP_HTML, /animation:nx-boot-spin 1s linear infinite!important/);
+  assert.match(APP_HTML, /#nx-boot-splash\{gap:22px!important;background:#fff!important/);
+  assert.match(APP_HTML, /body:has\(> #nx-boot-splash:not\(\.is-hidden\):not\(\[hidden\]\)\)/);
+  assert.doesNotMatch(APP_HTML, /class="nx-boot-caption"/);
+  assert.doesNotMatch(APP_HTML, /class="nx-boot-progress"/);
   assert.match(APP_HTML, /is-hidden/);
+});
+
+test('User login page keeps the outer canvas white and the authentication card blue', () => {
+  assert.match(APP_HTML, /body\.user-auth-screen #app\{[\s\S]*?background:#fff!important/);
+  assert.match(APP_HTML, /body\.user-auth-screen \.auth\{[\s\S]*?background:linear-gradient\(145deg,#0a96d8 0%,#087fc9 58%,#075fae 100%\)!important/);
 });
 
 test('User portal applies subtle 3D motion and honors reduced-motion preferences', () => {
