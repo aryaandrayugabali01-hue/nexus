@@ -26,6 +26,9 @@ test('User menu is a fixed vertical navigation drawer with close and backdrop be
   assert.match(APP_HTML, /nx-user-navigation-links/);
   assert.match(APP_HTML, /body\.nx-user-drawer-open #global-menu-panel/);
   assert.match(APP_HTML, /body\.nx-user-drawer-open:before/);
+  assert.match(APP_HTML, /body\.nx-user-drawer-open\{overflow:hidden!important;overscroll-behavior:none!important\}/, 'background scroll must be locked while drawer is open');
+  assert.match(APP_HTML, /body\.nx-user-drawer-open \.nx-global-header\{z-index:131!important\}/, 'header stacking context must sit above the drawer backdrop');
+  assert.match(APP_HTML, /body\.nx-user-drawer-open #global-menu-panel\{z-index:132!important;pointer-events:auto!important;touch-action:pan-y\}/, 'drawer must remain interactive above backdrop');
   assert.match(APP_HTML, /document\.addEventListener\('keydown'/);
   assert.match(APP_HTML, /\$\('#bottom'\)\.style\.display='none'/);
 });
