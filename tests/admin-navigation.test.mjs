@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
 
-const tabs = ['dashboard','deposits','withdrawals','trading','wallet','users','accounts','audit'];
+const tabs = ['dashboard','deposits','withdrawals','trading','wallet','users','accounts','audit','mou'];
 
 test('Admin console has ShariaEarn-style section tabs and working panels', () => {
   for (const tab of tabs) {
