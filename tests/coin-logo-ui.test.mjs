@@ -30,3 +30,13 @@ test('Trade asset selector, Exchange and transaction history show matching coin 
   assert.ok(APP_HTML.includes('class="nx-trade-pair-title"><b>'));
   assert.ok(!APP_HTML.includes("coinLogo(state.symbol,'nx-trade-symbol-logo')"));
 });
+
+test('All role and context coin marks have explicit compact dimensions and contained images', () => {
+  for (const selector of ['owner-asset-coin','admin-asset-coin','nx-token','nx-ticker-icon','nx-inline-coin','nx-exchange-coin','nx-tx-coin','nx-history-coin']) {
+    assert.match(APP_HTML, new RegExp('\\\\.' + selector + '\\\\{[^}]*width:[0-9]+px!important'));
+  }
+  assert.match(APP_HTML, /Final logo sizing guard/);
+  assert.match(APP_HTML, /\\.nx-coin-badge>img\\{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain/);
+  assert.match(APP_HTML, /nx-public-brand img\\{width:100%!important;max-width:206px!important;max-height:56px!important/);
+  assert.match(APP_HTML, /nx-global-brand img\\{max-width:230px!important;max-height:56px!important/);
+});
