@@ -1862,13 +1862,10 @@ body.landing-screen #app{width:min(100%,512px)!important;max-width:512px!importa
 .nx-public-landing{--blue:#075dff;--cyan:#11dff0;width:100%;max-width:512px;min-height:100vh;margin:0 auto;overflow:hidden;background:linear-gradient(180deg,#06122c 0,#061c4b 21%,#edf5ff 25%,#f4f8ff 100%);color:#0b1e40;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 body.landing-screen #app .nx-public-landing{width:100%!important;max-width:512px!important;margin:0 auto!important}
 body.landing-screen #app .nx-public-shell{width:100%!important;max-width:512px!important;margin:0 auto!important;padding-left:16px!important;padding-right:16px!important}
-.nx-public-topbar{height:76px;display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:9px;padding:8px 16px 5px;background:linear-gradient(110deg,#06132f,#06215b 65%,#06163a);color:#fff}
-.nx-public-menu{width:34px;height:38px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:#fff;text-decoration:none}
-.nx-public-menu svg{width:24px;height:24px}
+.nx-public-topbar{height:76px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 16px 5px;background:linear-gradient(110deg,#06132f,#06215b 65%,#06163a);color:#fff}
 .nx-public-brand{justify-self:start;display:flex;flex-direction:column;align-items:center;gap:0;width:max-content;max-width:100%;text-decoration:none;line-height:1}
-.nx-public-logo-word{color:#fff;font-size:28px;font-weight:950;letter-spacing:-1.65px;line-height:.95;text-shadow:0 2px 13px rgba(0,0,0,.2)}
-.nx-public-logo-word span{background:linear-gradient(120deg,#13d8e7 0 38%,#19c77d 43% 65%,#fa4057 74% 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
-.nx-public-brand small{margin-top:2px;color:#f0f7ff;font-size:10px;font-weight:800;letter-spacing:.03em}
+.nx-public-brand img{display:block;width:148px;max-width:100%;height:auto;object-fit:contain}
+.nx-public-brand small{margin-top:1px;color:#f0f7ff;font-size:9px;font-weight:800;letter-spacing:.03em}
 .nx-public-login{height:39px;min-width:87px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 13px;border-radius:24px;background:#fff;color:#0b1e40;text-decoration:none;font-size:12px;font-weight:850;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .nx-public-login svg{width:16px;height:16px;color:#0863e9}
 .nx-public-hero{position:relative;padding:20px 16px 17px;overflow:hidden;background:radial-gradient(ellipse at 80% 68%,rgba(0,118,255,.42),transparent 47%),linear-gradient(112deg,#061333 0,#06205a 68%,#03102a 100%);color:#fff}
@@ -1950,6 +1947,23 @@ body.landing-screen #app .nx-public-shell{width:100%!important;max-width:512px!i
 .nx-public-footer-tagline{margin-top:7px;color:#12dbe4;font-size:8px;font-weight:900;letter-spacing:.19em}
 .nx-public-footer-copy{max-width:430px;margin:0 auto;color:#c5d1e2;font-size:9px;line-height:1.48;text-align:center}
 .nx-public-footer-bottom{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:14px;padding-top:10px;border-top:1px solid rgba(198,219,244,.25);color:#a9b7cb;font-size:8px}
+.nx-public-landing .run-block{position:relative;width:100%;max-width:512px;min-height:78px;margin:0 auto;padding:10px 0 13px;display:flex;align-items:center;gap:20px;overflow:hidden;box-sizing:border-box;user-select:none;background:linear-gradient(110deg,#061735,#08275c 52%,#061735);border-top:1px solid rgba(32,159,255,.35);border-bottom:1px solid rgba(20,109,236,.22)}
+.nx-public-landing .run-block:before,.nx-public-landing .run-block:after{content:"";position:absolute;z-index:2;top:0;width:9%;height:100%;pointer-events:none}
+.nx-public-landing .run-block:before{left:0;background:linear-gradient(90deg,#061735 0%,rgba(6,23,53,0) 100%)}
+.nx-public-landing .run-block:after{right:0;background:linear-gradient(90deg,rgba(6,23,53,0) 0%,#061735 100%)}
+.nx-public-landing .run-block__list{width:max-content;flex:0 0 auto;display:flex;align-items:center;gap:22px}
+.nx-public-landing .run-block__list-item{position:relative;min-width:118px;padding:0 27px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;color:#d9e8ff;text-align:center;transition:color .18s ease}
+.nx-public-landing .run-block__list-item:before,.nx-public-landing .run-block__list-item:after{content:"";position:absolute;top:0;width:23px;height:100%;background-repeat:no-repeat;background-position:center;background-size:contain;opacity:.85;transition:background-image .25s,opacity .25s}
+.nx-public-landing .run-block__list-item:before{right:0;background-image:url(/run-block/assets/list.svg)}
+.nx-public-landing .run-block__list-item:after{left:0;transform:scaleX(-1);background-image:url(/run-block/assets/list.svg)}
+.nx-public-landing .run-block__list-item:hover{color:#22e4e0}
+.nx-public-landing .run-block__list-item:hover:before,.nx-public-landing .run-block__list-item:hover:after{background-image:url(/run-block/assets/list-hover.svg);opacity:1}
+.nx-public-landing .run-block__item-title{font-size:11px;font-weight:750;line-height:1.15;white-space:nowrap}
+.nx-public-landing .run-block__item-desc{font-size:10px;font-weight:650;color:#89baf5;line-height:1.1}
+.nx-public-landing .run-block .marquee{animation:nx-run-block-scroll 30s linear infinite}
+.nx-public-landing .run-block:hover .marquee{animation-play-state:paused}
+@keyframes nx-run-block-scroll{from{transform:translateX(0)}to{transform:translateX(calc(-100% - 20px))}}
+@media(max-width:390px){.nx-public-landing .run-block{min-height:72px;padding:8px 0 10px}.nx-public-landing .run-block__list{gap:17px}.nx-public-landing .run-block__list-item{min-width:104px;padding:0 23px}.nx-public-landing .run-block__list-item:before,.nx-public-landing .run-block__list-item:after{width:20px}.nx-public-landing .run-block__item-title{font-size:10px}.nx-public-landing .run-block__item-desc{font-size:9px}}
 @media(max-width:390px){
  .nx-public-topbar{height:70px;padding-right:13px;padding-left:13px}
  .nx-public-logo-word{font-size:25px}
@@ -2602,8 +2616,7 @@ function publicLandingView(){
  const marketStatus=state.marketLive?'LIVE':state.marketStale?'SNAPSHOT':'DATA MENUNGGU';
  return '<div class="nx-public-landing" id="nx-public-top">'+
   '<header class="nx-public-topbar">'+
-   '<a class="nx-public-menu" href="#nx-public-features" aria-label="Lihat fitur NexusTrade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></a>'+
-   '<a class="nx-public-brand" href="/" aria-label="NEXUS Trade"><span class="nx-public-logo-word">NE<span>X</span>US</span><small>Trade</small></a>'+
+   '<a class="nx-public-brand" href="/" aria-label="NEXUS Trade"><img src="/nexus-wordmark.svg" alt="NEXUS" width="1962" height="621"></a>'+
    '<a class="nx-public-login" href="/?auth=login"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0 0-8.4A4.2 4.2 0 0 0 12 12Zm-8 9c.6-4.2 3.3-6.4 8-6.4s7.4 2.2 8 6.4" fill="currentColor"/></svg>Login</a>'+
   '</header>'+
   '<section class="nx-public-hero" aria-labelledby="nx-public-title">'+
@@ -2613,6 +2626,26 @@ function publicLandingView(){
    '</div>'+
    '<div class="nx-public-hero-actions"><a class="nx-public-btn primary" href="/?auth=register">Buat Akun <span aria-hidden="true">→</span></a><a class="nx-public-btn secondary" href="/?auth=login">Masuk ke Akun</a></div>'+
   '</section>'+
+  '<section class="run-block">
+                <div class="run-block__list marquee">
+                    <div class="run-block__list-item"><div class="run-block__item-title">Global Forex<br>Awards</div><div class="run-block__item-desc">2024</div></div>
+                    <div class="run-block__list-item"><div class="run-block__item-title">Forex Traders<br>Summit Dubai</div><div class="run-block__item-desc">2025</div></div>
+                    <div class="run-block__list-item"><div class="run-block__item-title">Money Expo<br>Colombia</div><div class="run-block__item-desc">2025</div></div>
+                    <div class="run-block__list-item"><div class="run-block__item-title">Money Expo<br>India</div><div class="run-block__item-desc">2025</div></div>
+                    <div class="run-block__list-item"><div class="run-block__item-title">SVS<br>South Africa</div><div class="run-block__item-desc">2025</div></div>
+                    <div class="run-block__list-item"><div class="run-block__item-title">SVS<br>Bahrain</div><div class="run-block__item-desc">2025</div></div>
+                    <div class="run-block__list-item"><div class="run-block__item-title">Forex Expo<br>Dubai</div><div class="run-block__item-desc">2025</div></div>
+                </div>
+                <div aria-hidden="true" class="run-block__list marquee">
+                    <div class="run-block__list-item"><div class="run-block__item-title">Global Forex<br>Awards</div><div class="run-block__item-desc">2024</div></div>
+                    <div class="run-block__list-item"><div class="run-block__item-title">Forex Traders<br>Summit Dubai</div><div class="run-block__item-desc">2025</div></div>
+                    <div class="run-block__list-item"><div class="run-block__item-title">Money Expo<br>Colombia</div><div class="run-block__item-desc">2025</div></div>
+                    <div class="run-block__list-item"><div class="run-block__item-title">Money Expo<br>India</div><div class="run-block__item-desc">2025</div></div>
+                    <div class="run-block__list-item"><div class="run-block__item-title">SVS<br>South Africa</div><div class="run-block__item-desc">2025</div></div>
+                    <div class="run-block__list-item"><div class="run-block__item-title">SVS<br>Bahrain</div><div class="run-block__item-desc">2025</div></div>
+                    <div class="run-block__list-item"><div class="run-block__item-title">Forex Expo<br>Dubai</div><div class="run-block__item-desc">2025</div></div>
+                </div>
+            </section>'+
   '<section class="nx-public-trust" aria-label="Keunggulan NexusTrade">'+
    '<div class="nx-public-trust-item"><svg viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 5-3.4 8.7-8 11-4.6-2.3-8-6-8-11V5l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg><b>Aman &amp;<br>Terpercaya</b></div>'+
    '<div class="nx-public-trust-item"><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z"/></svg><b>Cepat &amp;<br>Stabil</b></div>'+
@@ -2635,7 +2668,7 @@ function publicLandingView(){
    '<div class="nx-public-benefit"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4M11 18h2"/></svg><b>Optimasi<br>Mobile</b></div>'+
    '<div class="nx-public-benefit"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13h3v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 1-2Zm16 0h-3v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-1-2ZM17 20c-1 1-2.5 1.5-5 1.5"/></svg><b>Dukungan<br>Responsif</b></div>'+
   '</section>'+
-  '<footer class="nx-public-footer"><div class="nx-public-footer-wave" aria-hidden="true"></div><a class="nx-public-footer-brand" href="/" aria-label="NEXUS Trade"><span class="nx-public-footer-logo">NE<span>X</span>US</span><small>Trade</small><span class="nx-public-footer-tagline">CONNECTING MARKETS. CREATING VALUE.</span></a><div class="nx-public-footer-copy">NexusTrade merupakan aplikasi sandbox untuk evaluasi fungsional. Posisi Long/Short tidak dikirim ke broker atau bursa. Tidak ada payment gateway, verifikasi rekening otomatis, kustodian, atau integrasi payout eksternal. Persetujuan transaksi hanya memperbarui ledger internal; pembayaran bank eksternal tetap manual.</div><div class="nx-public-footer-bottom"><span>© NEXUS · NexusTrade</span><span>Connecting markets. Creating value.</span></div></footer>'+
+  '<footer class="nx-public-footer"><div class="nx-public-footer-wave" aria-hidden="true"></div><a class="nx-public-footer-brand" href="/" aria-label="NEXUS"><img src="/nexus-wordmark.svg" alt="NEXUS — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621"></a><div class="nx-public-footer-copy">NexusTrade merupakan platform ekosistem aset digital modern, terintegrasi dengan fitur trading, manajemen aset, dan layanan transaksi yang aman serta profesional. Kami berkomitmen menghadirkan pengalaman terbaik, stabil, dan terpercaya bagi setiap pengguna dalam mengelola peluang di pasar digital secara praktis dalam satu ekosistem.</div><div class="nx-public-footer-bottom"><span>© NEXUS · NexusTrade</span><span>Connecting markets. Creating value.</span></div></footer>'+
  '</div>';
 }
 function heroCarouselView(){
