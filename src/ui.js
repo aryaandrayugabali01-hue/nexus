@@ -2230,16 +2230,25 @@ body.user-portal-active #bottom .navbtn{display:flex!important;min-width:0!impor
  .nx-trade-sheet .nx-trade-modal-details{gap:10px!important;padding:13px!important}
 }
 
-/* FINAL USER TRADE + HISTORY LAYOUT: authoritative rules after all legacy styles. */
-body.trade-page-active .main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+/* FINAL USER TRADE + HISTORY LAYOUT: fixed direction dock above the persistent bottom navigation. */
+body.trade-page-active .main{padding-bottom:calc(174px + env(safe-area-inset-bottom))!important}
 body.trade-page-active .nx-trade-page{padding-bottom:0!important}
 body.trade-page-active .nx-trade-action-footer{
- position:relative!important;inset:auto!important;transform:none!important;z-index:auto!important;
- width:100%!important;max-width:none!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:9px!important;margin:12px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;
- background:transparent!important;box-shadow:none!important;backdrop-filter:none!important
+ position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+ bottom:calc(94px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;
+ z-index:79!important;width:min(720px,calc(100% - 26px))!important;max-width:720px!important;
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+ pointer-events:none!important
 }
-body.trade-page-active .nx-trade-action-footer .nx-trade-open{min-height:58px!important;width:100%!important}
+body.trade-page-active .nx-trade-action-footer .nx-trade-open{
+ min-width:0!important;width:100%!important;min-height:58px!important;pointer-events:auto!important
+}
+@media(max-width:760px){
+ body.trade-page-active .main{padding-bottom:calc(164px + env(safe-area-inset-bottom))!important}
+ body.trade-page-active .nx-trade-action-footer{bottom:calc(84px + env(safe-area-inset-bottom))!important;width:calc(100% - 26px)!important}
+}
 body.trade-sheet-open .nx-trade-action-footer{visibility:hidden!important;pointer-events:none!important}
 .nx-trade-sheet-backdrop,.nx-trade-modal-backdrop{
  position:fixed!important;inset:0!important;z-index:20000!important;isolation:isolate!important
@@ -3244,8 +3253,15 @@ function updateTradeMarketElements(){
 function applyAdminTab(){const active=state.adminTab||'dashboard';$$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});const more=$('[data-admin-more-toggle]');if(more)more.classList.toggle('active',!['dashboard','deposits','trading','users'].includes(active));}
 function syncTradeOverlays(){
  const app=$('#app');
- const staleDock=document.querySelector('body > .nx-trade-action-footer[data-trade-dock-root]');
- if(staleDock)staleDock.remove();
+ const inAppDock=app?.querySelector('.nx-trade-action-footer');
+ const externalDock=document.querySelector('body > .nx-trade-action-footer[data-trade-dock-root]');
+ if(inAppDock){
+  if(externalDock&&externalDock!==inAppDock)externalDock.remove();
+  inAppDock.dataset.tradeDockRoot='true';
+  document.body.appendChild(inAppDock);
+ }else if(externalDock){
+  externalDock.remove();
+ }
  ['.nx-trade-sheet-backdrop','.nx-trade-modal-backdrop'].forEach(function(selector){
   const overlay=app?.querySelector(selector);
   const existing=document.querySelector('body > '+selector+'[data-trade-overlay-root]');
