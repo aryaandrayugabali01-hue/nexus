@@ -331,3 +331,15 @@ test('Admin Users replaces internal user ID with last recorded IP and approximat
   assert.match(APP_HTML, /x\.last_city,x\.last_region,x\.last_country/);
   assert.doesNotMatch(APP_HTML, /<th>ID Pengguna<\/th>/);
 });
+
+test('User transaction history renders each transaction as a collapsed accessible accordion', () => {
+  const start = APP_HTML.indexOf('function transactionHistoryRows()');
+  const end = APP_HTML.indexOf('function depositView()', start);
+  assert.ok(start >= 0 && end > start, 'User transaction renderer must exist');
+  const renderer = APP_HTML.slice(start, end);
+  assert.match(renderer, /<details class="nx-history-card">/);
+  assert.match(renderer, /<summary class="nx-history-summary">/);
+  assert.match(renderer, /nx-history-accordion-body/);
+  assert.match(APP_HTML, /\.nx-history-card\[open\] \.nx-history-expand-label i/);
+  assert.match(renderer, /nx-history-summary-foot/);
+});
