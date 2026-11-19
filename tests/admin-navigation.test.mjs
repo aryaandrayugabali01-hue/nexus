@@ -28,8 +28,12 @@ test('Admin navigation uses one horizontal hamburger row without duplicate botto
   assert.ok(APP_HTML.includes('overflow-x:auto!important'));
   assert.ok(!APP_HTML.includes('aria-label="Menu Admin"'));
   assert.ok(!APP_HTML.includes('data-admin-more-toggle'));
+  const linksStart = APP_HTML.indexOf("const links=[['dashboard'");
+  const linksEnd = APP_HTML.indexOf("nx-admin-hamburger-grid", linksStart);
+  assert.ok(linksStart >= 0 && linksEnd > linksStart, 'Admin shared navigation array must exist');
+  const links = APP_HTML.slice(linksStart, linksEnd);
+  for (const tab of tabs) assert.ok(links.includes("['" + tab + "'"), 'missing Admin hamburger item: ' + tab);
   assert.ok(APP_HTML.includes("data-admin-tab=\"'+item[0]+'\""));
-  for (const tab of tabs) assert.ok(APP_HTML.includes('data-admin-panel="' + tab + '"'), 'missing Admin panel: ' + tab);
 });
 
 test('Trade settlement queue refreshes on tab entry and while Admin stays open', () => {
