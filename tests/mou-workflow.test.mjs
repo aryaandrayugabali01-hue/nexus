@@ -47,7 +47,8 @@ test('User receives the luxury document in a signature canvas and can return it 
   assert.ok(APP_HTML.includes('MOU_TEMPLATE_CLIENT_SCRIPT'));
   assert.ok(MOU_TEMPLATE_CLIENT_SCRIPT.includes('canvas.toDataURL'));
   assert.ok(MOU_TEMPLATE_CLIENT_SCRIPT.includes("credentials:'same-origin'"));
-  assert.ok(APP_HTML.includes('nexus-mou-signed'));\n  assert.ok(backend.includes('MOU_TEMPLATE_HTML.replace'));
+  assert.ok(APP_HTML.includes('nexus-mou-signed'));
+  assert.ok(backend.includes('MOU_TEMPLATE_HTML.replace'));
 });
 
 test('Admin menu lists all existing portal sections and the bell is conditional', () => {
