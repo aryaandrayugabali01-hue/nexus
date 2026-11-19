@@ -2181,7 +2181,7 @@ body.owner-portal-active .nx-global-menu-toggle,body.owner-portal-active .nx-glo
 body.owner-portal-active .nx-global-header .topin{grid-template-columns:minmax(0,1fr) auto!important}
 /* User bottom navigation: exactly Home, Trading and Profile. */
 body.user-portal-active #bottom{display:flex!important}
-body.user-portal-active #bottom .bottomin{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body.user-portal-active #bottom .bottomin{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 body.user-portal-active #bottom .navbtn{min-height:58px;padding:7px 4px}
 body.user-portal-active #bottom .navbtn svg{width:21px;height:21px}
 /* Compact transaction rows and strictly constrain coin logos inside each row. */
@@ -2203,7 +2203,7 @@ body.owner-portal-active .nx-global-menu-toggle,
 body.owner-portal-active .nx-global-profile{display:none!important}
 body.owner-portal-active .nx-global-header .topin{grid-template-columns:minmax(0,1fr) auto!important}
 body.user-portal-active #bottom{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
-body.user-portal-active #bottom .bottomin{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body.user-portal-active #bottom .bottomin{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 body.user-portal-active #bottom .navbtn{display:flex!important;min-width:0!important}
 #tx-results .nx-history-card{min-height:0!important}
 #tx-results .nx-history-summary{padding:11px 13px!important}
