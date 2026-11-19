@@ -2640,7 +2640,7 @@ function publicLandingView(){
   '<div class="run-block__list-item"><div class="run-block__item-title">Global Forex<br>Awards</div><div class="run-block__item-desc">2024</div></div>'+
   '<div class="run-block__list-item"><div class="run-block__item-title">Forex Traders<br>Summit Dubai</div><div class="run-block__item-desc">2025</div></div>'+
   '<div class="run-block__list-item"><div class="run-block__item-title">Money Expo<br>Colombia</div><div class="run-block__item-desc">2025</div></div>'+
-  '<div class="run-block__list-item"><div class="nx-public-run-block-title">Money Expo<br>India</div><div class="run-block__item-desc">2025</div></div>'+
+  '<div class="run-block__list-item"><div class="run-block__item-title">Money Expo<br>India</div><div class="run-block__item-desc">2025</div></div>'+
   '<div class="run-block__list-item"><div class="run-block__item-title">SVS<br>South Africa</div><div class="run-block__item-desc">2025</div></div>'+
   '<div class="run-block__list-item"><div class="run-block__item-title">SVS<br>Bahrain</div><div class="run-block__item-desc">2025</div></div>'+
   '<div class="run-block__list-item"><div class="run-block__item-title">Forex Expo<br>Dubai</div><div class="run-block__item-desc">2025</div></div>'+
