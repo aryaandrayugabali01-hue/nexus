@@ -31,7 +31,7 @@ test('Only Admin can dispatch MOU and only its assigned User can submit a PNG si
   assert.match(backend, /path === '\/api\/mous' && method === 'GET'[\s\S]*?requireRole\(user, \['user'\]\)/);
   assert.match(backend, /path\.startsWith\('\/api\/mous\/'\)[\s\S]*?requireRole\(user, \['user'\]\)/);
   assert.match(backend, /signatureDataUrl/);
-  assert.match(backend, /MOU_CONSENT_REQUIRED/);
+  assert.match(backend, /INVALID_MOU_SIGNATURE/);
   assert.match(backend, /MOU_SIGNED/);
   assert.match(backend, /MOU_ADMIN_ACKNOWLEDGED/);
 });
@@ -47,12 +47,12 @@ test('User receives the luxury document in a signature canvas and can return it 
   assert.ok(APP_HTML.includes('MOU_TEMPLATE_CLIENT_SCRIPT'));
   assert.ok(MOU_TEMPLATE_CLIENT_SCRIPT.includes('canvas.toDataURL'));
   assert.ok(MOU_TEMPLATE_CLIENT_SCRIPT.includes("credentials:'same-origin'"));
-  assert.ok(APP_HTML.includes('nexus-mou-signed'));
+  assert.ok(APP_HTML.includes('nexus-mou-signed'));\n  assert.ok(backend.includes('MOU_TEMPLATE_HTML.replace'));
 });
 
 test('Admin menu lists all existing portal sections and the bell is conditional', () => {
   for (const label of ['Dashboard','Pengguna','Deposit','Penarikan','Trading','Saldo','Rekening','Kode Undangan','Audit Log','Dokumen MOU']) assert.ok(APP_HTML.includes(label));
   assert.ok(APP_HTML.includes("pendingItems.length?'has-alert':'"));
   assert.ok(APP_HTML.includes('data-mou-ack'));
-  assert.ok(APP_HTML.includes("m.status='PENDING_SIGNATURE'"));
+  assert.ok(backend.includes("m.status='PENDING_SIGNATURE'"));
 });
