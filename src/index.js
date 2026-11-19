@@ -1087,10 +1087,10 @@ async function routeApi(request, env, ctx) {
       const investorName = String(body.investorName || '').trim().replace(/\\s+/g, ' ');
       const investorPhone = String(body.investorPhone || '').trim().replace(/[()\\s-]/g, '');
       const investorAddress = String(body.investorAddress || '').trim().replace(/\\s+/g, ' ');
-      const amountDigits = String(body.investmentAmount || '').replace(/\\D/g, '');
+      const amountDigits = String(body.investmentAmount || '').replace(/\D/g, '');
       const amountValue = Number(amountDigits);
       const investmentAmount = Number.isSafeInteger(amountValue) && amountValue > 0 ? 'Rp ' + amountValue.toLocaleString('id-ID') : '';
-      const tenorDigits = String(body.tenor || '').replace(/\\D/g, '');
+      const tenorDigits = String(body.tenor || '').replace(/\D/g, '');
       const tenorValue = Number(tenorDigits);
       const tenor = Number.isSafeInteger(tenorValue) && tenorValue >= 1 && tenorValue <= 36500 ? tenorValue + ' hari kalender' : '';
       if (!/^[0-9a-f-]{36}$/i.test(targetId)) return fail('Pilih pengguna yang valid.', 400, 'INVALID_MOU_USER');
@@ -1104,7 +1104,7 @@ async function routeApi(request, env, ctx) {
       const id = uuid(), now = new Date().toISOString();
       const requestedDocumentNumber = String(body.documentNumber || '').trim();
       const documentNumber = requestedDocumentNumber || ('NEX-MOU-' + now.slice(0,10).replace(/-/g,'') + '-' + id.slice(0,6).toUpperCase());
-      if (!/^NEX-MOU-\\d{8}-[A-F0-9]{6}$/.test(documentNumber)) return fail('Nomor dokumen MOU tidak valid.', 400, 'INVALID_MOU_NUMBER');
+      if (!/^NEX-MOU-\d{8}-[A-F0-9]{6}$/.test(documentNumber)) return fail('Nomor dokumen MOU tidak valid.', 400, 'INVALID_MOU_NUMBER');
       const duplicateNumber = await env.DB.prepare('SELECT id FROM mou_documents WHERE document_number=? LIMIT 1').bind(documentNumber).first();
       if (duplicateNumber) return fail('Nomor dokumen sudah digunakan. Silakan buat pratinjau ulang.', 409, 'MOU_NUMBER_EXISTS');
       const templateValues = { DOCUMENT_NUMBER: documentNumber, CREATED_DATE: new Date(now).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).toUpperCase(), INVESTOR_NAME: investorName, INVESTOR_PHONE: investorPhone, INVESTOR_ADDRESS: investorAddress, INVESTMENT_AMOUNT: investmentAmount, TENOR: tenor };
