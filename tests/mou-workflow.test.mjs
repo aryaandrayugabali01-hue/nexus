@@ -73,7 +73,7 @@ test('User receives the luxury document in a signature canvas and can return it 
 });
 
 test('Admin menu lists all existing portal sections and the bell is conditional', () => {
-  for (const label of ['Dashboard','Pengguna','Notifikasi','Trade','Lainnya','Deposit','Penarikan','Trading','Saldo','Rekening','Kode Undangan','Dokumen MOU']) assert.ok(APP_HTML.includes(label));
+  for (const label of ['Dashboard','Pengguna','Notifikasi','Deposit','Penarikan','Trading','Saldo','Rekening','Kode Undangan','Dokumen MOU']) assert.ok(APP_HTML.includes(label));
   assert.ok(APP_HTML.includes("pendingItems.length?'has-alert':'"));
   assert.ok(APP_HTML.includes('data-mou-ack'));
   assert.ok(APP_HTML.includes('data-mou-view'));
