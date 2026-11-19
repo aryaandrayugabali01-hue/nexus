@@ -2988,7 +2988,7 @@ function updateTradeMarketElements(){
   const bookPrice=document.querySelector('.nx-book-last b');if(bookPrice)bookPrice.textContent=price>0?money(price,4):'—';
   updateTradeOpenButton();
 }
-function applyAdminTab(){const active=state.adminTab||'dashboard';$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});const more=$('[data-admin-more-toggle]');if(more)more.classList.toggle('active',!['dashboard','deposits','trading','users'].includes(active));}
+function applyAdminTab(){const active=state.adminTab||'dashboard';$$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});const more=$('[data-admin-more-toggle]');if(more)more.classList.toggle('active',!['dashboard','deposits','trading','users'].includes(active));}
 function syncTradeActionDock(){
  const app=$('#app'),active=document.body.classList.contains('trade-page-active');
  const inApp=app?.querySelector('.nx-trade-action-footer');
