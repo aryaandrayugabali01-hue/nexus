@@ -2087,6 +2087,23 @@ body{width:100%!important;min-width:0!important;max-width:100%!important;overflo
 #app .nx-admin-console [data-admin-panel="trading"] .nx-coin-badge.admin-asset-coin img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
 #app .nx-admin-console .nx-admin-trade-coin .nx-coin-badge.admin-asset-coin{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;flex:0 0 38px!important}
 #app .nx-admin-console .nx-admin-trade-coin .nx-coin-badge.admin-asset-coin img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+/* Final logo sizing guard: every coin mark stays inside its role-specific compact slot */
+.nx-coin-badge{box-sizing:border-box;max-width:48px;max-height:48px;overflow:hidden}
+.nx-coin-badge>img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.nx-coin-badge.owner-asset-coin,.nx-coin-badge.admin-asset-coin{display:inline-flex!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;max-width:22px!important;max-height:22px!important;flex:0 0 22px!important;vertical-align:middle!important}
+.nx-admin-trade-coin .nx-coin-badge.admin-asset-coin{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;flex:0 0 38px!important}
+.nx-token{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;flex:0 0 44px!important}
+.nx-ticker-icon{width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;max-width:17px!important;max-height:17px!important;flex:0 0 17px!important}
+.nx-inline-coin{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;flex:0 0 18px!important}
+.nx-exchange-coin{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important}
+.nx-tx-coin{width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;max-width:22px!important;max-height:22px!important;flex:0 0 22px!important}
+.nx-history-coin{width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;max-width:17px!important;max-height:17px!important;flex:0 0 17px!important}
+.nx-public-brand{width:206px!important;max-width:55vw!important}
+.nx-public-brand img{width:100%!important;max-width:206px!important;max-height:56px!important;object-fit:contain!important}
+.nx-public-footer-brand{width:170px!important;max-width:45vw!important}
+.nx-public-footer-brand img{width:100%!important;max-width:170px!important;max-height:46px!important;object-fit:contain!important}
+.nx-auth-brand img{width:min(68%,270px)!important;max-width:270px!important;max-height:86px!important;object-fit:contain!important}
+.nx-global-brand img{max-width:230px!important;max-height:56px!important;object-fit:contain!important}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
