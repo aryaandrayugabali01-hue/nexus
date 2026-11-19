@@ -1975,7 +1975,114 @@ body.landing-screen .nx-global-header,body.landing-screen #bottom{display:none!i
 @media(prefers-reduced-motion:reduce){
  .nx-public-landing *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
-.nx-admin-users-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.nx-admin-users-table{min-width:980px;width:100%;border-collapse:separate;border-spacing:0;font-size:12px}.nx-admin-users-table th{position:sticky;top:0;background:#142039;color:#c5d4e9;font-size:10px;letter-spacing:.05em;white-space:nowrap}.nx-admin-users-table td{vertical-align:middle;padding:11px 9px;white-space:nowrap}.nx-admin-users-table td:first-child{white-space:normal;min-width:145px}.nx-admin-users-table td small{display:block;margin-top:4px;color:var(--muted);font-size:10px;white-space:normal}.nx-admin-users-table code{font-size:10px;color:#9fb7d9}.nx-admin-users-table button{padding:7px 10px;font-size:10px}</style></head>
+.nx-admin-users-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.nx-admin-users-table{min-width:980px;width:100%;border-collapse:separate;border-spacing:0;font-size:12px}.nx-admin-users-table th{position:sticky;top:0;background:#142039;color:#c5d4e9;font-size:10px;letter-spacing:.05em;white-space:nowrap}.nx-admin-users-table td{vertical-align:middle;padding:11px 9px;white-space:nowrap}.nx-admin-users-table td:first-child{white-space:normal;min-width:145px}.nx-admin-users-table td small{display:block;margin-top:4px;color:var(--muted);font-size:10px;white-space:normal}.nx-admin-users-table code{font-size:10px;color:#9fb7d9}.nx-admin-users-table button{padding:7px 10px;font-size:10px}
+/* Landing refresh: reference ordering, readable logo, supplied hero artwork and black footer */
+body.landing-screen{background:#f7fbff!important;color:#142d46!important}
+body.landing-screen .nx-public-landing{background:#f7fbff;color:#142d46}
+.nx-public-topbar{border-bottom-color:#d8e7f4}
+.nx-public-brand{width:230px}
+.nx-public-brand img{width:100%;height:auto;object-fit:contain}
+.nx-public-links a{color:#526b82}
+.nx-public-links a:hover{color:#0878e8}
+.nx-public-actions .secondary{color:#183650;border-color:#c9dceb;background:#fff}
+.nx-public-actions .primary,.nx-public-btn.primary{background:linear-gradient(110deg,#20cfff 0%,#168bff 74%,#1474ec 100%);color:#072e50;box-shadow:0 10px 24px rgba(22,139,255,.20)}
+.nx-public-btn.secondary{border-color:#c7dced;background:#fff;color:#19364f}
+.nx-public-hero{position:relative;isolation:isolate;align-items:center;gap:25px;padding:66px 0 54px}
+.nx-public-copy{position:relative;z-index:2;min-width:0}
+.nx-public-hero h1{color:#142d46}
+.nx-public-hero h1 span{color:#147ef5}
+.nx-public-lead{color:#637b91}
+.nx-public-eyebrow{color:#168bff}
+.nx-public-eyebrow:before{background:#168bff}
+.nx-public-hero-actions{gap:12px}
+.nx-public-visual{position:relative;min-width:0;min-height:430px;width:100%;background-image:url('/hero/nexus-market-workspace.webp');background-repeat:no-repeat;background-position:center;background-size:contain;filter:drop-shadow(0 16px 25px rgba(27,91,151,.10))}
+.nx-public-visual:before{content:"";position:absolute;z-index:-1;inset:12% 8%;border-radius:50%;background:rgba(33,146,255,.10);filter:blur(40px)}
+.nx-public-quickfacts{display:none!important}
+.run-block{width:100%;overflow:hidden;border-top:1px solid #d9e7f3;border-bottom:1px solid #d9e7f3;background:#fff}
+.run-block__viewport{width:100%;overflow:hidden;padding:19px 0}
+.run-block__list.marquee{display:flex;align-items:center;gap:0;width:max-content;min-width:200%;animation:nx-public-run 32s linear infinite;will-change:transform}
+.run-block:hover .run-block__list.marquee{animation-play-state:paused}
+.run-block__item{display:inline-flex;align-items:center;gap:12px;padding:0 30px;color:#39556e;font-size:12px;font-weight:900;letter-spacing:.12em;white-space:nowrap}
+.run-block__item i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e9f5ff;color:#168bff;font-size:13px;font-style:normal}
+@keyframes nx-public-run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.nx-public-section{padding:67px 0;background:#f7fbff}
+.nx-public-section.dark{background:linear-gradient(115deg,#07111e 0%,#0a1728 58%,#07111e 100%);border-color:#122a44}
+.nx-public-section.dark .nx-public-section-head h2{color:#f5f9ff}
+.nx-public-section.dark .nx-public-section-head p{color:#9fb4ca}
+.nx-public-features{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
+.nx-public-feature{min-height:142px;padding:20px 22px;border:1px solid rgba(109,158,205,.20);border-radius:16px;background:rgba(255,255,255,.035);box-shadow:none}
+.nx-public-feature-no{border-color:rgba(46,161,255,.35);background:rgba(26,139,255,.12);color:#36baff}
+.nx-public-feature h3{color:#f2f7ff}
+.nx-public-feature p{color:#a7b8cb}
+.nx-public-commitment{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:42px}
+.nx-public-network{min-height:255px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #dceafa;border-radius:20px;background:radial-gradient(circle at 50% 50%,#e2f2ff,#f8fbff 72%)}
+.nx-public-network svg{display:block;width:100%;height:auto;max-height:280px}
+.nx-public-commitment-copy>small{color:#168bff;font-size:10px;font-weight:900;letter-spacing:.2em}
+.nx-public-commitment-copy h2{margin:10px 0 12px;color:#142d46;font-size:clamp(27px,3.3vw,38px);line-height:1.12;letter-spacing:-.035em}
+.nx-public-commitment-copy>p{margin:0;color:#647c92;font-size:13px;line-height:1.75}
+.nx-public-trust-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:23px}
+.nx-public-trust-card{padding:15px 13px;border:1px solid #d6e7f5;border-radius:13px;background:#fff;box-shadow:0 8px 20px rgba(33,93,145,.06)}
+.nx-public-trust-card b{display:block;color:#183650;font-size:12px}
+.nx-public-trust-card p{margin:6px 0 0;color:#71879c;font-size:10px;line-height:1.55}
+.nx-public-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.nx-public-step{border-color:#d5e6f5;background:#fff}
+.nx-public-step h3{color:#1b3852}
+.nx-public-step p{color:#667e94}
+.nx-public-cta{border:1px solid rgba(69,161,255,.35);background:linear-gradient(115deg,#137de9 0%,#1059a8 100%);box-shadow:0 20px 42px rgba(13,81,154,.18)}
+.nx-public-cta h2{color:#fff}
+.nx-public-cta p{color:#d6e9ff}
+.nx-public-cta .secondary{background:#f3f8ff;border-color:#d3e6f7;color:#183650}
+.nx-public-footer{padding:42px 0 28px;background:#03070c;border-top:0;color:#f2f7fc}
+.nx-public-footer-top{align-items:center}
+.nx-public-footer-brand{width:190px}
+.nx-public-footer-copy{color:#a9b8c8}
+.nx-public-footer-copy strong{color:#f4f8fc}
+.nx-public-footer-bottom{border-top-color:rgba(177,204,231,.18);color:#8094a9}
+@media(max-width:900px){
+ .nx-public-hero{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);padding:52px 0 42px}
+ .nx-public-visual{min-height:350px}
+ .nx-public-commitment{gap:25px}
+ .nx-public-trust-cards{gap:8px}
+}
+@media(max-width:700px){
+ .nx-public-shell{padding-left:18px;padding-right:18px}
+ .nx-public-topbar{height:78px}
+ .nx-public-brand{width:210px}
+ .nx-public-hero{grid-template-columns:1fr;gap:15px;padding:41px 0 34px}
+ .nx-public-copy{order:1}
+ .nx-public-visual{order:2;min-height:0;aspect-ratio:1.04/1;background-position:center;background-size:contain;margin:0 auto}
+ .nx-public-hero h1{font-size:clamp(35px,8vw,50px)}
+ .nx-public-lead{font-size:14px}
+ .nx-public-proofline{display:none}
+ .run-block__viewport{padding:15px 0}
+ .run-block__item{padding:0 18px;font-size:10px}
+ .nx-public-section{padding:50px 0}
+ .nx-public-features{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .nx-public-feature{min-height:154px;padding:16px}
+ .nx-public-commitment{grid-template-columns:1fr;gap:20px}
+ .nx-public-network{min-height:190px}
+ .nx-public-commitment-copy h2{font-size:31px}
+ .nx-public-cta{flex-direction:column;align-items:flex-start;padding:24px}
+ .nx-public-footer-top{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:420px){
+ .nx-public-shell{padding-left:15px;padding-right:15px}
+ .nx-public-topbar{height:70px}
+ .nx-public-brand{width:180px}
+ .nx-public-actions .secondary{min-height:40px;padding:0 13px}
+ .nx-public-hero{padding-top:34px}
+ .nx-public-hero h1{font-size:35px}
+ .nx-public-hero-actions{grid-template-columns:1fr 1fr}
+ .nx-public-visual{width:100%;aspect-ratio:1.04/1;min-height:0}
+ .nx-public-features{grid-template-columns:1fr}
+ .nx-public-feature{min-height:0}
+ .nx-public-trust-cards{grid-template-columns:1fr}
+ .nx-public-trust-card{padding:14px}
+ .nx-public-cta .nx-public-hero-actions{width:100%}
+ .nx-public-footer-brand{width:165px}
+}
+@media(prefers-reduced-motion:reduce){.run-block__list.marquee{animation:none;transform:none}}
+</style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
  <img class="nx-boot-logo" src="/nexus-wordmark.svg" alt="NEXUS — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621">
@@ -2280,11 +2387,13 @@ function isPublicLandingRoute(){
  return state.portal==='user'&&(path==='/'||path==='/index.html')&&auth!=='login'&&auth!=='register';
 }
 function publicLandingView(){
+ const runItems=[['◈','WALLET MULTI-ASET'],['⌁','INFORMASI PASAR'],['↗','LONG / SHORT'],['▤','RIWAYAT TRANSAKSI'],['◇','NEXUS WORKSPACE']];
+ const runMarkup=runItems.concat(runItems).map(function(item){return '<span class="run-block__item"><i aria-hidden="true">'+item[0]+'</i>'+item[1]+'</span>';}).join('');
  return '<div class="nx-public-landing" id="nx-public-top">'+
   '<div class="nx-public-shell">'+
    '<header class="nx-public-topbar">'+
-    '<a class="nx-public-brand" href="/" aria-label="NEXUS — halaman utama"><img src="/nexus-wordmark.svg" alt="NEXUS — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621"></a>'+
-    '<nav class="nx-public-links" aria-label="Navigasi landing"><a href="#nx-public-features">Keunggulan</a><a href="#nx-public-how">Cara kerja</a><a href="#nx-public-platform">Platform</a></nav>'+
+    '<a class="nx-public-brand" href="/" aria-label="NEXUS — halaman utama"><img src="/nexus-wordmark-dark.svg" alt="NEXUS — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621"></a>'+
+    '<nav class="nx-public-links" aria-label="Navigasi landing"><a href="#nx-public-features">Keunggulan</a><a href="#nx-public-commitment">Komitmen</a><a href="#nx-public-platform">Platform</a></nav>'+
     '<div class="nx-public-actions"><a class="nx-public-btn secondary" href="/?auth=login">Login</a><a class="nx-public-btn primary" href="/?auth=register">Daftar</a></div>'+
    '</header>'+
    '<section class="nx-public-hero" aria-labelledby="nx-public-title">'+
@@ -2293,48 +2402,31 @@ function publicLandingView(){
      '<h1 id="nx-public-title">Ruang kerja aset digital <span>dalam satu ekosistem.</span></h1>'+
      '<p class="nx-public-lead">Pantau informasi pasar, kelola wallet multi-aset, dan jelajahi fitur Long atau Short dalam satu antarmuka yang dirancang responsif untuk ponsel maupun desktop.</p>'+
      '<div class="nx-public-hero-actions"><a class="nx-public-btn primary" href="/?auth=register">Buat Akun <span aria-hidden="true">&nbsp;↗</span></a><a class="nx-public-btn secondary" href="/?auth=login">Masuk ke Akun</a></div>'+
-     '<p class="nx-public-helper">Registrasi menggunakan <b>nomor WhatsApp</b> dan kode undangan yang diberikan. Login menggunakan nomor WhatsApp dan kata sandi.</p>'+
-     '<div class="nx-public-proofline"><span><i></i> Wallet multi-aset</span><span><i></i> Market information</span><span><i></i> Mobile-first</span></div>'+
     '</div>'+
-    '<div class="nx-public-visual" aria-label="Ilustrasi ruang kerja pasar NEXUS">'+
-     '<div class="nx-public-terminal">'+
-      '<div class="nx-public-terminal-head"><div class="nx-public-terminal-title"><img src="/nexus-mark.svg" alt="">NEXUS MARKET WORKSPACE</div><span class="nx-public-terminal-state">MARKET OVERVIEW</span></div>'+
-      '<div class="nx-public-tickers"><div class="nx-public-ticker"><b>PAXG</b><small>Precious metal</small></div><div class="nx-public-ticker"><b>BTC</b><small>Digital asset</small></div><div class="nx-public-ticker"><b>ETH</b><small>Digital asset</small></div><div class="nx-public-ticker"><b>USDT</b><small>Stablecoin</small></div></div>'+
-      '<svg class="nx-public-chart" viewBox="0 0 620 260" role="img" aria-label="Ilustrasi grafik pasar, bukan kuotasi langsung">'+
-       '<defs><linearGradient id="nx-public-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#188bff" stop-opacity=".3"/><stop offset="1" stop-color="#188bff" stop-opacity="0"/></linearGradient></defs>'+
-       '<g stroke="rgba(45,125,210,.15)" stroke-width="1"><path d="M20 45H600M20 95H600M20 145H600M20 195H600M20 245H600"/><path d="M100 20V245M200 20V245M300 20V245M400 20V245M500 20V245"/></g>'+
-       '<path d="M20 207 L55 193 L83 201 L112 170 L142 178 L170 144 L198 155 L230 121 L260 133 L290 105 L320 116 L350 83 L382 99 L410 72 L442 89 L470 61 L500 80 L530 48 L565 63 L600 34 L600 245 L20 245Z" fill="url(#nx-public-fill)"/>'+
-       '<path d="M20 207 L55 193 L83 201 L112 170 L142 178 L170 144 L198 155 L230 121 L260 133 L290 105 L320 116 L350 83 L382 99 L410 72 L442 89 L470 61 L500 80 L530 48 L565 63 L600 34" fill="none" stroke="#1596ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
-       '<circle cx="600" cy="34" r="5" fill="#1596ff" stroke="#e7f5ff" stroke-width="2"/>'+
-      '</svg>'+
-      '<div class="nx-public-terminal-foot"><div><span>WORKSPACE</span><b>Wallet · Market · Trade</b></div><div><span>PLATFORM</span><b>NexusTrade</b></div></div>'+
-     '</div>'+
-     '<div class="nx-public-device" aria-hidden="true"><div class="nx-public-device-screen"><div class="nx-public-device-top"><img src="/nexus-mark.svg" alt="">NEXUS</div><div class="nx-public-device-caption">Market overview</div><svg class="nx-public-device-chart" viewBox="0 0 120 82"><path d="M2 66L17 59L30 63L44 42L58 48L74 25L88 35L103 14L118 20" fill="none" stroke="#22c8ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 66L17 59L30 63L44 42L58 48L74 25L88 35L103 14L118 20V80H2Z" fill="rgba(34,139,255,.13)"/></svg><div class="nx-public-device-foot">PORTFOLIO OVERVIEW</div></div></div>'+
-    '</div>'+
+    '<div class="nx-public-visual" role="img" aria-label="Ilustrasi NexusTrade Market Workspace pada perangkat desktop dan ponsel"></div>'+
    '</section>'+
-   '<section class="nx-public-quickfacts" aria-label="Ringkasan fitur"><div class="nx-public-fact"><b>Multi-aset</b><small>Wallet aset digital dan IDR dalam satu akun.</small></div><div class="nx-public-fact"><b>Informasi pasar</b><small>Ticker dari sumber data pasar yang tersedia.</small></div><div class="nx-public-fact"><b>Long / Short</b><small>Kontrol posisi melalui lingkungan trading sandbox.</small></div><div class="nx-public-fact"><b>Riwayat aktivitas</b><small>Periksa status transaksi dan aktivitas akun.</small></div></section>'+
   '</div>'+
+  '<section class="run-block" aria-label="Ringkasan fitur NexusTrade"><div class="run-block__viewport"><div class="run-block__list marquee">'+runMarkup+'</div></div></section>'+
   '<section class="nx-public-section dark" id="nx-public-features"><div class="nx-public-shell">'+
-   '<div class="nx-public-section-head"><small>FITUR NEXUSTRADE</small><h2>Semua aktivitas tersusun dalam satu ruang kerja.</h2><p>Antarmuka akun, pasar, dan transaksi dirancang agar alur penggunaan lebih mudah dipahami dari layar kecil maupun besar.</p></div>'+
+   '<div class="nx-public-section-head"><small>FITUR NEXUSTRADE</small><h2>Mengapa menggunakan NexusTrade?</h2><p>Satu ruang kerja untuk memantau pasar, mengelola wallet, serta memeriksa aktivitas akun.</p></div>'+
    '<div class="nx-public-features">'+
     '<article class="nx-public-feature"><span class="nx-public-feature-no">01</span><h3>Wallet multi-aset</h3><p>Kelola saldo tersedia dan saldo terkunci untuk aset yang didukung aplikasi.</p></article>'+
-    '<article class="nx-public-feature"><span class="nx-public-feature-no">02</span><h3>Informasi pasar</h3><p>Lihat ticker pasar dari penyedia publik dengan snapshot tervalidasi dan informasi waktu pembaruan.</p></article>'+
-    '<article class="nx-public-feature"><span class="nx-public-feature-no">03</span><h3>Long dan Short</h3><p>Pelajari alur pembukaan posisi serta pengelolaan margin dalam lingkungan sandbox.</p></article>'+
-    '<article class="nx-public-feature"><span class="nx-public-feature-no">04</span><h3>Transaksi terpantau</h3><p>Ajukan deposit atau penarikan dan pantau status peninjauan pada halaman akun.</p></article>'+
-    '<article class="nx-public-feature"><span class="nx-public-feature-no">05</span><h3>Riwayat aktivitas</h3><p>Periksa catatan transaksi, status, dan perubahan yang ditampilkan pada akun.</p></article>'+
-    '<article class="nx-public-feature"><span class="nx-public-feature-no">06</span><h3>Nyaman di ponsel</h3><p>Navigasi, kartu, formulir, dan panel disusun agar menyesuaikan ukuran layar.</p></article>'+
+    '<article class="nx-public-feature"><span class="nx-public-feature-no">02</span><h3>Informasi pasar</h3><p>Pantau ticker aset dengan informasi sumber dan waktu pembaruan.</p></article>'+
+    '<article class="nx-public-feature"><span class="nx-public-feature-no">03</span><h3>Long dan Short</h3><p>Jelajahi kontrol posisi dan pengelolaan margin pada lingkungan trading sandbox.</p></article>'+
+    '<article class="nx-public-feature"><span class="nx-public-feature-no">04</span><h3>Transaksi terpantau</h3><p>Ajukan deposit atau penarikan dan lihat status peninjauan pada halaman akun.</p></article>'+
+    '<article class="nx-public-feature"><span class="nx-public-feature-no">05</span><h3>Riwayat aktivitas</h3><p>Periksa catatan transaksi dan aktivitas akun dari satu halaman.</p></article>'+
+    '<article class="nx-public-feature"><span class="nx-public-feature-no">06</span><h3>Responsif lintas perangkat</h3><p>Navigasi, kartu, dan formulir menyesuaikan layar ponsel maupun desktop.</p></article>'+
    '</div></div></section>'+
-  '<section class="nx-public-section" id="nx-public-how"><div class="nx-public-shell">'+
-   '<div class="nx-public-section-head"><small>MULAI MENGGUNAKAN NEXUS</small><h2>Alur sederhana, informasi tetap jelas.</h2><p>Masuk ke aplikasi melalui langkah akun yang sudah tersedia.</p></div>'+
-   '<div class="nx-public-how">'+
-    '<article class="nx-public-step"><span>LANGKAH 01</span><h3>Buat akun</h3><p>Masukkan nomor WhatsApp, buat kata sandi, lalu gunakan kode undangan yang diberikan.</p></article>'+
-    '<article class="nx-public-step"><span>LANGKAH 02</span><h3>Kelola akun</h3><p>Periksa wallet, informasi pasar, dan halaman profil untuk melihat data akun.</p></article>'+
-    '<article class="nx-public-step"><span>LANGKAH 03</span><h3>Gunakan fitur</h3><p>Jelajahi fitur transaksi dan trading sandbox sesuai aturan yang ditampilkan aplikasi.</p></article>'+
-   '</div></div></section>'+
-  '<section class="nx-public-section" id="nx-public-platform"><div class="nx-public-shell">'+
-   '<div class="nx-public-cta"><div><h2>Mulai dari ruang kerja NexusTrade.</h2><p>Daftar untuk membuat akun baru atau masuk menggunakan akun yang sudah terdaftar.</p></div><div class="nx-public-hero-actions" style="margin:0"><a class="nx-public-btn primary" href="/?auth=register">Buat Akun</a><a class="nx-public-btn secondary" href="/?auth=login">Login</a></div></div>'+
+  '<section class="nx-public-section" id="nx-public-commitment"><div class="nx-public-shell"><div class="nx-public-commitment">'+
+   '<div class="nx-public-network" aria-hidden="true"><svg viewBox="0 0 560 280" fill="none"><g stroke="#9acdf7" stroke-width="1.5" opacity=".75"><path d="M42 96L104 62L156 104L214 65L268 102L326 61L382 104L439 66L511 104"/><path d="M32 171L101 134L160 173L218 137L279 172L337 130L400 173L464 133L529 170"/><path d="M104 62L101 134L104 219M214 65L218 137L215 220M326 61L337 130L337 220M439 66L464 133L462 218"/><path d="M42 96L32 171M156 104L160 173M268 102L279 172M382 104L400 173M511 104L529 170"/></g><g fill="#168bff"><circle cx="42" cy="96" r="6"/><circle cx="104" cy="62" r="6"/><circle cx="156" cy="104" r="6"/><circle cx="214" cy="65" r="6"/><circle cx="268" cy="102" r="6"/><circle cx="326" cy="61" r="6"/><circle cx="382" cy="104" r="6"/><circle cx="439" cy="66" r="6"/><circle cx="511" cy="104" r="6"/><circle cx="32" cy="171" r="6"/><circle cx="101" cy="134" r="6"/><circle cx="160" cy="173" r="6"/><circle cx="218" cy="137" r="6"/><circle cx="279" cy="172" r="6"/><circle cx="337" cy="130" r="6"/><circle cx="400" cy="173" r="6"/><circle cx="464" cy="133" r="6"/><circle cx="529" cy="170" r="6"/></g><g fill="#69c7ff" opacity=".5"><circle cx="104" cy="219" r="11"/><circle cx="215" cy="220" r="11"/><circle cx="337" cy="220" r="11"/><circle cx="462" cy="218" r="11"/></g></svg></div>'+
+   '<div class="nx-public-commitment-copy"><small>NEXUS · KOMITMEN</small><h2>Menciptakan nilai dengan komitmen.</h2><p>NexusTrade menyatukan informasi pasar, pengelolaan aset, dan catatan aktivitas dalam satu alur aplikasi yang mudah diikuti.</p>'+
+    '<div class="nx-public-trust-cards"><article class="nx-public-trust-card"><b>Terstruktur</b><p>Wallet dan aktivitas akun berada dalam satu ruang kerja.</p></article><article class="nx-public-trust-card"><b>Terpantau</b><p>Informasi pasar serta status transaksi dapat diperiksa.</p></article><article class="nx-public-trust-card"><b>Responsif</b><p>Antarmuka menyesuaikan ukuran layar perangkat.</p></article></div>'+
+   '</div></div></div></section>'+
+  '<section class="nx-public-section" id="nx-public-how"><div class="nx-public-shell"><div class="nx-public-section-head"><small>MULAI MENGGUNAKAN NEXUS</small><h2>Alur sederhana, informasi tetap jelas.</h2><p>Masuk ke aplikasi melalui langkah akun yang sudah tersedia.</p></div>'+
+   '<div class="nx-public-how"><article class="nx-public-step"><span>LANGKAH 01</span><h3>Buat akun</h3><p>Lengkapi data pendaftaran untuk membuat akun NexusTrade.</p></article><article class="nx-public-step"><span>LANGKAH 02</span><h3>Kelola akun</h3><p>Periksa wallet, informasi pasar, dan halaman profil untuk melihat data akun.</p></article><article class="nx-public-step"><span>LANGKAH 03</span><h3>Gunakan fitur</h3><p>Jelajahi fitur transaksi dan trading sandbox sesuai aturan yang ditampilkan aplikasi.</p></article></div>'+
   '</div></section>'+
-  '<footer class="nx-public-footer"><div class="nx-public-shell"><div class="nx-public-footer-top"><a class="nx-public-footer-brand" href="/" aria-label="NEXUS"><img src="/nexus-wordmark.svg" alt="NEXUS — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621"></a><div class="nx-public-footer-copy"><strong>Informasi penting:</strong> NexusTrade merupakan aplikasi sandbox untuk evaluasi fungsional. Posisi Long/Short tidak dikirim ke broker atau bursa. Tidak ada payment gateway, verifikasi rekening otomatis, kustodian, atau integrasi payout eksternal yang dikonfigurasi. Persetujuan transaksi pada aplikasi hanya memperbarui ledger internal; pembayaran bank eksternal tetap manual.</div></div><div class="nx-public-footer-bottom"><span>© NEXUS · NexusTrade</span><span>Connecting markets. Creating value.</span></div></div></footer>'+
+  '<section class="nx-public-section" id="nx-public-platform"><div class="nx-public-shell"><div class="nx-public-cta"><div><h2>Mulailah menggunakan platform NexusTrade.</h2><p>Buat akun baru atau masuk menggunakan akun yang sudah terdaftar.</p></div><div class="nx-public-hero-actions" style="margin:0"><a class="nx-public-btn primary" href="/?auth=register">Buat Akun</a><a class="nx-public-btn secondary" href="/?auth=login">Login</a></div></div></div></section>'+
+  '<footer class="nx-public-footer"><div class="nx-public-shell"><div class="nx-public-footer-top"><a class="nx-public-footer-brand" href="/" aria-label="NEXUS"><img src="/nexus-wordmark.svg" alt="NEXUS — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621"></a><div class="nx-public-footer-copy"><strong>Informasi penting:</strong> NexusTrade merupakan aplikasi sandbox untuk evaluasi fungsional. Posisi Long/Short tidak dikirim ke broker atau bursa. Payment gateway, kustodian, dan integrasi payout eksternal belum dikonfigurasi. Persetujuan transaksi pada aplikasi memperbarui ledger internal; pembayaran bank eksternal tetap manual.</div></div><div class="nx-public-footer-bottom"><span>© NEXUS · NexusTrade</span><span>Connecting markets. Creating value.</span></div></div></footer>'+
  '</div>';
 }
 function heroCarouselView(){
