@@ -24,7 +24,7 @@ test('Trade opens with Long and Home instrument entry resets the direction to Lo
   assert.match(APP_HTML, /data-open-trade-side="LONG"/);
   assert.match(APP_HTML, /data-open-trade-side="SHORT"/);
   assert.match(APP_HTML, /state\.side=b\.getAttribute\('data-open-trade-side'\)/);
-  assert.match(APP_HTML, /tradeQuantity:''/);
+  assert.match(APP_HTML, /tradeQuantity:'0\\.01'/);
 });
 
 test('Trade inputs normalize decimal comma/dot and cap precision at eight decimals', () => {
