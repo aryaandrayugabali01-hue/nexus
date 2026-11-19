@@ -66,7 +66,7 @@ test('mobile bottom navigation stays above the fixed Trade footer and has usable
 });
 
 test('final Trade redesign keeps market, leverage, quantity, margin, and modal contracts', () => {
-  assert.ok(APP_HTML.includes("const assets=[['PAXG','Gold (PAXG)'],['BTC','Bitcoin'],['ETH','Ethereum'],['GOLD','Gold · PAXG proxy']]"));
+  assert.ok(APP_HTML.includes("const assets=[['PAXG','Paxos Gold'],['BTC','Bitcoin'],['ETH','Ethereum'],['BNB','BNB'],['SOL','Solana'],['XRP','XRP'],['GOLD','Gold · PAXG proxy']]"));
   assert.ok(APP_HTML.includes("data-trade-symbol=\"'+item[0]+'\""));
   for (const period of ['1m','5m','15m','1H','4H','1D']) assert.ok(APP_HTML.includes("data-trade-period=\"'+p+'\""));
   for (const multiplier of [5,10,20,40,80,160]) assert.ok(APP_HTML.includes("data-trade-multiplier=\"'+v+'\""));
@@ -167,7 +167,7 @@ test('Trade blocks new submissions during quote refresh, stale data and market e
 });
 
 test('Trade order book preserves BTC and ETH quantity precision and rejects unknown lot sizes', () => {
-  assert.ok(APP_HTML.includes("function tradeTanganSize(symbol){return ({PAXG:0.20,BTC:0.001,ETH:0.01,GOLD:0.01})[symbol]||0}"));
+  assert.ok(APP_HTML.includes("function tradeTanganSize(symbol){return ({PAXG:0.20,BTC:0.001,ETH:0.01,BNB:0.01,SOL:0.1,XRP:10,GOLD:0.01})[symbol]||0}"));
   assert.ok(APP_HTML.includes("function tradeOrderQtyDigits(symbol){return symbol==='BTC'?8:symbol==='ETH'?6:4}"));
   assert.ok(APP_HTML.includes("money(x.qty,tradeOrderQtyDigits(state.symbol))"));
   assert.ok(APP_HTML.includes("money(row.qty,tradeOrderQtyDigits(state.symbol))"));
