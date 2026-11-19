@@ -15,7 +15,7 @@ test('generated browser application script parses before deployment', () => {
   catch (error) {
     console.error('SCRIPT CLOSE INDEX', contentEnd, 'LAST CLOSE', APP_HTML.lastIndexOf('</script>'));
     console.error('ERROR STACK', error.stack);
-    console.error('REGEX CANDIDATES', [...browserSource.matchAll(/\\/([^\\/\\n]|\\\\.)+\\/[a-z]*/g)].map(match => match[0]).join(' | '));
+    console.error('REGEX LINES', browserSource.split(String.fromCharCode(10)).filter(line => line.includes('replace(/') || line.includes('match(/') || line.includes('test(/')).join(String.fromCharCode(10)));
     throw error;
   }
 });
