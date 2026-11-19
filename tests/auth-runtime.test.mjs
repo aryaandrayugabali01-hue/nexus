@@ -5,7 +5,7 @@ import app from '../src/index.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
-const INVITE = 'nexusline';
+const INVITE = 'nexuslive';
 const INVITE_HASH = createHash('sha256').update(INVITE).digest('base64');
 const SECOND_INVITE = 'inexus';
 const SECOND_INVITE_HASH = createHash('sha256').update(SECOND_INVITE).digest('base64');
@@ -208,11 +208,11 @@ test('registration creates an account, wallet, ledger, session, and a reusable l
   assert.equal(DB.sessions.length, 2);
 });
 
-test('only nexusline and inexus are accepted after case and whitespace normalisation', async () => {
+test('only inexus and nexuslive are accepted after case and whitespace normalisation', async () => {
   const DB = new FakeD1();
   const env = { DB };
   const first = await app.fetch(request('/api/auth/register', {
-    phone:'081234567890', password:'NexusTest!2026', inviteCode:' NEXUSLINE '
+    phone:'081234567890', password:'NexusTest!2026', inviteCode:' NEXUSLIVE '
   }), env, {});
   assert.equal(first.status, 201);
   const second = await app.fetch(request('/api/auth/register', {
@@ -223,8 +223,14 @@ test('only nexusline and inexus are accepted after case and whitespace normalisa
   assert.equal(DB.users.length, 2);
   assert.equal(DB.wallets.length, 12);
 
+  const revoked = await app.fetch(request('/api/auth/register', {
+    phone:'081234567892', password:'NexusTest!2026', inviteCode:' NEXUSLINE '
+  }), env, {});
+  assert.equal(revoked.status, 403);
+  assert.equal((await revoked.json()).error.code, 'INVALID_INVITE_CODE');
+
   const legacy = await app.fetch(request('/api/auth/register', {
-    phone:'081234567892', password:'NexusTest!2026', inviteCode:LEGACY_INVITE
+    phone:'081234567893', password:'NexusTest!2026', inviteCode:LEGACY_INVITE
   }), env, {});
   assert.equal(legacy.status, 403);
   assert.equal((await legacy.json()).error.code, 'INVALID_INVITE_CODE');
@@ -291,7 +297,7 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   const listed = await app.fetch(request('/api/admin/invites', undefined, { Cookie:adminCookie }), env, {});
   assert.equal(listed.status, 200);
   const listBody = await listed.json();
-  assert.deepEqual(listBody.allowedCodes, ['nexusline', 'inexus']);
+  assert.deepEqual(listBody.allowedCodes, ['inexus', 'nexuslive']);
   assert.equal(listBody.invitationManagementLocked, true);
   assert.equal(listBody.invites.length, 0);
   assert.equal(JSON.stringify(listBody).includes('code_hash'), false);

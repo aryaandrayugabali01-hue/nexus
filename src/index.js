@@ -2,7 +2,7 @@ import { APP_HTML } from './ui.js';
 import { getLiveMarketSnapshot, getLiveTradeMarketData } from './market-data.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
-const INVITE_CODE_WHITELIST = Object.freeze(['nexusline', 'inexus']);
+const INVITE_CODE_WHITELIST = Object.freeze(['inexus', 'nexuslive']);
 const INVITE_CODE_SET = new Set(INVITE_CODE_WHITELIST);
 const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);
 const SHARIA_EXCHANGE_RATES_IDR = Object.freeze({ HT: 13000 });
@@ -408,7 +408,7 @@ async function routeApi(request, env, ctx) {
     if (!/^0[0-9]{9,15}$/.test(phone)) return fail('Format nomor WhatsApp tidak valid. Gunakan nomor aktif dengan kode negara Indonesia atau awalan 08.');
     if (password.length < 6 || password.length > 128) return fail('Password harus terdiri dari 6 sampai 128 karakter.');
     if (!inviteCode) return fail('Kode undangan wajib diisi.');
-    if (!INVITE_CODE_SET.has(inviteCode)) return fail('Kode undangan tidak tersedia. Gunakan nexusline atau inexus.', 403, 'INVALID_INVITE_CODE');
+    if (!INVITE_CODE_SET.has(inviteCode)) return fail('Kode undangan tidak tersedia. Gunakan inexus atau nexuslive.', 403, 'INVALID_INVITE_CODE');
     const inviteHash = await digest(inviteCode);
     const invitation = await env.DB.prepare('SELECT code_hash FROM invite_codes WHERE code_hash=? AND is_active=1 LIMIT 1').bind(inviteHash).first();
     if (!invitation) return fail('Kode undangan tidak terdaftar atau sudah tidak aktif.', 403, 'INVALID_INVITE_CODE');
@@ -1243,7 +1243,7 @@ async function routeApi(request, env, ctx) {
     }
     if (path === '/api/admin/invites' && method === 'POST') {
       requireRole(user, ['admin']);
-      return fail('Pembuatan kode undangan dikunci. Hanya nexusline dan inexus yang berlaku.', 403, 'INVITATION_WHITELIST_LOCKED');
+      return fail('Pembuatan kode undangan dikunci. Hanya inexus dan nexuslive yang berlaku.', 403, 'INVITATION_WHITELIST_LOCKED');
     }
     if(path==='/api/owner/system'&&method==='GET'){requireRole(user,['owner']);const x=await env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM system_control WHERE singleton_id=1').first();return json({ok:true,system:{paused:Number(x?.is_paused||0)===1,reason:x?.reason||'',updatedBy:x?.updated_by||null,updatedAt:x?.updated_at||null}});}
     if(path==='/api/owner/system'&&method==='POST'){requireRole(user,['owner']);const body=await readJson(request);const paused=body.paused===true||String(body.paused||'').toLowerCase()==='true';const reason=String(body.reason||'').trim().slice(0,180);if(paused&&reason.length<5)return fail('Alasan pause minimal 5 karakter.',400,'PAUSE_REASON_REQUIRED');const now=new Date().toISOString();const old=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();await env.DB.prepare('UPDATE system_control SET is_paused=?,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1').bind(paused?1:0,paused?reason:'',user.id,now).run();await audit(env,user,paused?'SYSTEM_PAUSED':'SYSTEM_RESUMED','SYSTEM','1',{previousPaused:Number(old?.is_paused||0)===1,paused,reason:paused?reason:''},request);return json({ok:true,system:{paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now}});}

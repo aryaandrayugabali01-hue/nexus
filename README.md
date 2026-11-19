@@ -40,7 +40,7 @@ This is for functional evaluation, not real-money trading or payments.
 - Ledger: fixed-point integer amounts with 8 decimal places for crypto/stablecoin assets; IDR is stored as whole rupiah, append-only triggers
 - Mutations: mandatory `Idempotency-Key`, payload hash binding, replay protection
 - Trading: server-side sandbox P&L and Admin settlement, with fixed leverage choices of 5x, 10x, 20x, 40x, 80x and 160x. The exact selected multiplier is stored in `positions.multiplier_x`; the legacy integer `leverage` field remains capped for schema compatibility.
-- Registration invitations: only `nexusline` and `inexus` are accepted for new registrations after trim/lowercase normalization. Historic invitation rows and usage counts remain available for audit, while new code creation/reactivation is blocked by Worker validation and D1 triggers.
+- Registration invitations: only `inexus` and `nexuslive` are accepted for new registrations after trim/lowercase normalization. Historic invitation rows and usage counts remain available for audit, while new code creation/reactivation is blocked by Worker validation and D1 triggers.
 - UI: responsive mobile-first Home, Transaksi, Trade, Profile navigation
 
 The readable modules `src/index.js` and `src/ui.js` are the canonical source. `npm run source:pack` regenerates the compressed distribution snapshots in `src/*.js.gz.b64` before tests, local development, CI packaging and deployment, so an older bundle can never overwrite a newer source fix. The ZIP distribution includes both readable source modules and the restore bundles.
