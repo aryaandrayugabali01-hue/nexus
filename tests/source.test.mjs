@@ -412,12 +412,12 @@ test('Trade settlement remains Admin-only and transaction history returns 50 lat
 });
 
 
-test('Trade server enforces the fixed six leverage values and rejects a changed confirmation quote', () => {
+test('Trade server enforces fixed leverage and bounded live quote drift', () => {
   assert.match(worker, /multiplierText/);
   assert.ok(worker.includes('const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);'));
   assert.ok(worker.includes("test(multiplierText)"));
-  assert.ok(worker.includes("expectedPrice"));
-  assert.ok(worker.includes("expectedMargin"));
+  assert.ok(worker.includes("const hasExpectedQuote = body.expectedPrice !== undefined || body.expectedMargin !== undefined;"));
+  assert.ok(worker.includes("isTradeQuoteWithinTolerance(expectedPrice, expectedMargin, market.price, margin)"));
   assert.ok(worker.includes("TRADE_QUOTE_CHANGED"));
   assert.ok(APP_HTML.includes("payload.expectedPrice=price;payload.expectedMargin=estimate"));
 });
