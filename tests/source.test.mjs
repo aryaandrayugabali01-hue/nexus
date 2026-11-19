@@ -273,38 +273,45 @@ test('trade opening follows ShariaEarn hands, multiplier and live market contrac
   assert.match(APP_HTML, /data-open-trade-side/);
 });
 
-test('Hero carousel uses four image-backed slides and accessible mobile controls', async () => {
+test('Hero carousel uses the four optimized WebP assets with one matching frame', async () => {
   const files = [
-    '../public/hero/market-connectivity.svg',
-    '../public/hero/data-protection.svg',
-    '../public/hero/alternative-transactions.svg',
-    '../public/hero/expert-support.svg'
+    '../public/hero/01-data-protection.webp',
+    '../public/hero/02-alternative-transactions.webp',
+    '../public/hero/03-expert-support.webp',
+    '../public/hero/04-market-connectivity.webp'
   ];
   for (const file of files) {
-    const svg = await readFile(new URL(file, import.meta.url), 'utf8');
-    assert.match(svg, /^<svg[\s\S]*<\/svg>$/);
-    assert.match(svg, /viewBox="0 0 760 440"/);
-    assert.match(svg, /<title/);
-    assert.match(svg, /<desc/);
-    assert.match(svg, /<linearGradient/);
-    assert.match(svg, /<filter/);
-    assert.match(svg, /<path/);
-    assert.doesNotMatch(svg, /NEXUS|#23c4cb|#1fa544|#e40035/i);
+    const webp = await readFile(new URL(file, import.meta.url));
+    assert.equal(webp.subarray(0, 4).toString('ascii'), 'RIFF');
+    assert.equal(webp.subarray(8, 12).toString('ascii'), 'WEBP');
+    assert.ok(webp.byteLength < 100_000, 'each optimized Hero image must remain below 100 KB');
   }
   assert.match(APP_HTML, /HERO_SLIDES=\[/);
-  assert.equal((APP_HTML.match(/name:'(?:Market Connectivity|Data Protection|Alternative Transactions|Expert Support)'/g)||[]).length,4);
-  assert.match(APP_HTML, /nx-hero-track/);
-  assert.match(APP_HTML, /scroll-snap-type:x mandatory/);
-  assert.match(APP_HTML, /window\.setInterval\(function\(\){heroGoTo/);
-  assert.match(APP_HTML, /prefers-reduced-motion: reduce/);
-  assert.match(APP_HTML, /id="nx-hero-carousel"/);
-  assert.match(APP_HTML, /\.nx-hero-art\{position:absolute/);
-  assert.match(APP_HTML, /object-fit:cover/);
+  for (const image of [
+    '/hero/01-data-protection.webp',
+    '/hero/02-alternative-transactions.webp',
+    '/hero/03-expert-support.webp',
+    '/hero/04-market-connectivity.webp'
+  ]) assert.ok(APP_HTML.includes("image:'" + image + "'"));
   const heroStart = APP_HTML.indexOf('function heroCarouselView(){');
   const heroEnd = APP_HTML.indexOf('\nfunction heroReducedMotion', heroStart);
   const heroView = APP_HTML.slice(heroStart, heroEnd);
-  assert.match(heroView, /class="nx-hero-art" aria-hidden="true"/);
-  assert.doesNotMatch(heroView, /nexus-mark\.svg|nx-hero-brandline/);
+  assert.ok(heroStart >= 0 && heroEnd > heroStart);
+  assert.doesNotMatch(heroView, /nx-hero-copy|GESER UNTUK MELIHAT/);
+  assert.match(heroView, /class="nx-hero-indicators"/);
+  assert.match(heroView, /data-hero-go=/);
+  assert.match(heroView, /decoding="async"/);
+  assert.match(APP_HTML, /nx-hero-track/);
+  assert.match(APP_HTML, /scroll-snap-type:x mandatory/);
+  assert.match(APP_HTML, /window\.setInterval\(function\(\)\{heroGoTo/);
+  assert.match(APP_HTML, /prefers-reduced-motion: reduce/);
+  assert.match(APP_HTML, /id="nx-hero-carousel"/);
+  assert.match(APP_HTML, /\.nx-hero-slide\{[^}]*aspect-ratio:1200\/896/);
+  assert.match(APP_HTML, /\.nx-hero-art\{position:absolute/);
+  assert.match(APP_HTML, /\.nx-hero-art:after\{display:none/);
+  assert.match(APP_HTML, /\.nx-hero-art img\{[^}]*object-fit:cover;[^}]*opacity:1;[^}]*filter:none/);
+  assert.match(APP_HTML, /\.nx-hero-controls\{position:absolute/);
+  assert.match(APP_HTML, /\.nx-hero-controls>span\{display:none/);
 });
 
 test('Owner transaction IP lookups have a supporting audit entity index', () => {
