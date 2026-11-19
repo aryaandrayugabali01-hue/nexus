@@ -849,6 +849,10 @@ async function routeApi(request, env, ctx) {
       const result = { ok: true, id, symbol, side, hands: formatUnits(handsUnits), tanganSize: tanganSizes[symbol],
         multiplier, margin: formatUnits(marginUnits), quantity: formatUnits(quantityUnits), entryPrice: market.price,
         marketSource: market.source, marketUpdatedAt: market.updatedAt, fee: formatUnits(feeUnits), status: 'OPEN', mode: 'SANDBOX' };
+      const auditDetails = { symbol, side, hands: formatUnits(handsUnits), tanganSize: tanganSizes[symbol],
+        multiplier, margin: formatUnits(marginUnits), quantity: formatUnits(quantityUnits),
+        entryPrice: market.price, marketSource: market.source, marketUpdatedAt: market.updatedAt, mode: 'SANDBOX',
+        request: auditRequestContext(request) };
       const batch = await env.DB.batch([
         env.DB.prepare("UPDATE wallets SET available_units=available_units-?,locked_units=locked_units+?,updated_at=? WHERE user_id=? AND asset='USDT' AND available_units>=? AND available_units>=? AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation='trade-open' AND idempotency_key=? AND status='PROCESSING')")
           .bind(marginUnits, marginUnits, now, user.id, marginUnits, 500000000, user.id, ticket.key),
