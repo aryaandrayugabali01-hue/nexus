@@ -286,7 +286,7 @@ test('Admin restores the mobile bottom navigation and exposes secondary portal m
   for (const tab of ['withdrawals','wallet','accounts','invites','mou']) {
     assert.ok(APP_HTML.includes("['"+tab+"'"));
   }
-  assert.ok(APP_HTML.includes("data-admin-tab=\\"'+item[0]+'\\""));
+  assert.ok(APP_HTML.includes('data-admin-tab="'+item[0]+'"'));
   assert.match(APP_HTML, /data-admin-more-toggle/);
   assert.match(APP_HTML, /id="nx-admin-more-menu"/);
 });
