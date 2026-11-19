@@ -36,7 +36,7 @@ test('All role and context coin marks have explicit compact dimensions and conta
     assert.ok(APP_HTML.includes(rule), 'Missing compact logo rule: ' + rule);
   }
   for (const rule of [
-    '.nx-coin-badge.owner-asset-coin,.nx-coin-badge.admin-asset-coin{width:22px!important',
+    '.nx-coin-badge.owner-asset-coin,.nx-coin-badge.admin-asset-coin{display:inline-flex!important;width:22px!important',
     '.nx-admin-trade-coin .nx-coin-badge.admin-asset-coin{width:38px!important',
     '.nx-coin-badge>img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain',
     '.nx-public-brand img{width:100%!important;max-width:206px!important;max-height:56px!important',
