@@ -297,7 +297,7 @@ test('Admin settlement form explains the existing profit and loss limits and sta
   assert.match(APP_HTML, /Kerugian maksimum/);
   assert.match(APP_HTML, /Kerugian maksimum.*Tidak dibatasi sistem/);
   assert.ok(!APP_HTML.includes("min=\"-'+maxLoss+'\""));
-  assert.match(APP_HTML, /Profit dan kerugian tidak memiliki batas maksimum yang ditetapkan sistem/);
+  assert.match(APP_HTML, /Tidak ada batas nominal tetap/);
   assert.doesNotMatch(worker, /LOSS_EXCEEDS_MARGIN/);
   assert.match(APP_HTML, /nx-admin-trade-coin/);
   assert.match(APP_HTML, /nx-admin-settlement-limits/);
