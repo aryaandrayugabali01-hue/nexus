@@ -652,7 +652,7 @@ async function routeApi(request, env, ctx) {
       env.DB.prepare(`SELECT id,title,body,type,reference_type,reference_id,is_read,created_at,read_at
         FROM user_notifications WHERE user_id=? AND (?=0 OR is_read=0)
         ORDER BY created_at DESC LIMIT ?`).bind(user.id, unreadOnly ? 1 : 0, rawLimit).all(),
-      env.DB.prepare('SELECT COUNT(*) AS unread_count FROM user_notifications WHERE user_id=? AND is_read=0').bind(user.id).first()
+      env.DB.prepare(\`SELECT COUNT(*) AS unread_count FROM user_notifications n WHERE n.user_id=? AND (n.is_read=0 OR (n.reference_type='MOU' AND EXISTS (SELECT 1 FROM mou_documents m WHERE m.id=n.reference_id AND m.status='PENDING_SIGNATURE')))\`).bind(user.id).first()
     ]);
     return json({ ok: true, items: (rows.results || []).map(row => ({ ...row, is_read: Number(row.is_read) === 1 })),
       unreadCount: Number(unread?.unread_count || 0) });
