@@ -320,17 +320,27 @@ async function controlLogin(request, env, role) {
         { username: env.ADMIN_USERNAME2, password: env.ADMIN_PASSWORD2 }
       ];
   const credentials = configured.filter(item => item.username && item.password);
-  if (!credentials.length) return fail(role === 'owner' ? 'Akun Owner belum dikonfigurasi di Cloudflare Secrets.' : 'Akun Admin belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
+  if (role === 'owner' && !credentials.length) return fail('Akun Owner belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const limiterKey = ('control-login:' + role + ':' + ip).slice(0, 220);
   if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   const body = await readJson(request);
-  const username = String(body.username || '');
+  const username = String(body.username || '').trim();
   const password = String(body.password || '');
-  const matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
+  let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
+  let account = null;
+  if (!matched && role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
+    const fingerprint = await digest('managed-admin:' + username.toLowerCase());
+    const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.nexustrade.invalid';
+    const managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
+    if (managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
+      account = managed;
+      matched = true;
+    }
+  }
   await rateLimitAuth(env, limiterKey, matched);
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
-  const account = await ensureControlUser(env, role, username);
+  if (!account) account = await ensureControlUser(env, role, username);
   const maxAge = role === 'owner' ? 4 * 60 * 60 : 2 * 60 * 60;
   const cookieName = role === 'owner' ? 'nexus_owner_session' : 'nexus_admin_session';
   const token = await sessionForUser(env, account.id, maxAge);
@@ -1245,6 +1255,43 @@ async function routeApi(request, env, ctx) {
     if (path === '/api/admin/invites' && method === 'POST') {
       requireRole(user, ['admin']);
       return fail('Pembuatan kode undangan dikunci. Hanya inexus dan nexuslive yang berlaku.', 403, 'INVITATION_WHITELIST_LOCKED');
+    }
+    if(path==='/api/owner/admins'&&method==='GET'){
+      requireRole(user,['owner']);
+      const rows=await env.DB.prepare("SELECT id,display_name,status,created_at,email FROM users WHERE role='admin' ORDER BY created_at DESC").all();
+      return json({ok:true,admins:rows.results||[]});
+    }
+    if(path==='/api/owner/admins'&&method==='POST'){
+      requireRole(user,['owner']);
+      const body=await readJson(request);
+      const username=String(body.username||'').trim();
+      const password=String(body.password||'');
+      if(!/^[a-zA-Z0-9_.-]{3,40}$/.test(username))return fail('ID Admin harus 3–40 karakter dan hanya berisi huruf, angka, titik, garis bawah, atau tanda hubung.',400,'INVALID_ADMIN_ID');
+      if(password.length<10||password.length>128)return fail('Password Admin harus 10–128 karakter.',400,'INVALID_ADMIN_PASSWORD');
+      const fingerprint=await digest('managed-admin:'+username.toLowerCase());
+      const email='managed-admin-'+fingerprint.replace(/[^a-z0-9]/gi,'').toLowerCase().slice(0,24)+'@internal.nexustrade.invalid';
+      const existing=await env.DB.prepare('SELECT id FROM users WHERE email=? LIMIT 1').bind(email).first();
+      if(existing)return fail('ID Admin sudah pernah digunakan.',409,'ADMIN_ID_EXISTS');
+      const id=uuid(),passwordHash=await hashPassword(password),now=new Date().toISOString();
+      await env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,role,status,created_at,updated_at) VALUES(?,?,?,?,'admin','ACTIVE',?,?)").bind(id,email,username,passwordHash,now,now).run();
+      await audit(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,{username},request);
+      return json({ok:true,admin:{id,username,status:'ACTIVE',createdAt:now}},201);
+    }
+    const ownerAdminDelete=path.match(/^\\/api\\/owner\\/admins\\/([0-9a-f-]+)$/i);
+    if(ownerAdminDelete&&method==='DELETE'){
+      requireRole(user,['owner']);
+      const target=await env.DB.prepare("SELECT id,display_name,status,role FROM users WHERE id=? LIMIT 1").bind(ownerAdminDelete[1]).first();
+      if(!target||target.role!=='admin')return fail('Akun Admin tidak ditemukan.',404,'ADMIN_NOT_FOUND');
+      if(target.status==='CLOSED')return fail('Akun Admin sudah dinonaktifkan.',409,'ADMIN_ALREADY_DISABLED');
+      const active=await env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").first();
+      if(Number(active?.count||0)<=1)return fail('Minimal satu akun Admin aktif harus dipertahankan.',409,'LAST_ACTIVE_ADMIN');
+      const now=new Date().toISOString();
+      await env.DB.batch([
+        env.DB.prepare("UPDATE users SET status='CLOSED',updated_at=? WHERE id=? AND role='admin'").bind(now,target.id),
+        env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(target.id)
+      ]);
+      await audit(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT',target.id,{username:target.display_name},request);
+      return json({ok:true,admin:{id:target.id,status:'CLOSED'}});
     }
     if(path==='/api/owner/system'&&method==='GET'){requireRole(user,['owner']);const x=await env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM system_control WHERE singleton_id=1').first();return json({ok:true,system:{paused:Number(x?.is_paused||0)===1,reason:x?.reason||'',updatedBy:x?.updated_by||null,updatedAt:x?.updated_at||null}});}
     if(path==='/api/owner/system'&&method==='POST'){requireRole(user,['owner']);const body=await readJson(request);const paused=body.paused===true||String(body.paused||'').toLowerCase()==='true';const reason=String(body.reason||'').trim().slice(0,180);if(paused&&reason.length<5)return fail('Alasan pause minimal 5 karakter.',400,'PAUSE_REASON_REQUIRED');const now=new Date().toISOString();const old=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();await env.DB.prepare('UPDATE system_control SET is_paused=?,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1').bind(paused?1:0,paused?reason:'',user.id,now).run();await audit(env,user,paused?'SYSTEM_PAUSED':'SYSTEM_RESUMED','SYSTEM','1',{previousPaused:Number(old?.is_paused||0)===1,paused,reason:paused?reason:''},request);return json({ok:true,system:{paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now}});}
