@@ -1084,9 +1084,9 @@ async function routeApi(request, env, ctx) {
       requireRole(user, ['admin']);
       const body = await readJson(request);
       const targetId = String(body.userId || '').trim();
-      const investorName = String(body.investorName || '').trim().replace(/\\s+/g, ' ');
-      const investorPhone = String(body.investorPhone || '').trim().replace(/[()\\s-]/g, '');
-      const investorAddress = String(body.investorAddress || '').trim().replace(/\\s+/g, ' ');
+      const investorName = String(body.investorName || '').trim().replace(/\s+/g, ' ');
+      const investorPhone = String(body.investorPhone || '').trim().replace(/[()\s-]/g, '');
+      const investorAddress = String(body.investorAddress || '').trim().replace(/\s+/g, ' ');
       const amountDigits = String(body.investmentAmount || '').replace(/\D/g, '');
       const amountValue = Number(amountDigits);
       const investmentAmount = Number.isSafeInteger(amountValue) && amountValue > 0 ? 'Rp ' + amountValue.toLocaleString('id-ID') : '';
