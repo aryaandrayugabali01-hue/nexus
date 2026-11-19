@@ -5,8 +5,9 @@ import { APP_HTML } from '../src/ui.js';
 test('Owner console is split into Home, Transaksi, Kelola Admin and Kontrol Sistem', () => {
   const tabs = ['home','transactions','admins','system'];
   assert.ok(APP_HTML.includes("ownerNav=[['home','⌂','Home'],['transactions','⇄','Transaksi'],['admins','♙','Kelola Admin'],['system','⚙','Kontrol Sistem']]"));
-  assert.ok(APP_HTML.includes("data-owner-tab=\"'+item[0]+'\""), 'Owner nav data binding is missing');
-  assert.ok(APP_HTML.includes("data-owner-panel=\"'+name+'\""), 'Owner panel data binding is missing');
+  const quote = String.fromCharCode(39);
+  assert.ok(APP_HTML.includes('data-owner-tab="' + quote + '+item[0]+' + quote + '"'), 'Owner nav data binding is missing');
+  assert.ok(APP_HTML.includes('data-owner-panel="' + quote + '+name+' + quote + '"'), 'Owner panel data binding is missing');
   for (const tab of tabs) assert.ok(APP_HTML.includes("'"+tab+"'"), 'missing Owner tab state: '+tab);
   assert.match(APP_HTML, /class="owner-bottom-nav"/);
   assert.match(APP_HTML, /owner-home-cards/);
