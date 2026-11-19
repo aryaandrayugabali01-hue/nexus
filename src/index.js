@@ -1,6 +1,7 @@
 import { APP_HTML } from './ui.js';
 import { MOU_TEMPLATE_HTML } from './mou-template.js';
 import { getLiveMarketSnapshot, getLiveTradeMarketData } from './market-data.js';
+import { isTradeQuoteWithinTolerance } from './trade-quote.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
 const INVITE_CODE_WHITELIST = Object.freeze(['inexus', 'nexuslive']);
@@ -829,10 +830,10 @@ async function routeApi(request, env, ctx) {
       const margin = Math.round((quantity * market.price / multiplier + Number.EPSILON) * 10000) / 10000;
       const expectedPrice = Number(body.expectedPrice);
       const expectedMargin = Number(body.expectedMargin);
-      if (Number.isFinite(expectedPrice) && expectedPrice > 0 && Number.isFinite(expectedMargin) && expectedMargin > 0 &&
-          (Math.round(expectedPrice * 10000) !== Math.round(market.price * 10000) || Math.round(expectedMargin * 10000) !== Math.round(margin * 10000))) {
+      const hasExpectedQuote = body.expectedPrice !== undefined || body.expectedMargin !== undefined;
+      if (hasExpectedQuote && !isTradeQuoteWithinTolerance(expectedPrice, expectedMargin, market.price, margin)) {
         await releaseIdempotency(env, user.id, ticket);
-        return fail('Harga pasar atau estimasi margin berubah. Periksa harga terbaru dan konfirmasikan kembali.', 409, 'TRADE_QUOTE_CHANGED');
+        return fail('Harga bergerak lebih dari batas toleransi 0,25% dari konfirmasi. Periksa harga terbaru dan konfirmasikan kembali.', 409, 'TRADE_QUOTE_CHANGED');
       }
       if (!Number.isFinite(margin) || margin <= 0 || margin > 999999999999) {
         await releaseIdempotency(env, user.id, ticket);
