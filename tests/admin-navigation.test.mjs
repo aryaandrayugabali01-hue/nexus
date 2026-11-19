@@ -24,7 +24,7 @@ test('all-element Admin and navigation selectors use querySelectorAll', () => {
 });
 
 test('Admin bottom navigation uses Dashboard, Pengguna, Notifikasi, Trade, Lainnya', () => {
-  const start = APP_HTML.indexOf('nx-admin-bottom');
+  const start = APP_HTML.indexOf('aria-label="Menu Admin"');
   const end = APP_HTML.indexOf('nx-admin-more-menu', start);
   const bottom = APP_HTML.slice(start, end);
   const labels = ['Dashboard','Pengguna','Notifikasi','Trade','Lainnya'];
