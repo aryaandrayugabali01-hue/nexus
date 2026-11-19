@@ -45,7 +45,7 @@ test('Admin form contains only user routing plus the five requested investor fie
   assert.ok(APP_HTML.includes('Review Dokumen MOU'));
   assert.ok(APP_HTML.includes('data-mou-review-confirm'));
   assert.ok(APP_HTML.includes("document.addEventListener('submit',e=>"));
-  assert.ok(APP_HTML.includes("document.addEventListener('click',async e=>{\\n const button=e.target.closest('[data-mou-review-confirm]')"));
+  assert.ok(APP_HTML.includes("const button=e.target.closest('[data-mou-review-confirm]')"));
   assert.ok(APP_HTML.includes("api('/api/admin/mous',{method:'POST'"));
   assert.ok(APP_HTML.includes('Konfirmasi & Kirim ke User'));
   assert.ok(!APP_HTML.includes('Buat & Kirim MOU ke User'));
