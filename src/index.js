@@ -1073,7 +1073,9 @@ async function routeApi(request, env, ctx) {
     }
     if (path === '/api/admin/mous' && method === 'GET') {
       requireRole(user, ['admin']);
-      const rows = await env.DB.prepare(`SELECT m.id,m.user_id,m.title,m.document_number,m.effective_date,m.body,m.body_sha256,m.status,m.signature_name,m.signature_data_url,m.signature_sha256,m.signature_hash,m.signed_at,m.created_at,m.sent_at,m.admin_acknowledged_at,
+      const includeSignature = new URL(request.url).searchParams.get('includeSignature') === 'true';
+      const signatureColumn = includeSignature ? 'm.signature_data_url,' : '';
+      const rows = await env.DB.prepare(`SELECT m.id,m.user_id,m.title,m.document_number,m.effective_date,m.body,m.body_sha256,m.status,m.signature_name,${signatureColumn}m.signature_sha256,m.signature_hash,m.signed_at,m.created_at,m.sent_at,m.admin_acknowledged_at,
         m.investor_full_name,m.investor_phone,m.investor_address,m.investment_amount,m.tenor,u.display_name,u.phone
         FROM mou_documents m JOIN users u ON u.id=m.user_id ORDER BY m.created_at DESC LIMIT 100`).all();
       return json({ ok: true, documents: rows.results || [] });
