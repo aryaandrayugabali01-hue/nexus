@@ -1796,6 +1796,7 @@ body:has(.nx-admin-console){background:#f3f6fb!important;color:#172033!important
 .nx-mou-sign-form button{min-height:48px}.nx-mou-signed{display:grid;gap:4px;padding:13px;border:1px solid #bfe9d2;border-radius:12px;background:#effaf4;color:#16744a}.nx-mou-signed span{font-size:11px}
 .nx-mou-notification-action{display:block;margin-top:8px;color:#1758df;font-size:11px;font-weight:800}.nx-admin-console .nx-admin-notice-panel{background:#fff!important;opacity:1!important;backdrop-filter:none!important}
 @media(max-width:760px){.nx-admin-console .nx-admin-toolbar{margin:0 -2px 15px}.nx-admin-console .listrow.row.between{display:flex}.nx-admin-console .listrow .actions{width:100%}.nx-user-mou{padding-top:12px}}
+.nx-global-menu-panel{background:#031121!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.nx-global-menu-panel button{background:#071a2b!important}.nx-global-menu-panel button[aria-current="page"]{background:#0b3444!important}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
@@ -1940,7 +1941,7 @@ function notificationsPanel(){
 function globalMenu(){
  if(!state.user)return '';
  if(state.portal==='user'&&state.user.role==='user'){
-  const links=[['home','⌂','Home'],['transactions','⇄','Transaksi'],['trade','▥','Trade'],['profile','◉','Profile']];
+  const links=[['home','⌂','Home'],['transactions','⇄','Transaksi'],['trade','▥','Trade'],['mou','▤','Dokumen MOU'],['profile','◉','Profile']];
   return '<div class="nx-global-menu-user"><div class="nx-global-menu-title"><b>NEXUS Navigation</b><small>'+esc(state.user.display_name||'Akun User')+'</small></div>'+links.map(function(item){return '<button type="button" data-global-nav="'+item[0]+'" '+(state.page===item[0]?'aria-current="page"':'')+'><span>'+item[1]+'</span><b>'+item[2]+'</b>'+(state.page===item[0]?'<i>Aktif</i>':'')+'</button>';}).join('')+'</div>';
  }
  const label=state.portal==='owner'?'Owner Console':'Admin Console';
