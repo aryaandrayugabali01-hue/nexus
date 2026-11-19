@@ -38,9 +38,11 @@ test('Exchange confirmation validates the amount and submits named form data to 
   assert.match(ui, /api\('\/api\/exchange',\{method:'POST',body:data/);
 });
 
-test('Removed User Trade status panel and Admin-only notes are not rendered in transaction history', () => {
+test('User transaction history keeps payment and settlement detail inside the accordion', () => {
   assert.doesNotMatch(ui, /Status Trade Saya/);
-  assert.doesNotMatch(ui, /Catatan Admin:/);
-  assert.match(ui, /else if\(type==='deposit'\|\|type==='withdraw'\)\{\s*extra='';/);
-  assert.doesNotMatch(ui, /Catatan: '\+esc\(settlementNote\)/);
+  assert.match(ui, /function transactionHistoryRows\(\)/);
+  assert.match(ui, /nx-history-accordion-body/);
+  assert.match(ui, /Catatan settlement/);
+  assert.match(ui, /Catatan Admin/);
+  assert.match(ui, /Profit \/ Loss/);
 });

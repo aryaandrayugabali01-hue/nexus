@@ -57,16 +57,16 @@ test('Trade user status never presents an automatic floating P/L or market mark'
 test('User uses a vertical drawer and Trade confirmation replaces the fixed direction actions', () => {
   assert.match(APP_HTML, /class="nx-user-navigation-drawer"/);
   assert.match(APP_HTML, /data-global-menu-close/);
-  assert.match(APP_HTML, /body\\.nx-user-drawer-open #global-menu-panel/);
-  assert.match(APP_HTML, /body\\.nx-user-drawer-open:before/);
+  assert.match(APP_HTML, /body\.nx-user-drawer-open #global-menu-panel/);
+  assert.match(APP_HTML, /body\.nx-user-drawer-open:before/);
   assert.match(APP_HTML, /owner-bottom-nav/);
-  const footerDocks = [...APP_HTML.matchAll(/body\\.trade-page-active \\.nx-trade-action-footer\\{([^}]+)\\}/g)].map(match => match[1]);
+  const footerDocks = [...APP_HTML.matchAll(/body\.trade-page-active \.nx-trade-action-footer\{([^}]+)\}/g)].map(match => match[1]);
   assert.ok(footerDocks.some(rule => /position:fixed!important/.test(rule)
-    && /bottom:calc\\(8px \\+ env\\(safe-area-inset-bottom\\)\\)!important/.test(rule)
+    && /bottom:calc\(8px \+ env\(safe-area-inset-bottom\)\)!important/.test(rule)
     && /z-index:120!important/.test(rule)), 'Trade direction controls remain fixed at the viewport bottom');
   assert.match(APP_HTML, /nx-trade-sheet-backdrop/);
   assert.match(APP_HTML, /nx-trade-sheet/);
-  assert.match(APP_HTML, /body\\.trade-sheet-open> \\.nx-trade-action-footer\\{display:none!important/);
+  assert.match(APP_HTML, /body\.trade-sheet-open> \.nx-trade-action-footer\{display:none!important/);
   assert.match(APP_HTML, /data-trade-confirm/);
   assert.match(APP_HTML, /data-trade-cancel/);
 });
