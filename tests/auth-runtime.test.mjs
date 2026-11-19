@@ -223,8 +223,14 @@ test('only inexus and nexuslive are accepted after case and whitespace normalisa
   assert.equal(DB.users.length, 2);
   assert.equal(DB.wallets.length, 12);
 
+  const revoked = await app.fetch(request('/api/auth/register', {
+    phone:'081234567892', password:'NexusTest!2026', inviteCode:' NEXUSLINE '
+  }), env, {});
+  assert.equal(revoked.status, 403);
+  assert.equal((await revoked.json()).error.code, 'INVALID_INVITE_CODE');
+
   const legacy = await app.fetch(request('/api/auth/register', {
-    phone:'081234567892', password:'NexusTest!2026', inviteCode:LEGACY_INVITE
+    phone:'081234567893', password:'NexusTest!2026', inviteCode:LEGACY_INVITE
   }), env, {});
   assert.equal(legacy.status, 403);
   assert.equal((await legacy.json()).error.code, 'INVALID_INVITE_CODE');
