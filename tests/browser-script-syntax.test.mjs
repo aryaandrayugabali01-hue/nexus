@@ -10,10 +10,12 @@ test('generated browser application script parses before deployment', () => {
   const contentEnd = APP_HTML.indexOf('</script>', contentStart);
   assert.ok(contentStart > scriptStart && contentEnd > contentStart, 'application script must be closed');
   assert.equal(APP_HTML.indexOf('<script', scriptStart + 1), -1, 'expected a single application script');
-  assert.doesNotThrow(
-    () => new vm.Script(APP_HTML.slice(contentStart, contentEnd), { filename: 'nexustrade-browser.js' }),
-    'inline browser JavaScript must be syntactically valid'
-  );
+  try {
+    new vm.Script(APP_HTML.slice(contentStart, contentEnd), { filename: 'nexustrade-browser.js' });
+  } catch (error) {
+    console.error(error.stack);
+    throw error;
+  }
 });
 
 test('Owner console retains finance summary and transaction activity panels', () => {
