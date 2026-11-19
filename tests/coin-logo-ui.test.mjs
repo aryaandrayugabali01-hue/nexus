@@ -32,8 +32,8 @@ test('Trade asset selector, Exchange and transaction history show matching coin 
 });
 
 test('All role and context coin marks have explicit compact dimensions and contained images', () => {
-  for (const selector of ['nx-token','nx-ticker-icon','nx-inline-coin','nx-exchange-coin','nx-tx-coin','nx-history-coin']) {
-    assert.match(APP_HTML, new RegExp('\\\\.' + selector + '\\\\{[^}]*width:[0-9]+px!important'));
+  for (const rule of ['.nx-token{width:44px!important','.nx-ticker-icon{width:17px!important','.nx-inline-coin{width:18px!important','.nx-exchange-coin{width:24px!important','.nx-tx-coin{width:22px!important','.nx-history-coin{width:17px!important']) {
+    assert.ok(APP_HTML.includes(rule), 'Missing compact logo rule: ' + rule);
   }
   assert.match(APP_HTML, /\\.nx-coin-badge\\.owner-asset-coin,.nx-coin-badge\\.admin-asset-coin\\{[^}]*width:22px!important/);
   assert.match(APP_HTML, /\\.nx-admin-trade-coin \\.nx-coin-badge\\.admin-asset-coin\\{[^}]*width:38px!important/);
