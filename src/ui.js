@@ -1798,6 +1798,30 @@ body:has(.nx-admin-console){background:#f3f6fb!important;color:#172033!important
 .nx-mou-notification-action{display:block;margin-top:8px;color:#1758df;font-size:11px;font-weight:800}.nx-admin-console .nx-admin-notice-panel{background:#fff!important;opacity:1!important;backdrop-filter:none!important}
 @media(max-width:760px){.nx-admin-console .nx-admin-toolbar{margin:0 -2px 15px}.nx-admin-console .listrow.row.between{display:flex}.nx-admin-console .listrow .actions{width:100%}.nx-user-mou{padding-top:12px}}
 .nx-global-menu-panel{background:#031121!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.nx-global-menu-panel button{background:#071a2b!important}.nx-global-menu-panel button[aria-current="page"]{background:#0b3444!important}
+
+.nx-global-menu-admin .nx-admin-hamburger-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+.nx-global-menu-admin .nx-admin-hamburger-grid button{display:flex;align-items:center;gap:10px;min-height:46px;padding:9px 10px;text-align:left;border:1px solid #1d4152;border-radius:10px;background:#071a2b!important;color:#eaf5ff!important}
+.nx-global-menu-admin .nx-admin-hamburger-grid button span{width:25px;flex:0 0 25px;color:#20e0d2;font-size:18px;text-align:center}
+.nx-global-menu-admin .nx-admin-hamburger-grid button b{font-size:11px}
+.nx-global-menu-admin .nx-admin-hamburger-grid button[aria-current="page"]{background:#0b3444!important;border-color:#1bc9c5}
+.nx-admin-bell{position:relative}
+.nx-admin-bell-count{position:absolute;right:-5px;top:-6px;display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border:2px solid #fff;border-radius:999px;background:#e11d48;color:#fff;font-size:10px;font-weight:900;line-height:1}
+.nx-admin-bell.has-alert{color:#d71945}
+.nx-admin-bell:not(.has-alert) .nx-admin-bell-count{display:none}
+.nx-admin-notice-panel{display:none}
+.nx-admin-notice-panel.is-open{display:block}
+.nx-admin-notice-item{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:12px;margin-top:7px;border:1px solid #e2e8f0;border-radius:11px;background:#f8fafc;color:#1e293b;text-align:left}
+.nx-admin-notice-item small{color:#64748b}
+.nx-mou-form textarea{width:100%;min-height:74px;padding:12px;border:1px solid #d6deea;border-radius:12px;background:#fff;color:#172033;font:inherit;resize:vertical}
+.nx-mou-legal-note{padding:11px 13px;border:1px solid #ead9aa;border-radius:11px;background:#fff9e9;color:#73551b;font-size:11px;line-height:1.6}
+.nx-mou-admin-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.nx-mou-admin-main{min-width:0;flex:1}
+.nx-mou-admin-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nx-mou-signature-preview{display:block;width:min(260px,100%);height:90px;margin-top:9px;padding:6px;border:1px solid #cbd5e1;border-radius:9px;background:#07111f;object-fit:contain}
+.nx-mou-frame{display:block;width:100%;height:1400px;border:0;border-radius:12px;background:#02060b;overflow:hidden}
+.nx-user-mou-card{overflow:hidden}
+@media(max-width:680px){.nx-global-menu-admin .nx-admin-hamburger-grid{grid-template-columns:1fr 1fr}.nx-mou-frame{height:1700px}.nx-mou-admin-actions{width:100%}}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
