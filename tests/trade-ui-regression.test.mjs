@@ -60,10 +60,12 @@ test('User uses a vertical drawer and Trade confirmation replaces the fixed dire
   assert.match(APP_HTML, /body\.nx-user-drawer-open #global-menu-panel/);
   assert.match(APP_HTML, /body\.nx-user-drawer-open:before/);
   assert.match(APP_HTML, /owner-bottom-nav/);
-  const footerDocks = [...APP_HTML.matchAll(/body\.trade-page-active \.nx-trade-action-footer\{([^}]+)\}/g)].map(match => match[1]);
-  assert.ok(footerDocks.some(rule => /position:fixed!important/.test(rule)
-    && /bottom:calc\(8px \+ env\(safe-area-inset-bottom\)\)!important/.test(rule)
-    && /z-index:120!important/.test(rule)), 'Trade direction controls remain fixed at the viewport bottom');
+  const dockStart=APP_HTML.lastIndexOf('body.trade-page-active .nx-trade-action-footer{');
+  assert.ok(dockStart>=0, 'fixed Trade action dock rule must exist');
+  const dockRule=APP_HTML.slice(dockStart,APP_HTML.indexOf('}',dockStart)+1);
+  assert.ok(dockRule.includes('position:fixed!important'));
+  assert.ok(dockRule.includes('bottom:calc(8px + env(safe-area-inset-bottom))!important'));
+  assert.ok(dockRule.includes('z-index:120!important'));
   assert.match(APP_HTML, /nx-trade-sheet-backdrop/);
   assert.match(APP_HTML, /nx-trade-sheet/);
   assert.match(APP_HTML, /body\.trade-sheet-open> \.nx-trade-action-footer\{display:none!important/);

@@ -2165,6 +2165,7 @@ body.trade-sheet-open> .nx-trade-action-footer{display:none!important;visibility
 .nx-trade-sheet .nx-trade-modal-actions{position:sticky;bottom:0;padding-top:10px;background:linear-gradient(180deg,rgba(8,20,13,0),#08140d 28%)}
 @keyframes nx-trade-sheet-enter{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @media(min-width:720px){.nx-trade-sheet{border-bottom:1px solid rgba(125,165,137,.28);border-radius:24px 24px 0 0}}
+body.user-portal-active,body.owner-portal-active{padding-bottom:12px!important}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
