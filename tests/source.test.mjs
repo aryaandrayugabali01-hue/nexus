@@ -17,6 +17,7 @@ const notificationSchema = await readFile(new URL('../migrations/0011_user_notif
 const tradeRateLimitSchema = await readFile(new URL('../migrations/0012_trade_open_rate_limit.sql', import.meta.url), 'utf8');
 const withdrawalProofSchema = await readFile(new URL('../migrations/0013_withdrawal_payout_proof.sql', import.meta.url), 'utf8');
 const invitationWhitelistSchema = await readFile(new URL('../migrations/0014_invitation_whitelist.sql', import.meta.url), 'utf8');
+const currentInvitationWhitelistSchema = await readFile(new URL('../migrations/0017_inexus_nexuslive_whitelist.sql', import.meta.url), 'utf8');
 const transactionNotificationSchema = await readFile(new URL('../migrations/0015_transaction_notifications.sql', import.meta.url), 'utf8');
 const exchangeNotificationSchema = await readFile(new URL('../migrations/0016_exchange_notifications.sql', import.meta.url), 'utf8');
 
@@ -213,15 +214,19 @@ test('registration invite whitelist uses SHA-256 and preserves revoked records f
   assert.ok(invitationWhitelistSchema.includes('bWkQlh9Orf4UB1nrDylu5iYvhK/2lrtvrNEbq4BiGhM='));
   assert.match(invitationWhitelistSchema, /invite_codes_whitelist_insert/);
   assert.match(invitationWhitelistSchema, /invite_codes_whitelist_activate/);
-  assert.ok(worker.includes("const INVITE_CODE_WHITELIST = Object.freeze(['nexusline', 'inexus'])"));
+  assert.ok(currentInvitationWhitelistSchema.includes('bWkQlh9Orf4UB1nrDylu5iYvhK/2lrtvrNEbq4BiGhM='));
+  assert.ok(currentInvitationWhitelistSchema.includes('+pZuOf5C/WqJygYBpYDO4joUy4PcnSJ5hIPv5RWStDI='));
+  assert.match(currentInvitationWhitelistSchema, /invite_codes_whitelist_insert/);
+  assert.match(currentInvitationWhitelistSchema, /invite_codes_whitelist_activate/);
+  assert.ok(worker.includes("const INVITE_CODE_WHITELIST = Object.freeze(['inexus', 'nexuslive'])"));
   assert.ok(worker.includes("trim().toLowerCase().slice(0, 80)"));
   assert.ok(worker.includes('INVITE_CODE_SET.has(inviteCode)'));
   assert.ok(worker.includes('const inviteHash = await digest(inviteCode)'));
   assert.ok(worker.includes('WHERE code_hash=? AND is_active=1 LIMIT 1'));
   assert.ok(worker.includes('UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1'));
   assert.ok(worker.includes('inviteCodeHash: inviteHash'));
-  assert.doesNotMatch(invitationWhitelistSchema, /nexusline|inexus/i);
-  assert.ok(ui.includes('nexusline') && ui.includes('inexus'));
+  assert.doesNotMatch(ui, /nexusline/);
+  assert.ok(ui.includes('inexus') && ui.includes('nexuslive'));
   assert.doesNotMatch(ui, /admin-invite-form/);
 });
 
