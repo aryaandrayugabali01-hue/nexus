@@ -9,7 +9,7 @@ test('Admin console has ShariaEarn-style section tabs and working panels', () =>
     assert.ok(APP_HTML.includes("['" + tab + "'"), 'missing Admin tab definition: ' + tab);
     assert.ok(APP_HTML.includes('data-admin-panel="' + tab + '"'), 'missing Admin panel: ' + tab);
   }
-  assert.ok(APP_HTML.includes("data-admin-tab=\"'+x[0]+'\""));
+  assert.ok(APP_HTML.includes("data-admin-tab=\"'+item[0]+'\""));
   assert.ok(APP_HTML.includes('function applyAdminTab()'));
   assert.ok(APP_HTML.includes('panel.style.display=panel.dataset.adminPanel===active'));
   assert.ok(APP_HTML.includes('state.adminTab=b.dataset.adminTab'));
@@ -24,8 +24,11 @@ test('all-element Admin and navigation selectors use querySelectorAll', () => {
 });
 
 test('Admin bottom navigation uses Dashboard, Pengguna, Notifikasi, Trade, Lainnya', () => {
+  const start = APP_HTML.indexOf('nx-admin-bottom');
+  const end = APP_HTML.indexOf('nx-admin-more-menu', start);
+  const bottom = APP_HTML.slice(start, end);
   const labels = ['Dashboard','Pengguna','Notifikasi','Trade','Lainnya'];
-  const positions = labels.map(label => APP_HTML.indexOf('>'+label+'</button>'));
+  const positions = labels.map(label => bottom.indexOf(label));
   assert.ok(positions.every(position => position >= 0));
   assert.deepEqual(positions, [...positions].sort((a,b) => a-b));
   for (const tab of ['deposits','withdrawals','wallet','accounts','invites','mou']) {
