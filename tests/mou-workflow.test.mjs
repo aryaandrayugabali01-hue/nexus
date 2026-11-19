@@ -76,7 +76,7 @@ test('Admin can review the completed MOU before dispatch and Audit Log is hidden
   assert.ok(APP_HTML.includes('data-mou-review-close'));
   assert.ok(APP_HTML.includes('data-mou-review-confirm'));
   assert.ok(APP_HTML.includes("DOCUMENT_NUMBER:data.documentNumber||'NEX-MOU-AUTO'"));
-  assert.ok(APP_HTML.includes("state.mouReviewDraft.tenor=tenor+' hari kalender'"));
+  assert.ok(APP_HTML.includes("draft.tenor=tenor+' hari kalender'"));
   assert.ok(APP_HTML.includes('documentNumber:draft.documentNumber'));
   assert.ok(!APP_HTML.includes('data-admin-tab="audit"'));
   assert.ok(!APP_HTML.includes('data-admin-panel="audit"'));
