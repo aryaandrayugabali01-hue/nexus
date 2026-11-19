@@ -2166,6 +2166,10 @@ body.trade-sheet-open> .nx-trade-action-footer{display:none!important;visibility
 @keyframes nx-trade-sheet-enter{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @media(min-width:720px){.nx-trade-sheet{border-bottom:1px solid rgba(125,165,137,.28);border-radius:24px 24px 0 0}}
 body.user-portal-active,body.owner-portal-active{padding-bottom:12px!important}
+/* Keep the fixed user drawer above its backdrop despite the header stacking context. */
+body.nx-user-drawer-open{overflow:hidden!important;overscroll-behavior:none!important}
+body.nx-user-drawer-open .nx-global-header{z-index:131!important}
+body.nx-user-drawer-open #global-menu-panel{z-index:132!important;pointer-events:auto!important;touch-action:pan-y}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
