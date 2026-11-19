@@ -5,7 +5,7 @@ const MOU_TEMPLATE_CLIENT_SCRIPT_B64 = encodeTemplateBase64(MOU_TEMPLATE_CLIENT_
 export const APP_HTML = `<!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a1020"><meta name="description" content="NEXUS NexusTrade - digital asset wallet and trading platform"><link rel="icon" href="/favicon.svg"><link rel="manifest" href="/manifest.webmanifest"><title>NexusTrade | NEXUS</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#087fc9"><meta name="description" content="NEXUS NexusTrade - digital asset wallet and trading platform"><link rel="icon" href="/favicon.svg"><link rel="manifest" href="/manifest.webmanifest"><title>NexusTrade | NEXUS</title>
 <style>
 :root{color-scheme:dark;--bg:#080e1b;--panel:#101a2d;--panel2:#15223a;--line:#24334d;--text:#eef4ff;--muted:#91a2bc;--gold:#f6b94d;--green:#35d6a0;--red:#ff6d7a;--blue:#72a9ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 70% -10%,#1d3155 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:88px}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 15px;background:var(--gold);color:#1a1b20;font-weight:800}button:disabled{opacity:.45;cursor:not-allowed}input,select{width:100%;background:#091322;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:12px;outline:none}input:focus,select:focus{border-color:var(--gold)}label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}.wrap{width:min(1180px,100%);margin:auto;padding:0 18px}.top{position:sticky;top:0;z-index:5;background:#0a1020eF;border-bottom:1px solid #22304a;backdrop-filter:blur(18px)}.topin{height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.12em}.brandmark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#ffcd71,#d98a1a);color:#162033;font-size:20px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.22em}.status{font-size:11px;padding:6px 9px;border-radius:999px;background:#4c3b1b;color:#ffd88d}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px}.card{background:linear-gradient(145deg,#142039,#0f192c);border:1px solid var(--line);border-radius:19px;padding:18px;box-shadow:0 12px 35px #0003}.span12{grid-column:span 12}.span8{grid-column:span 8}.span7{grid-column:span 7}.span6{grid-column:span 6}.span5{grid-column:span 5}.span4{grid-column:span 4}.kicker{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.16em}.title{font-size:clamp(26px,4vw,42px);line-height:1.1;margin:7px 0 10px;font-weight:900}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.balance{font-size:clamp(30px,5vw,48px);font-weight:900;letter-spacing:-.04em;margin:5px 0}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wraprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{border:1px solid var(--line);background:#0c1729;color:#bdcbe0;border-radius:999px;padding:6px 10px;font-size:11px}.market{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:13px 0;border-bottom:1px solid #26344a}.market:last-child{border:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions>*{flex:1}.tabs{display:flex;gap:8px;overflow:auto;margin:10px 0 16px}.tabs button{white-space:nowrap}.tabs button.active{background:var(--gold)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.amountbox{display:flex;gap:8px;align-items:stretch}.amountbox button{min-width:44px;padding:8px}.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.presets button{padding:7px 10px;font-size:12px}.sidebtn{flex:1;font-size:16px;padding:15px}.sidebtn.long{background:#166447;color:#c8ffe9}.sidebtn.short{background:#672d3a;color:#ffe2e5}.chart{height:190px;width:100%;background:linear-gradient(180deg,#182c49,#0d1729);border-radius:13px;border:1px solid #293a55}.bookrow{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #1e2c43}.bookline{height:5px;border-radius:9px;background:#284c46;margin-top:3px}.bookline.ask{background:#67333d}.listrow{padding:12px 0;border-bottom:1px solid #24334a}.listrow:last-child{border:0}.auth-screen{padding-bottom:24px}.overflow-x-auto{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.overflow-x-auto table{display:table}.listrow{overflow-wrap:anywhere;min-width:0}.admin-tabs{scrollbar-width:thin;-webkit-overflow-scrolling:touch}.admin-tabs button{flex:0 0 auto}.notice{background:#2d291b;border:1px solid #63502a;color:#ffe2a2;border-radius:13px;padding:12px;font-size:12px;margin:12px 0}.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:20;max-width:90vw;background:#1a2942;border:1px solid #4c6487;color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 8px 30px #0008}.bottom{position:fixed;z-index:80;bottom:0;left:0;right:0;background:#0a1020f5;border-top:1px solid #283853;backdrop-filter:blur(16px);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:none}.bottomin{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;min-height:68px;max-width:650px;margin:auto}.navbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;width:100%;touch-action:manipulation;cursor:pointer;pointer-events:auto;background:transparent;color:#91a2bc;padding:10px 4px;border-radius:12px;font-size:11px}.navbtn b{display:block;font-size:18px;margin-bottom:2px}.hidden{display:none!important}.empty{text-align:center;padding:25px;color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid #26344a}.tag{font-size:10px;padding:4px 7px;border-radius:20px;background:#26354e;color:#d6e3f8}
 @media(max-width:760px){.wrap{padding:0 13px}.grid{gap:11px}.span8,.span7,.span6,.span5,.span4{grid-column:span 12}.chart{height:165px}.title{font-size:29px}.top .pill{display:none}.formgrid{grid-template-columns:1fr}.span6.mobilehalf{grid-column:span 6}}
@@ -2288,6 +2288,440 @@ body.trade-sheet-open .nx-trade-action-footer{visibility:hidden!important;pointe
 #app #tx-results .nx-history-summary-foot{min-height:0!important;margin-top:5px!important;padding-top:6px!important}
 #app #tx-results .nx-history-accordion-body{padding:0 11px 9px!important}
 
+
+/* NEXUS USER PALETTE — unified bright cyan and blue, based on the supplied reference image. */
+body.user-portal-active,body.user-auth-screen{
+ color-scheme:light;
+ --bg:#087fc9;
+ --panel:#087fc9;
+ --panel2:#09b9f2;
+ --line:rgba(133,225,255,.34);
+ --text:#f4fbff;
+ --muted:#c6e6f5;
+ --gold:#09b9f2;
+ --green:#27d7ed;
+ --red:#ff7489;
+ --blue:#09b9f2;
+ --card:linear-gradient(145deg,rgba(10,151,214,.97),rgba(7,104,187,.98));
+ --nx-user-cyan:#09b9f2;
+ --nx-user-cyan-light:#38cdf8;
+ --nx-user-blue:#087fc9;
+ --nx-user-blue-mid:#086bb8;
+ --nx-user-blue-deep:#062d62;
+ --nx-user-ink:#062a53;
+ --nx-user-white:#f4fbff;
+ --nx-user-muted:#c4e4f3;
+ --nx-user-border:rgba(135,226,255,.36);
+ --nx-user-panel:linear-gradient(145deg,rgba(10,151,214,.97),rgba(7,104,187,.98));
+}
+body.user-portal-active{
+ background:
+  radial-gradient(ellipse at -5% -4%,#061a45 0%,#061a45 11%,rgba(6,26,69,.82) 17%,transparent 39%),
+  radial-gradient(ellipse at 105% 105%,rgba(4,47,105,.34),transparent 43%),
+  linear-gradient(155deg,#09b9f2 0%,#0795df 53%,#086bb8 100%)!important;
+ background-attachment:fixed!important;
+ color:var(--nx-user-white)!important;
+}
+body.user-portal-active #app{color:var(--nx-user-white)!important}
+body.user-portal-active .nx-global-header,body.user-portal-active .top{
+ background:linear-gradient(105deg,rgba(5,35,82,.98),rgba(6,88,151,.97) 58%,rgba(7,143,199,.96))!important;
+ border-color:rgba(126,224,255,.34)!important;
+ box-shadow:0 8px 26px rgba(3,31,76,.22)!important;
+}
+body.user-portal-active .nx-global-menu-toggle,
+body.user-portal-active .nx-global-profile,
+body.user-portal-active .nx-global-notification-slot .nx-trade-bell{
+ border-color:rgba(126,229,255,.5)!important;
+ background:linear-gradient(145deg,#0bbcf0,#0878c8)!important;
+ color:#fff!important;
+ box-shadow:0 5px 16px rgba(2,49,102,.2)!important;
+}
+body.user-portal-active #app .nx-home-accountbar{border-bottom-color:var(--nx-user-border)!important}
+body.user-portal-active #app .nx-home-accountcopy small,
+body.user-portal-active #app .nx-home-balance-summary small,
+body.user-portal-active #app .nx-home-section-title small,
+body.user-portal-active #app .nx-home-ticker>small,
+body.user-portal-active #app .nx-trade-assets-controls>small{color:#d9f5ff!important}
+body.user-portal-active #app .nx-home-accountcopy b,
+body.user-portal-active #app .nx-home-balance-summary strong,
+body.user-portal-active #app .nx-home-balance-summary span,
+body.user-portal-active #app .nx-home-balance-summary b{color:#fff!important}
+body.user-portal-active #app .nx-home-portfolio,
+body.user-portal-active #app .nx-profile-hero{
+ border:1px solid rgba(157,237,255,.72)!important;
+ background:
+  radial-gradient(ellipse at 86% 12%,rgba(255,255,255,.24),transparent 48%),
+  linear-gradient(138deg,#19c8f5 0%,#08a2e4 56%,#0879c8 100%)!important;
+ color:#052d58!important;
+ box-shadow:0 16px 36px rgba(3,44,95,.22),inset 0 1px 0 rgba(255,255,255,.35)!important;
+}
+body.user-portal-active #app .nx-home-portfolio :is(small,strong,b,span,i),
+body.user-portal-active #app .nx-profile-hero :is(small,strong,b,span,i){color:#052d58!important}
+body.user-portal-active #app .nx-home-portfolio .nx-home-status{border-top-color:rgba(5,45,88,.2)!important}
+body.user-portal-active #app .nx-home-portfolio .nx-home-status i{background:#087fc9!important;box-shadow:0 0 9px rgba(8,127,201,.42)!important}
+body.user-portal-active #app .nx-profile-hero .nx-verified{
+ background:rgba(3,77,132,.12)!important;border:1px solid rgba(3,77,132,.22)!important;color:#063866!important;
+}
+body.user-portal-active #app .nx-profile-hero .nx-account-id button{
+ background:rgba(4,48,91,.12)!important;border-color:rgba(4,48,91,.2)!important;color:#063866!important;
+}
+body.user-portal-active #app .card,
+body.user-portal-active #app .nx-profile-panel,
+body.user-portal-active #app .nx-menu-panel,
+body.user-portal-active #app .nx-history-tools,
+body.user-portal-active #app .nx-history-card,
+body.user-portal-active #app .nx-tx-details,
+body.user-portal-active #app .nx-exchange-card,
+body.user-portal-active #app .nx-exchange-rate,
+body.user-portal-active #app .nx-trade-panel,
+body.user-portal-active #app .nx-trade-chart-panel,
+body.user-portal-active #app .nx-trade-book-panel,
+body.user-portal-active #app .nx-trade-control-card,
+body.user-portal-active #app .nx-trade-direction-card,
+body.user-portal-active #app .nx-trade-positions{
+ background:var(--nx-user-panel)!important;
+ border-color:var(--nx-user-border)!important;
+ color:var(--nx-user-white)!important;
+ box-shadow:0 12px 28px rgba(3,35,83,.18),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+body.user-portal-active #app .nx-profile-panel,
+body.user-portal-active #app .nx-menu-panel{background:linear-gradient(145deg,#0b8ed0,#0866b3)!important}
+body.user-portal-active #app .nx-panel-heading b,
+body.user-portal-active #app .nx-profile-row>b,
+body.user-portal-active #app .nx-account-value b,
+body.user-portal-active #app .nx-menu-panel>button,
+body.user-portal-active #app .nx-menu-panel>button b,
+body.user-portal-active #app .nx-home-section-title b,
+body.user-portal-active #app .nx-page-title>span b,
+body.user-portal-active #app .nx-trade-page,
+body.user-portal-active #app .nx-trade-page b,
+body.user-portal-active #app .nx-trade-page strong{color:#f4fbff!important}
+body.user-portal-active #app .nx-panel-heading small,
+body.user-portal-active #app .nx-profile-row>span,
+body.user-portal-active #app .nx-profile-total small,
+body.user-portal-active #app .nx-profile-total>span,
+body.user-portal-active #app .nx-menu-panel>button small,
+body.user-portal-active #app .nx-empty-account small,
+body.user-portal-active #app .nx-security small,
+body.user-portal-active #app .nx-page-title>strong,
+body.user-portal-active #app .nx-market-name small,
+body.user-portal-active #app .nx-market-price small,
+body.user-portal-active #app .nx-history-summary-foot,
+body.user-portal-active #app .nx-history-amount small,
+body.user-portal-active #app .nx-history-date,
+body.user-portal-active #app .nx-tx-detail-row span,
+body.user-portal-active #app .nx-exchange-card-head,
+body.user-portal-active #app .nx-exchange-rate>div,
+body.user-portal-active #app .nx-exchange-rate>small,
+body.user-portal-active #app .nx-trade-book-head small,
+body.user-portal-active #app .nx-trade-chart-foot,
+body.user-portal-active #app .nx-trade-quantity-label>span:last-child>small{color:#d0ebf8!important}
+body.user-portal-active #app .nx-profile-row,
+body.user-portal-active #app .nx-menu-heading,
+body.user-portal-active #app .nx-menu-panel>button,
+body.user-portal-active #app .nx-history-summary-foot,
+body.user-portal-active #app .nx-history-date,
+body.user-portal-active #app .nx-tx-balance{border-color:rgba(172,231,250,.2)!important}
+body.user-portal-active #app .nx-home-actions button,
+body.user-portal-active #app .nx-home-start-trade,
+body.user-portal-active #app .nx-profile-actions button{
+ border:1px solid rgba(151,230,255,.44)!important;
+ background:linear-gradient(145deg,#0a9cde,#0868b7)!important;
+ color:#f5fcff!important;
+ box-shadow:0 8px 18px rgba(3,45,98,.18),inset 0 1px 0 rgba(255,255,255,.13)!important;
+}
+body.user-portal-active #app .nx-home-actions i,
+body.user-portal-active #app .nx-profile-actions i,
+body.user-portal-active #app .nx-panel-icon,
+body.user-portal-active #app .nx-home-start-trade>span:first-child{
+ background:rgba(12,211,246,.18)!important;border:1px solid rgba(149,233,255,.32)!important;color:#a7f0ff!important;
+}
+body.user-portal-active #app .nx-home-actions small,
+body.user-portal-active #app .nx-home-start-trade small{color:#d8f5ff!important}
+body.user-portal-active #app .nx-home-banner{
+ border-color:rgba(149,230,255,.34)!important;
+ background:radial-gradient(circle at 90% 65%,rgba(16,191,244,.38),transparent 44%),linear-gradient(110deg,#087fc9,#075fae 68%,#064b92)!important;
+}
+body.user-portal-active #app .nx-home-ticker{
+ background:rgba(5,57,112,.5)!important;border-color:rgba(157,232,255,.3)!important;
+}
+body.user-portal-active #app .nx-ticker-track,
+body.user-portal-active #app .nx-ticker-item,
+body.user-portal-active #app .nx-market-row,
+body.user-portal-active #app .nx-market-name b,
+body.user-portal-active #app .nx-market-price b{color:#f5fcff!important}
+body.user-portal-active #app .nx-market-list{background:rgba(5,71,131,.42)!important;border-color:rgba(145,225,255,.32)!important}
+body.user-portal-active #app .nx-market-row{border-color:rgba(162,231,255,.19)!important}
+body.user-portal-active #app .nx-market-row.is-tradable{background:rgba(4,59,116,.24)!important}
+body.user-portal-active #app .nx-token,
+body.user-portal-active #app .nx-token.is-usdt{background:linear-gradient(145deg,#11bdec,#0876c5)!important;border-color:rgba(165,237,255,.35)!important;color:#fff!important}
+body.user-portal-active #app .nx-page-title{border-bottom-color:var(--nx-user-border)!important}
+body.user-portal-active #app .nx-page-title>span small,
+body.user-portal-active #app .nx-exchange-heading>span{color:#b5efff!important}
+body.user-portal-active #app .nx-page-title>button{
+ background:linear-gradient(145deg,#17c4f1,#087bc9)!important;border:1px solid rgba(164,237,255,.45)!important;color:#fff!important;
+}
+body.user-portal-active #app .nx-exchange-asset,
+body.user-portal-active #app .nx-exchange-asset.is-idr{
+ background:linear-gradient(145deg,#0a75bc,#064e91)!important;border:1px solid rgba(145,225,255,.36)!important;color:#fff!important;
+}
+body.user-portal-active #app .nx-exchange-asset.is-idr b{color:#b9f1ff!important}
+body.user-portal-active #app .nx-exchange-switch{
+ background:linear-gradient(145deg,#18c9f4,#0878cd)!important;border:1px solid rgba(163,235,255,.56)!important;color:#fff!important;
+}
+body.user-portal-active #app .nx-exchange-submit{
+ background:linear-gradient(100deg,#16c9f4,#0877ce)!important;color:#fff!important;border:1px solid rgba(159,235,255,.42)!important;
+ box-shadow:0 9px 22px rgba(4,48,104,.22)!important;
+}
+body.user-portal-active #app .nx-history-filters button{
+ background:linear-gradient(145deg,#0a78bd,#075ca8)!important;border:1px solid rgba(143,220,249,.32)!important;color:#e8f8ff!important;
+}
+body.user-portal-active #app .nx-history-filters button.active{
+ background:linear-gradient(100deg,#16c8f4,#0877d0)!important;border-color:rgba(173,240,255,.65)!important;color:#042d56!important;
+}
+body.user-portal-active #app .nx-search input{background:transparent!important;color:#f5fcff!important}
+body.user-portal-active #app .nx-search input::placeholder{color:#c6e8f6!important}
+body.user-portal-active #app .nx-tx-instrument span,
+body.user-portal-active #app .nx-tx-detail-row .positive,
+body.user-portal-active #app .nx-history-amount .positive,
+body.user-portal-active #app .nx-tx-detail-row .neutral,
+body.user-portal-active #app .nx-status.settled,
+body.user-portal-active #app .nx-history-expand-label,
+body.user-portal-active #app .nx-trade-chart-foot b,
+body.user-portal-active #app .nx-trade-result h3{color:#8deaff!important}
+body.user-portal-active #app .nx-status.settled,
+body.user-portal-active #app .nx-verified{
+ background:rgba(11,202,242,.16)!important;border:1px solid rgba(130,232,255,.28)!important;
+}
+body.user-portal-active #app .nx-status.pending,
+body.user-portal-active #app .nx-tx-pending-note{background:rgba(21,184,230,.14)!important;color:#c4f2ff!important;border:1px solid rgba(133,226,255,.25)!important}
+body.user-portal-active #app .nx-tx-detail-row .negative,
+body.user-portal-active #app .nx-history-amount .negative,
+body.user-portal-active #app .nx-trade-result-note,
+body.user-portal-active #app .nx-logout{color:#ff9baa!important}
+body.user-portal-active #app .nx-security{
+ background:rgba(6,80,139,.42)!important;border-color:rgba(137,222,255,.32)!important;color:#eefaff!important;
+}
+body.user-portal-active #app .nx-security>span{background:rgba(15,194,237,.18)!important;color:#a8edff!important}
+body.user-portal-active #app .nx-logout{
+ background:rgba(178,45,75,.15)!important;border-color:rgba(255,124,146,.34)!important;
+}
+body.user-portal-active #app input:not([type=checkbox]):not([type=radio]),
+body.user-portal-active #app select:not(.nx-trade-symbol-select),
+body.user-portal-active #app textarea{
+ background:linear-gradient(145deg,#f1fbff,#dff5ff)!important;
+ border:1px solid rgba(132,220,248,.9)!important;
+ color:#062d56!important;
+ box-shadow:inset 0 1px 2px rgba(3,54,98,.06)!important;
+}
+body.user-portal-active #app input::placeholder,
+body.user-portal-active #app textarea::placeholder{color:#5b89a8!important}
+body.user-portal-active #app input:focus,
+body.user-portal-active #app select:focus,
+body.user-portal-active #app textarea:focus{border-color:#08b9f2!important;box-shadow:0 0 0 3px rgba(9,185,242,.2)!important}
+body.user-portal-active #app label{color:#d9f2ff!important}
+body.user-portal-active #app input[type=checkbox],
+body.user-portal-active #app input[type=radio]{accent-color:#09b9f2!important}
+body.user-portal-active #app .nx-trade-assets .nx-trade-asset{
+ border-color:rgba(145,226,255,.48)!important;
+ background:linear-gradient(145deg,#0a8dd0,#075eaa)!important;
+ color:#effaff!important;
+ box-shadow:0 7px 18px rgba(3,37,88,.2)!important;
+}
+body.user-portal-active #app .nx-trade-assets .nx-trade-asset.active{
+ border-color:#9cefff!important;
+ background:linear-gradient(145deg,#25caf4,#0a83cf)!important;
+ color:#062d55!important;
+ box-shadow:0 0 0 1px rgba(156,239,255,.36),0 0 20px rgba(9,185,242,.25)!important;
+}
+body.user-portal-active #app .nx-trade-assets .nx-trade-asset.active :is(b,small){color:#062d55!important}
+body.user-portal-active #app .nx-trade-assets .nx-trade-asset small{color:#d4effb!important}
+body.user-portal-active #app .nx-trade-quote,
+body.user-portal-active #app .nx-trade-balance{
+ border-color:rgba(143,230,255,.48)!important;
+ background:linear-gradient(135deg,#13bff0,#087bc9)!important;
+ color:#062d55!important;
+ box-shadow:0 9px 24px rgba(4,43,96,.19)!important;
+}
+body.user-portal-active #app .nx-trade-quote :is(b,strong,small,span),
+body.user-portal-active #app .nx-trade-balance :is(b,strong,small,span){color:#052d56!important}
+body.user-portal-active #app .nx-trade-symbol-select{color:#f5fcff!important}
+body.user-portal-active #app .nx-trade-quantity{
+ border-color:rgba(142,226,255,.72)!important;background:linear-gradient(145deg,#eafaff,#d5f2ff)!important;
+}
+body.user-portal-active #app .nx-trade-quantity input{background:transparent!important;color:#062d56!important}
+body.user-portal-active #app .nx-trade-quantity button{
+ background:linear-gradient(145deg,#0bb7ed,#0876c4)!important;color:#fff!important;
+}
+body.user-portal-active #app .nx-trade-chart-tools button,
+body.user-portal-active #app .nx-trade-periods button,
+body.user-portal-active #app .nx-trade-multipliers button,
+body.user-portal-active #app .nx-trade-positions-title button,
+body.user-portal-active #app .nx-trade-assets-arrow{
+ background:linear-gradient(145deg,#0a79bf,#075ca8)!important;border:1px solid rgba(145,225,255,.38)!important;color:#effaff!important;
+}
+body.user-portal-active #app .nx-trade-chart-tools button.active,
+body.user-portal-active #app .nx-trade-periods button.active,
+body.user-portal-active #app .nx-trade-multipliers button.active{
+ background:linear-gradient(145deg,#22c9f5,#087bc9)!important;border-color:#a6efff!important;color:#052e58!important;
+}
+body.user-portal-active #app .nx-trade-side{
+ border-color:rgba(151,230,255,.44)!important;background:linear-gradient(145deg,#0b76bc,#07569d)!important;color:#fff!important;
+}
+body.user-portal-active #app .nx-trade-side.is-long,
+body.user-portal-active #app .nx-trade-open.is-long{
+ border-color:#a0efff!important;background:linear-gradient(110deg,#1bc8f4,#087cce)!important;color:#052e57!important;
+ box-shadow:0 8px 20px rgba(2,65,128,.22)!important;
+}
+body.user-portal-active #app .nx-trade-side.is-short,
+body.user-portal-active #app .nx-trade-open.is-short{
+ border-color:rgba(130,202,255,.62)!important;background:linear-gradient(110deg,#087dca,#07559e)!important;color:#fff!important;
+ box-shadow:0 8px 20px rgba(2,43,96,.22)!important;
+}
+body.user-portal-active #app .nx-trade-chart{background:linear-gradient(180deg,rgba(5,62,114,.2),rgba(4,39,87,.24))!important}
+body.user-portal-active #app .nx-trade-chart-tools button.active,
+body.user-portal-active #app .nx-trade-chart-mode.active,
+body.user-portal-active #app .nx-trade-fullscreen:focus-visible{color:#a9efff!important}
+body.user-portal-active #app .nx-trade-price,
+body.user-portal-active #app .nx-trade-book-last b{color:#eafaff!important}
+body.user-portal-active #app .nx-trade-book-last,
+body.user-portal-active #app .nx-trade-quantity-card{border-color:rgba(145,226,255,.24)!important}
+body.user-portal-active #app .nx-book-row i{background:rgba(255,107,133,.15)!important}
+body.user-portal-active #app .nx-book-row.is-bid i{background:rgba(12,202,242,.17)!important}
+body.user-portal-active #app .nx-trade-modal,
+body.user-portal-active .nx-trade-sheet{
+ border-color:rgba(153,232,255,.46)!important;
+ background:linear-gradient(145deg,#0b8ed0,#064d91)!important;
+ color:#f4fbff!important;
+}
+body.user-portal-active .nx-trade-sheet h3,
+body.user-portal-active .nx-trade-sheet .nx-trade-modal-details b{color:#f4fbff!important}
+body.user-portal-active .nx-trade-sheet .nx-trade-modal-details,
+body.user-portal-active #app .nx-trade-modal-details,
+body.user-portal-active #app .nx-trade-result-box{
+ border-color:rgba(147,226,255,.26)!important;background:rgba(4,55,110,.42)!important;
+}
+body.user-portal-active .nx-trade-sheet .nx-trade-modal-symbol,
+body.user-portal-active #app .nx-trade-modal-symbol,
+body.user-portal-active #app .nx-trade-result-box>b{color:#a8eeff!important}
+body.user-portal-active .nx-trade-sheet .nx-trade-sheet-handle{background:rgba(220,246,255,.6)!important}
+body.user-portal-active .nx-trade-sheet .nx-trade-modal-actions button,
+body.user-portal-active #app .nx-trade-modal-actions button,
+body.user-portal-active #app .nx-trade-result>button{
+ background:linear-gradient(145deg,#11bced,#0874c2)!important;border-color:rgba(164,236,255,.42)!important;color:#fff!important;
+}
+body.user-portal-active #app .nx-notifications-panel,
+body.user-portal-active .nx-global-notifications-root .nx-notifications-panel{
+ border-color:rgba(145,229,255,.38)!important;background:linear-gradient(145deg,#0b8bce,#075da8)!important;color:#fff!important;
+}
+body.user-portal-active #app .nx-notification-item,
+body.user-portal-active .nx-global-notifications-root .nx-notification-item{
+ border-color:rgba(156,229,255,.24)!important;background:rgba(5,59,112,.42)!important;color:#f4fbff!important;
+}
+body.user-portal-active #app .nx-notification-item small,
+body.user-portal-active #app .nx-notification-item p{color:#d4effb!important}
+body.user-portal-active #global-menu-panel{
+ border-color:rgba(147,231,255,.42)!important;background:linear-gradient(155deg,#0a8bcf,#075da8)!important;color:#f5fcff!important;
+}
+body.user-portal-active #global-menu-panel .nx-user-navigation-links button{
+ border-color:rgba(151,228,255,.28)!important;background:rgba(4,62,117,.48)!important;color:#f4fbff!important;
+}
+body.user-portal-active #global-menu-panel .nx-user-navigation-links button[aria-current="page"]{
+ border-color:#9eeeff!important;background:linear-gradient(105deg,#16c6f3,#087acb)!important;color:#052d55!important;
+}
+body.user-portal-active #global-menu-panel .nx-user-navigation-links button>span,
+body.user-portal-active #global-menu-panel .nx-user-navigation-links button>i{color:#a8eeff!important}
+body.user-portal-active #global-menu-panel .nx-user-navigation-drawer .nx-global-menu-title b{color:#fff!important}
+body.user-portal-active #global-menu-panel .nx-user-navigation-drawer .nx-global-menu-title small{color:#d0effb!important}
+body.user-portal-active #global-menu-panel .nx-user-navigation-drawer .nx-global-menu-close{
+ border-color:rgba(150,230,255,.42)!important;background:#087dc7!important;color:#fff!important;
+}
+body.user-portal-active #bottom{
+ background:linear-gradient(100deg,rgba(4,30,72,.98),rgba(5,66,120,.97))!important;
+ border-top:1px solid rgba(147,230,255,.36)!important;
+ box-shadow:0 -9px 28px rgba(3,29,74,.28)!important;
+}
+body.user-portal-active #bottom .navbtn{background:transparent!important;color:#b9e4f6!important}
+body.user-portal-active #bottom .navbtn.active{
+ background:linear-gradient(105deg,#18c8f4,#0878cc)!important;color:#062d55!important;
+ border:1px solid rgba(164,239,255,.45)!important;box-shadow:0 5px 16px rgba(0,0,0,.16)!important;
+}
+body.user-portal-active #bottom .navbtn.active span,
+body.user-portal-active #bottom .navbtn.active svg{color:#062d55!important}
+body.user-portal-active #toast{
+ background:linear-gradient(145deg,#0a8bcf,#075ca8)!important;border-color:rgba(153,231,255,.46)!important;color:#fff!important;
+ box-shadow:0 12px 28px rgba(3,32,78,.3)!important;
+}
+body.user-portal-active #app .notice{background:rgba(10,187,236,.13)!important;border-color:rgba(138,228,255,.38)!important;color:#effaff!important}
+body.user-portal-active #app .up,
+body.user-portal-active #app .nx-market-price .up,
+body.user-portal-active #app .nx-ticker-item .up{color:#7ceaff!important}
+body.user-portal-active #app .down,
+body.user-portal-active #app .nx-market-price .down,
+body.user-portal-active #app .nx-ticker-item .down{color:#ff9aaa!important}
+body.user-portal-active #app .nx-user-mou{color:#f2fbff!important}
+body.user-portal-active #app .nx-user-mou-heading small{color:#a6edff!important}
+body.user-portal-active #app .nx-user-mou-card{border-color:rgba(144,225,255,.34)!important;box-shadow:0 8px 24px rgba(3,37,82,.18)!important}
+body.user-portal-active #app .nx-user-mou-card>div:first-child small{color:#8bdfff!important}
+
+/* User login and registration inherit the same bright palette; Admin and Owner auth remain unchanged. */
+body.user-auth-screen{
+ background:
+  radial-gradient(ellipse at -5% -4%,#061a45 0%,#061a45 11%,rgba(6,26,69,.82) 17%,transparent 39%),
+  linear-gradient(155deg,#09b9f2 0%,#078fda 56%,#086bb8 100%)!important;
+ color:#f4fbff!important;
+}
+body.user-auth-screen .auth{
+ border:1px solid rgba(153,235,255,.5)!important;
+ background:linear-gradient(145deg,#0a96d8,#075fae)!important;
+ color:#f4fbff!important;
+ box-shadow:0 20px 50px rgba(3,37,84,.26),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+body.user-auth-screen .auth .title,
+body.user-auth-screen .auth .kicker{color:#f4fbff!important}
+body.user-auth-screen .auth>p{color:#d5effb!important}
+body.user-auth-screen .auth .tabs{background:rgba(4,54,105,.5)!important;border-color:rgba(155,229,255,.3)!important}
+body.user-auth-screen .auth .tabs button{color:#d6f0fb!important}
+body.user-auth-screen .auth .tabs button.active{background:linear-gradient(105deg,#21c9f4,#0877cc)!important;color:#052e58!important}
+body.user-auth-screen .auth input,
+body.user-auth-screen .auth select{background:#effaff!important;border-color:#8bddf7!important;color:#062d56!important}
+body.user-auth-screen .auth input::placeholder{color:#628daa!important}
+body.user-auth-screen .auth form button[type=submit]{background:linear-gradient(105deg,#18c8f4,#0879ce)!important;color:#052d55!important}
+body.user-auth-screen .auth .notice{background:rgba(10,187,236,.14)!important;border-color:rgba(145,230,255,.36)!important;color:#effaff!important}
+
+/* Public landing uses the same cyan-blue identity while preserving its light content panels. */
+body.landing-screen{
+ background:linear-gradient(145deg,#061a45 0%,#087fc9 52%,#09b9f2 100%)!important;
+}
+body.landing-screen #app{background:#eaf8ff!important}
+.nx-public-landing{--blue:#087fc9!important;--cyan:#09b9f2!important;background:linear-gradient(180deg,#061a45 0,#087fc9 21%,#eaf8ff 25%,#f4fbff 100%)!important}
+.nx-public-topbar{background:linear-gradient(110deg,#061a45,#075fae 62%,#09a8e3)!important}
+.nx-public-hero{background:radial-gradient(ellipse at 82% 68%,rgba(9,185,242,.48),transparent 47%),linear-gradient(112deg,#075fae 0,#087fc9 62%,#09b9f2 100%)!important}
+.nx-public-hero:after{background:linear-gradient(90deg,#09b9f2,#38cdf8 48%,#087fc9)!important}
+.nx-public-hero h1 span{color:#8cecff!important}
+.nx-public-btn.primary{background:linear-gradient(105deg,#19c9f4,#0878cb)!important;color:#052d55!important}
+.nx-public-trust-item svg,.nx-public-feature-icon,.nx-public-feature-arrow,.nx-public-benefit svg{color:#087fc9!important;stroke:#087fc9!important}
+.nx-public-market-head span:last-child{color:#087fc9!important}
+.nx-public-market-head i{background:#09b9f2!important;box-shadow:0 0 8px rgba(9,185,242,.6)!important}
+.nx-public-promo{background:radial-gradient(ellipse at 73% 40%,rgba(9,185,242,.42),transparent 45%),linear-gradient(105deg,#075fae,#087fc9 65%,#09a9e3)!important}
+.nx-public-feature:nth-child(3) .nx-public-feature-icon{color:#087fc9!important}
+.nx-public-cta{background:radial-gradient(ellipse at 85% 52%,rgba(9,185,242,.48),transparent 42%),linear-gradient(110deg,#087fc9,#086bb8 58%,#064b92)!important}
+.nx-public-cta-art{filter:drop-shadow(0 8px 16px rgba(9,185,242,.32))!important}
+.nx-public-dots i:first-child{background:#09b9f2!important}
+.nx-public-footer{background:linear-gradient(180deg,#075fae,#06366f 48%,#061a45)!important}
+.nx-public-footer-wave{background:linear-gradient(165deg,transparent 0 15%,#09b9f2 16% 31%,#087fc9 32% 49%,#064783 50% 64%,#061a45 65%)!important}
+.nx-public-footer-logo span{background:linear-gradient(120deg,#38cdf8 0%,#09b9f2 52%,#087fc9 100%)!important;background-clip:text!important;-webkit-background-clip:text!important}
+.nx-public-footer-tagline{color:#8cecff!important}
+.nx-public-landing .run-block{background:linear-gradient(110deg,#061a45,#075fae 52%,#061a45)!important;border-color:rgba(121,224,255,.34)!important}
+.nx-public-landing .run-block:before{background:linear-gradient(90deg,#061a45 0%,rgba(6,26,69,0) 100%)!important}
+.nx-public-landing .run-block:after{background:linear-gradient(90deg,rgba(6,26,69,0) 0%,#061a45 100%)!important}
+.nx-public-landing .run-block__list-item:hover{color:#8cecff!important}
+.nx-public-landing .run-block__item-desc{color:#9edfff!important}
+.nx-public-ticker small.up{color:#087fc9!important}
+@media(prefers-reduced-motion:reduce){
+ body.user-portal-active .nx-home-portfolio,body.user-portal-active .nx-profile-hero{animation:none!important}
+}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
@@ -2718,7 +3152,7 @@ function homeView(){
   const m=byBase[symbol];if(!m)return '';
   const change=Number(m.change24h||0),up=change>=0,d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;
   const path=up?'M2 17 L12 13 L22 15 L32 9 L42 7 L52 3':'M2 3 L12 8 L22 10 L32 8 L42 15 L52 19';
-  const content=coinLogo(symbol,'nx-token')+'<span class="nx-market-name"><b>'+esc(meta[symbol][0])+'</b><small>Vol '+meta[symbol][1]+'</small></span><svg class="nx-market-spark" viewBox="0 0 56 22" aria-hidden="true"><path d="'+path+'" fill="none" stroke="'+(up?'#18d69b':'#f12655')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nx-market-price"><b>$'+usd(m.price,d)+'</b><small class="'+(up?'up':'down')+'">'+(up?'+':'')+usd(change,2)+'%</small></span><span class="nx-market-arrow">›</span>';
+  const content=coinLogo(symbol,'nx-token')+'<span class="nx-market-name"><b>'+esc(meta[symbol][0])+'</b><small>Vol '+meta[symbol][1]+'</small></span><svg class="nx-market-spark" viewBox="0 0 56 22" aria-hidden="true"><path d="'+path+'" fill="none" stroke="'+(up?'#09b9f2':'#f12655')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nx-market-price"><b>$'+usd(m.price,d)+'</b><small class="'+(up?'up':'down')+'">'+(up?'+':'')+usd(change,2)+'%</small></span><span class="nx-market-arrow">›</span>';
   const canTrade=['PAXG','BTC','ETH','BNB','SOL','XRP'].includes(symbol);
   return canTrade?'<button type="button" class="nx-market-row is-tradable" data-page="trade" data-symbol="'+symbol+'" aria-label="Buka Trade '+symbol+'/USDT">'+content+'</button>':'<div class="nx-market-row">'+content+'</div>';
  }).join('');
@@ -3275,7 +3709,7 @@ function syncTradeOverlays(){
   }
  });
 }
-function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');const bellSlot=$('#global-notification-slot'),notificationRoot=$('#global-notifications-root'),menuRoot=$('#global-menu-panel');if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():'';if(!userArea&&state.user)bellSlot.innerHTML=globalNotificationControl();if(notificationRoot)notificationRoot.innerHTML=userArea?notificationsPanel():'';if(menuRoot){menuRoot.innerHTML=globalMenu();menuRoot.hidden=!state.globalMenuOpen;}document.body.classList.toggle('nx-user-drawer-open',Boolean(userArea&&state.globalMenuOpen));document.body.classList.toggle('owner-portal-active',Boolean(state.user&&state.user.role==='owner'&&state.portal==='owner'));const menuToggle=$('[data-global-menu-toggle]');if(menuToggle)menuToggle.setAttribute('aria-expanded',state.globalMenuOpen?'true':'false');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&state.page==='trade'));document.body.classList.toggle('user-portal-active',userArea);document.body.classList.toggle('trade-sheet-open',Boolean(state.user&&state.portal==='user'&&state.page==='trade'&&(state.tradeConfirm||state.tradeResult)));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';document.title=state.user?'NexusTrade | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | NexusTrade':state.portal==='owner'?'Owner Login | NexusTrade':'NexusTrade | NEXUS';if(!state.user){const landing=isPublicLandingRoute();document.body.classList.toggle('landing-screen',landing);const globalHeader=$('.nx-global-header');if(landing){if(globalHeader)globalHeader.hidden=true;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=publicLandingView();syncTradeOverlays();return}if(globalHeader)globalHeader.hidden=false;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=authView();syncTradeOverlays();return}document.body.classList.remove('landing-screen');const globalHeader=$('.nx-global-header');if(globalHeader)globalHeader.hidden=false;$('#bottom').style.display=userArea?'flex':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,messages:messagesView,mou:()=>'<div class="empty">Memuat dokumen MOU…</div>',admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();syncTradeOverlays();if(state.page==='home'&&userArea)initHeroCarousel();else stopHeroCarousel();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='mou'&&userArea)mouView().then(html=>{if(state.page==='mou')app.innerHTML=html}).catch(e=>{if(state.page==='mou')app.innerHTML='<section class="card"><h3>Dokumen MOU belum dapat dimuat</h3><p>'+esc(e.message)+'</p></section>'});if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
+function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');const bellSlot=$('#global-notification-slot'),notificationRoot=$('#global-notifications-root'),menuRoot=$('#global-menu-panel');if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():'';if(!userArea&&state.user)bellSlot.innerHTML=globalNotificationControl();if(notificationRoot)notificationRoot.innerHTML=userArea?notificationsPanel():'';if(menuRoot){menuRoot.innerHTML=globalMenu();menuRoot.hidden=!state.globalMenuOpen;}document.body.classList.toggle('nx-user-drawer-open',Boolean(userArea&&state.globalMenuOpen));document.body.classList.toggle('owner-portal-active',Boolean(state.user&&state.user.role==='owner'&&state.portal==='owner'));const menuToggle=$('[data-global-menu-toggle]');if(menuToggle)menuToggle.setAttribute('aria-expanded',state.globalMenuOpen?'true':'false');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('user-auth-screen',Boolean(!state.user&&state.portal==='user'&&!isPublicLandingRoute()));const themeColor=$('meta[name="theme-color"]');if(themeColor)themeColor.content=state.portal==='user'?'#087fc9':'#0a1020';document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&state.page==='trade'));document.body.classList.toggle('user-portal-active',userArea);document.body.classList.toggle('trade-sheet-open',Boolean(state.user&&state.portal==='user'&&state.page==='trade'&&(state.tradeConfirm||state.tradeResult)));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';document.title=state.user?'NexusTrade | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | NexusTrade':state.portal==='owner'?'Owner Login | NexusTrade':'NexusTrade | NEXUS';if(!state.user){const landing=isPublicLandingRoute();document.body.classList.toggle('landing-screen',landing);const globalHeader=$('.nx-global-header');if(landing){if(globalHeader)globalHeader.hidden=true;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=publicLandingView();syncTradeOverlays();return}if(globalHeader)globalHeader.hidden=false;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=authView();syncTradeOverlays();return}document.body.classList.remove('landing-screen');const globalHeader=$('.nx-global-header');if(globalHeader)globalHeader.hidden=false;$('#bottom').style.display=userArea?'flex':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,messages:messagesView,mou:()=>'<div class="empty">Memuat dokumen MOU…</div>',admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();syncTradeOverlays();if(state.page==='home'&&userArea)initHeroCarousel();else stopHeroCarousel();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='mou'&&userArea)mouView().then(html=>{if(state.page==='mou')app.innerHTML=html}).catch(e=>{if(state.page==='mou')app.innerHTML='<section class="card"><h3>Dokumen MOU belum dapat dimuat</h3><p>'+esc(e.message)+'</p></section>'});if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
 async function boot(){
   try{
     const endpoint=state.portal==='admin'?'/api/admin/login':state.portal==='owner'?'/api/owner/login':'/api/auth/me';
