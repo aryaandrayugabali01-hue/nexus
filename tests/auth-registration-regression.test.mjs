@@ -6,6 +6,7 @@ import test from 'node:test';
 const worker = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
 const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
 const migration = readFileSync(new URL('../migrations/0007_invite_codes.sql', import.meta.url), 'utf8');
+const currentWhitelistMigration = readFileSync(new URL('../migrations/0017_inexus_nexuslive_whitelist.sql', import.meta.url), 'utf8');
 
 const invitationCodes = [
   'NXSK82MHOGE0',
@@ -30,6 +31,8 @@ test('only the two whitelisted invite codes are reusable and usage increments at
   assert.ok(worker.includes("trim().toLowerCase().slice(0, 80)"));
   assert.ok(worker.includes('INVITATION_WHITELIST_LOCKED'));
   assert.ok(ui.includes('inexus atau nexuslive'));
+  assert.ok(ui.includes('<div><b>inexus</b><small>AKTIF · WHITELIST</small></div><div><b>nexuslive</b><small>AKTIF · WHITELIST</small></div>'));
+  assert.doesNotMatch(ui, /nexusline/);
   assert.doesNotMatch(ui, /admin-invite-form/);
 });
 
@@ -54,4 +57,13 @@ test('User registration creates only a zero-balance ShariaEarn wallet asset set'
   assert.ok(worker.includes("const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST']"));
   assert.doesNotMatch(worker, /const demoSeed = 10000 \* UNIT/);
   assert.doesNotMatch(worker, /sandboxCredit:\s*10000/);
+});
+
+test('production invitation migration activates only inexus and nexuslive hashes', () => {
+  const allowed = ['inexus', 'nexuslive'].map(code => createHash('sha256').update(code).digest('base64'));
+  for (const hash of allowed) assert.ok(currentWhitelistMigration.includes(hash));
+  assert.match(currentWhitelistMigration, /UPDATE invite_codes[\\s\\S]*?SET is_active = 0[\\s\\S]*?WHERE code_hash NOT IN/);
+  assert.match(currentWhitelistMigration, /CREATE TRIGGER invite_codes_whitelist_insert/);
+  assert.match(currentWhitelistMigration, /CREATE TRIGGER invite_codes_whitelist_activate/);
+  assert.ok(worker.includes("const INVITE_CODE_WHITELIST = Object.freeze(['inexus', 'nexuslive'])"));
 });
