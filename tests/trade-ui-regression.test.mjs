@@ -57,14 +57,14 @@ test('Trade user status never presents an automatic floating P/L or market mark'
 test('mobile bottom navigation stays above the fixed Trade footer and has usable tap targets', () => {
   const nav = APP_HTML.match(/\.bottom\{[^}]+\}/)?.[0] || '';
   const navButtons = APP_HTML.match(/\.navbtn\{[^}]+\}/)?.[0] || '';
-  const footerDocks = [...APP_HTML.matchAll(/body\\.trade-page-active \\.nx-trade-action-footer\\{([^}]+)\\}/g)].map(match => match[1]);
+  const footerDocks = [...APP_HTML.matchAll(/body\.trade-page-active \.nx-trade-action-footer\{([^}]+)\}/g)].map(match => match[1]);
   assert.match(nav, /z-index:80/);
   assert.match(navButtons, /min-height:64px/);
   assert.match(navButtons, /touch-action:manipulation/);
   assert.ok(footerDocks.some(rule => /position:fixed!important/.test(rule)
-    && /bottom:calc\\(84px \\+ env\\(safe-area-inset-bottom\\)\\)!important/.test(rule)
+    && /bottom:calc\(84px \+ env\(safe-area-inset-bottom\)\)!important/.test(rule)
     && /z-index:120!important/.test(rule)), 'mobile Trade action dock must stay fixed above the bottom navigation');
-  assert.match(APP_HTML, /body\\.trade-page-active #app \\.nx-trade-page\\{[^}]*padding-bottom:calc\\(190px \\+ env\\(safe-area-inset-bottom\\)\\)!important/);
+  assert.match(APP_HTML, /body\.trade-page-active #app \.nx-trade-page\{[^}]*padding-bottom:calc\(190px \+ env\(safe-area-inset-bottom\)\)!important/);
 });
 
 test('final Trade redesign keeps market, leverage, quantity, margin, and modal contracts', () => {
