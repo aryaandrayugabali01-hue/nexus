@@ -286,7 +286,7 @@ test('Admin restores the mobile bottom navigation and exposes secondary portal m
   for (const tab of ['withdrawals','wallet','accounts','invites','mou']) {
     assert.ok(APP_HTML.includes("['"+tab+"'"));
   }
-  assert.ok(APP_HTML.includes('data-admin-tab="'+item[0]+'"'));
+  assert.ok(APP_HTML.includes(String.raw`data-admin-tab="'+item[0]+'"`));
   assert.match(APP_HTML, /data-admin-more-toggle/);
   assert.match(APP_HTML, /id="nx-admin-more-menu"/);
 });
@@ -295,7 +295,7 @@ test('Admin settlement form explains the existing profit and loss limits and sta
   assert.match(APP_HTML, /Profit maksimum/);
   assert.match(APP_HTML, /Tidak dibatasi sistem/);
   assert.match(APP_HTML, /Kerugian maksimum/);
-  assert.match(APP_HTML, /min="-'\\+maxLoss\\+'"/);
+  assert.ok(APP_HTML.includes("min=\"-'+maxLoss+'\""));
   assert.match(APP_HTML, /nx-admin-trade-coin/);
   assert.match(APP_HTML, /nx-admin-settlement-limits/);
   assert.match(APP_HTML, /nx-admin-settlement-form/);
