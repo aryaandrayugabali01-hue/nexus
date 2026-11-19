@@ -2082,6 +2082,113 @@ body.landing-screen .nx-public-landing{background:#f7fbff;color:#142d46}
  .nx-public-footer-brand{width:165px}
 }
 @media(prefers-reduced-motion:reduce){.run-block__list.marquee{animation:none;transform:none}}
+
+/* Fine-grained mobile scaling: keep proportions distinct from tablet and desktop */
+@media(max-width:700px){
+ body.landing-screen .nx-public-landing{font-size:14px}
+ .nx-public-shell{width:100%;padding-left:clamp(14px,4vw,18px);padding-right:clamp(14px,4vw,18px)}
+ .nx-public-topbar{height:clamp(62px,16vw,74px);gap:8px}
+ .nx-public-brand{width:clamp(142px,42vw,190px)}
+ .nx-public-actions{gap:6px}
+ .nx-public-actions .secondary{min-height:38px;padding:0 13px;font-size:11px;border-radius:11px}
+ .nx-public-hero{padding:clamp(26px,7vw,38px) 0 25px;gap:8px}
+ .nx-public-hero h1{font-size:clamp(30px,8.5vw,39px);line-height:1.055;letter-spacing:-.05em;margin:13px 0 12px;max-width:15ch}
+ .nx-public-eyebrow{font-size:10px;letter-spacing:.15em}
+ .nx-public-eyebrow:before{width:17px}
+ .nx-public-lead{max-width:42rem;font-size:clamp(12px,3.5vw,14px);line-height:1.62}
+ .nx-public-hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+ .nx-public-btn{min-height:43px;padding:0 10px;font-size:11px;border-radius:11px}
+ .nx-public-visual{width:100%;max-width:560px;aspect-ratio:1.32/1;min-height:0;margin:3px auto 0;background-size:contain}
+ .run-block__viewport{padding:11px 0}
+ .run-block__item{gap:8px;padding:0 13px;font-size:9px;letter-spacing:.08em}
+ .run-block__item i{width:22px;height:22px;font-size:11px}
+ .nx-public-section{padding:clamp(34px,9vw,48px) 0}
+ .nx-public-section-head{margin:0 auto 20px}
+ .nx-public-section-head small{font-size:9px;letter-spacing:.16em}
+ .nx-public-section-head h2{font-size:clamp(23px,6.5vw,30px);line-height:1.12;margin:8px 0}
+ .nx-public-section-head p{font-size:12px;line-height:1.6}
+ .nx-public-features{gap:9px}
+ .nx-public-feature{min-height:0;padding:13px;border-radius:13px}
+ .nx-public-feature-no{width:28px;height:28px;border-radius:9px;font-size:9px}
+ .nx-public-feature h3{margin:11px 0 5px;font-size:12px;line-height:1.25}
+ .nx-public-feature p{font-size:10px;line-height:1.5}
+ .nx-public-commitment{gap:16px}
+ .nx-public-network{min-height:0;aspect-ratio:1.75/1;border-radius:15px}
+ .nx-public-commitment-copy>small{font-size:9px}
+ .nx-public-commitment-copy h2{font-size:clamp(24px,6.7vw,31px);line-height:1.1;margin:8px 0}
+ .nx-public-commitment-copy>p{font-size:11px;line-height:1.6}
+ .nx-public-trust-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:15px}
+ .nx-public-trust-card{min-width:0;padding:10px 8px;border-radius:10px}
+ .nx-public-trust-card b{font-size:10px;line-height:1.25}
+ .nx-public-trust-card p{font-size:9px;line-height:1.4;margin-top:4px}
+ .nx-public-how{grid-template-columns:1fr;gap:9px}
+ .nx-public-step{padding:15px;border-radius:13px}
+ .nx-public-step>span{font-size:9px}
+ .nx-public-step h3{font-size:13px;margin:8px 0 5px}
+ .nx-public-step p{font-size:10px;line-height:1.5}
+ .nx-public-cta{gap:14px;padding:19px;border-radius:16px}
+ .nx-public-cta h2{font-size:clamp(21px,5.8vw,27px);line-height:1.1}
+ .nx-public-cta p{font-size:11px;line-height:1.55}
+ .nx-public-cta .nx-public-hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}
+ .nx-public-footer{padding:27px 0 20px}
+ .nx-public-footer-top{gap:15px}
+ .nx-public-footer-brand{width:clamp(130px,38vw,165px)}
+ .nx-public-footer-copy{font-size:10px;line-height:1.6}
+ .nx-public-footer-bottom{font-size:9px;line-height:1.5;margin-top:14px;padding-top:12px}
+}
+@media(max-width:420px){
+ .nx-public-shell{padding-left:14px;padding-right:14px}
+ .nx-public-topbar{height:62px}
+ .nx-public-brand{width:clamp(132px,39vw,158px)}
+ .nx-public-actions .secondary{min-height:35px;padding:0 11px;font-size:10px}
+ .nx-public-hero{padding-top:27px;padding-bottom:18px}
+ .nx-public-hero h1{font-size:clamp(28px,8.1vw,34px);max-width:14ch;line-height:1.06;margin:11px 0}
+ .nx-public-lead{font-size:12px;line-height:1.58}
+ .nx-public-hero-actions{margin-top:15px;gap:7px}
+ .nx-public-btn{min-height:40px;font-size:10px;padding:0 8px;border-radius:10px}
+ .nx-public-visual{width:100%;aspect-ratio:1.28/1;margin-top:3px}
+ .run-block__viewport{padding:9px 0}
+ .run-block__item{padding:0 10px;font-size:8px;gap:7px}
+ .run-block__item i{width:19px;height:19px;font-size:10px}
+ .nx-public-section{padding:32px 0}
+ .nx-public-section-head{margin-bottom:15px}
+ .nx-public-section-head h2{font-size:24px}
+ .nx-public-section-head p{font-size:11px}
+ .nx-public-features{grid-template-columns:1fr;gap:8px}
+ .nx-public-feature{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px;align-items:start;padding:12px}
+ .nx-public-feature-no{grid-row:span 2}
+ .nx-public-feature h3{font-size:12px;margin:1px 0 4px}
+ .nx-public-feature p{font-size:10px;margin:0}
+ .nx-public-network{aspect-ratio:1.9/1}
+ .nx-public-commitment-copy h2{font-size:25px}
+ .nx-public-trust-cards{gap:6px}
+ .nx-public-trust-card{padding:9px 7px}
+ .nx-public-trust-card b{font-size:9px}
+ .nx-public-trust-card p{font-size:8px}
+ .nx-public-step{padding:13px}
+ .nx-public-cta{padding:17px}
+ .nx-public-cta h2{font-size:22px}
+ .nx-public-cta .nx-public-hero-actions .nx-public-btn{font-size:10px}
+ .nx-public-footer{padding:23px 0 17px}
+ .nx-public-footer-brand{width:140px}
+ .nx-public-footer-copy{font-size:9px;line-height:1.55}
+ .nx-public-footer-bottom{font-size:8px}
+}
+@media(max-width:360px){
+ .nx-public-shell{padding-left:12px;padding-right:12px}
+ .nx-public-brand{width:128px}
+ .nx-public-actions .secondary{min-height:33px;padding:0 9px}
+ .nx-public-hero h1{font-size:28px}
+ .nx-public-lead{font-size:11px}
+ .nx-public-visual{aspect-ratio:1.15/1}
+ .nx-public-cta .nx-public-hero-actions{grid-template-columns:1fr}
+ .nx-public-trust-cards{grid-template-columns:1fr}
+ .nx-public-trust-card{padding:10px}
+ .nx-public-trust-card b{font-size:10px}
+ .nx-public-trust-card p{font-size:9px}
+ .nx-public-footer-brand{width:130px}
+}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat NexusTrade">
