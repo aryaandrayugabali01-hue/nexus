@@ -39,7 +39,11 @@ test('Only Admin can dispatch MOU and only its assigned User can submit a PNG si
 test('Admin form contains only user routing plus the five requested investor fields', () => {
   for (const name of ['investorName','investorPhone','investorAddress','investmentAmount','tenor']) assert.ok(APP_HTML.includes('name="' + name + '"'));
   for (const obsolete of ['name="documentBody"','name="documentNumber"','name="effectiveDate"']) assert.ok(!APP_HTML.includes(obsolete));
-  assert.ok(APP_HTML.includes('Buat & Kirim MOU ke User'));
+  assert.ok(APP_HTML.includes('data-mou-review'));
+  assert.ok(APP_HTML.includes('Review Dokumen MOU'));
+  assert.ok(APP_HTML.includes('data-mou-review-confirm'));
+  assert.ok(APP_HTML.includes('Konfirmasi & Kirim ke User'));
+  assert.ok(!APP_HTML.includes('Buat & Kirim MOU ke User'));
 });
 
 test('User receives the luxury document in a signature canvas and can return it to Admin', () => {
@@ -52,10 +56,20 @@ test('User receives the luxury document in a signature canvas and can return it 
 });
 
 test('Admin menu lists all existing portal sections and the bell is conditional', () => {
-  for (const label of ['Dashboard','Pengguna','Deposit','Penarikan','Trading','Saldo','Rekening','Kode Undangan','Audit Log','Dokumen MOU']) assert.ok(APP_HTML.includes(label));
+  for (const label of ['Dashboard','Pengguna','Notifikasi','Trade','Lainnya','Deposit','Penarikan','Trading','Saldo','Rekening','Kode Undangan','Dokumen MOU']) assert.ok(APP_HTML.includes(label));
   assert.ok(APP_HTML.includes("pendingItems.length?'has-alert':'"));
   assert.ok(APP_HTML.includes('data-mou-ack'));
   assert.ok(backend.includes("m.status='PENDING_SIGNATURE'"));
   assert.ok(backend.includes('AS requires_action'));
   assert.ok(APP_HTML.includes('needsAction=Number(item.requires_action)'));
+});
+
+test('Admin can review the completed MOU before dispatch and Audit Log is hidden', () => {
+  assert.ok(APP_HTML.includes('function mouPreviewModalHtml(data)'));
+  assert.ok(APP_HTML.includes('data-mou-review-close'));
+  assert.ok(APP_HTML.includes('data-mou-review-confirm'));
+  assert.ok(APP_HTML.includes('PRATINJAU'));
+  assert.ok(!APP_HTML.includes('data-admin-tab="audit"'));
+  assert.ok(!APP_HTML.includes('data-admin-panel="audit"'));
+  assert.ok(!APP_HTML.includes('Audit Log Admin'));
 });
