@@ -5,8 +5,8 @@ import app from '../src/index.js';
 const env = {
   DB: {
     prepare(sql) {
-      assert.equal(sql, 'SELECT 1 AS ok');
-      return { first: async () => ({ ok: 1 }) };
+      assert.ok(sql === 'SELECT 1 AS ok' || sql.includes('system_control'));
+      return { first: async () => sql.includes('system_control') ? ({ is_paused: 0 }) : ({ ok: 1 }) };
     }
   }
 };
