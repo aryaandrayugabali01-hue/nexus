@@ -312,6 +312,7 @@ test('Hero carousel uses the four optimized WebP assets with one matching frame'
   assert.match(APP_HTML, /\.nx-hero-art img\{[^}]*object-fit:cover;[^}]*opacity:1;[^}]*filter:none/);
   assert.match(APP_HTML, /\.nx-hero-controls\{position:absolute/);
   assert.match(APP_HTML, /\.nx-hero-controls>span\{display:none/);
+  assert.match(APP_HTML, /\.nx-hero-controls\{padding:0\}/);
 });
 
 test('Owner transaction IP lookups have a supporting audit entity index', () => {

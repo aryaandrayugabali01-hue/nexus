@@ -1055,7 +1055,7 @@ body.user-portal-active .nx-home-actions button,body.user-portal-active .nx-home
  .nx-home{gap:14px}
  .nx-hero-slide{min-height:0;padding:0}
 
- .nx-hero-controls{padding:0 18px 13px}
+ .nx-hero-controls{padding:0}
 }
 @media(max-width:390px){
  .nx-global-actions{gap:6px}
