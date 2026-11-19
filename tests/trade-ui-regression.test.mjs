@@ -42,7 +42,7 @@ test('Trade submit uses ShariaEarn-compatible endpoint and direction field', () 
 });
 
 test('Trade user status never presents an automatic floating P/L or market mark', () => {
-  const start = APP_HTML.indexOf('const positionRows=(state.positions||[]).map(function(p){');
+  const start = APP_HTML.indexOf('const positionPage=pagedList(state.positions||[],\'user-positions\',\'posisi\'),positionRows=positionPage.items.map(function(p){');
   const end = APP_HTML.indexOf(" }).join('');", start);
   assert.ok(start >= 0 && end > start);
   const rows = APP_HTML.slice(start, end);
