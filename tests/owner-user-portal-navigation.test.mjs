@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { APP_HTML } from '../src/ui.js';
+
+test('Owner console is split into Home, Transaksi, Kelola Admin and Kontrol Sistem', () => {
+  for (const tab of ['home','transactions','admins','system']) {
+    assert.ok(APP_HTML.includes('data-owner-tab="'+tab+'"'), 'missing Owner bottom tab: '+tab);
+    assert.ok(APP_HTML.includes('data-owner-panel="'+tab+'"'), 'missing Owner section: '+tab);
+  }
+  assert.match(APP_HTML, /class="owner-bottom-nav"/);
+  assert.match(APP_HTML, /owner-home-cards/);
+  assert.match(APP_HTML, /TOTAL TRANSAKSI/);
+  assert.match(APP_HTML, /TOTAL DEPOSIT/);
+  assert.match(APP_HTML, /TOTAL WITHDRAWAL/);
+  assert.match(APP_HTML, /owner-data-table/);
+  assert.match(APP_HTML, /owner-admin-create-form/);
+  assert.match(APP_HTML, /owner-system-form/);
+  assert.match(APP_HTML, /if\(b\.dataset\.ownerTab\)/);
+});
+
+test('User menu is a fixed vertical navigation drawer with close and backdrop behavior', () => {
+  assert.match(APP_HTML, /class="nx-user-navigation-drawer"/);
+  assert.match(APP_HTML, /data-global-menu-close/);
+  assert.match(APP_HTML, /nx-user-navigation-links/);
+  assert.match(APP_HTML, /body\.nx-user-drawer-open #global-menu-panel/);
+  assert.match(APP_HTML, /body\.nx-user-drawer-open:before/);
+  assert.match(APP_HTML, /document\.addEventListener\('keydown'/);
+  assert.match(APP_HTML, /\$\('#bottom'\)\.style\.display='none'/);
+});
+
+test('Trade confirmation is a stable slide-up sheet that covers direction controls until a choice', () => {
+  assert.match(APP_HTML, /nx-trade-sheet-backdrop/);
+  assert.match(APP_HTML, /nx-trade-sheet-handle/);
+  assert.match(APP_HTML, /nx-trade-sheet-enter/);
+  assert.match(APP_HTML, /body\.trade-sheet-open> \.nx-trade-action-footer\{display:none!important/);
+  assert.match(APP_HTML, /data-trade-confirm/);
+  assert.match(APP_HTML, /data-trade-cancel/);
+  assert.match(APP_HTML, /state\.tradeConfirm=null;state\.tradeBusy=false;render\(\)/);
+});
+
+test('User transaction history retains the collapsible transaction accordion', () => {
+  const start = APP_HTML.indexOf('function transactionHistoryRows()');
+  const end = APP_HTML.indexOf('function depositView()', start);
+  assert.ok(start >= 0 && end > start);
+  const history = APP_HTML.slice(start, end);
+  assert.match(history, /<details class="nx-history-card">/);
+  assert.match(history, /<summary class="nx-history-summary">/);
+  assert.match(history, /nx-history-accordion-body/);
+});

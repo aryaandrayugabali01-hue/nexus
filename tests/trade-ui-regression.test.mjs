@@ -54,19 +54,22 @@ test('Trade user status never presents an automatic floating P/L or market mark'
   assert.doesNotMatch(worker.slice(positionsStart, positionsEnd), /getLiveTradeMarketData/);
 });
 
-test('mobile bottom navigation stays above the fixed Trade footer and has usable tap targets', () => {
-  const nav = APP_HTML.match(/\.bottom\{[^}]+\}/)?.[0] || '';
-  const navButtons = APP_HTML.match(/\.navbtn\{[^}]+\}/)?.[0] || '';
-  const footerDocks = [...APP_HTML.matchAll(/body\.trade-page-active \.nx-trade-action-footer\{([^}]+)\}/g)].map(match => match[1]);
-  assert.match(nav, /z-index:80/);
-  assert.match(navButtons, /min-height:64px/);
-  assert.match(navButtons, /touch-action:manipulation/);
+test('User uses a vertical drawer and Trade confirmation replaces the fixed direction actions', () => {
+  assert.match(APP_HTML, /class="nx-user-navigation-drawer"/);
+  assert.match(APP_HTML, /data-global-menu-close/);
+  assert.match(APP_HTML, /body\\.nx-user-drawer-open #global-menu-panel/);
+  assert.match(APP_HTML, /body\\.nx-user-drawer-open:before/);
+  assert.match(APP_HTML, /owner-bottom-nav/);
+  const footerDocks = [...APP_HTML.matchAll(/body\\.trade-page-active \\.nx-trade-action-footer\\{([^}]+)\\}/g)].map(match => match[1]);
   assert.ok(footerDocks.some(rule => /position:fixed!important/.test(rule)
-    && /bottom:calc\(84px \+ env\(safe-area-inset-bottom\)\)!important/.test(rule)
-    && /z-index:120!important/.test(rule)), 'mobile Trade action dock must stay fixed above the bottom navigation');
-  assert.match(APP_HTML, /body\.trade-page-active #app \.nx-trade-page\{[^}]*padding-bottom:calc\(190px \+ env\(safe-area-inset-bottom\)\)!important/);
+    && /bottom:calc\\(8px \\+ env\\(safe-area-inset-bottom\\)\\)!important/.test(rule)
+    && /z-index:120!important/.test(rule)), 'Trade direction controls remain fixed at the viewport bottom');
+  assert.match(APP_HTML, /nx-trade-sheet-backdrop/);
+  assert.match(APP_HTML, /nx-trade-sheet/);
+  assert.match(APP_HTML, /body\\.trade-sheet-open> \\.nx-trade-action-footer\\{display:none!important/);
+  assert.match(APP_HTML, /data-trade-confirm/);
+  assert.match(APP_HTML, /data-trade-cancel/);
 });
-
 test('final Trade redesign keeps market, leverage, quantity, margin, and modal contracts', () => {
   assert.ok(APP_HTML.includes("const assets=[['PAXG','Paxos Gold'],['BTC','Bitcoin'],['ETH','Ethereum'],['BNB','BNB'],['SOL','Solana'],['XRP','XRP'],['GOLD','Gold · PAXG proxy']]"));
   assert.ok(APP_HTML.includes("data-trade-symbol=\"'+item[0]+'\""));
