@@ -1039,9 +1039,10 @@ async function routeApi(request, env, ctx) {
       const note = String(body.note || '').trim().slice(0, 180);
       const ticket = await beginIdempotency(env, user.id, 'trade-settlement', request, { id: id, pnlUnits: pnlUnits, note: note });
       if (ticket.response) return ticket.response;
-      let position;
+      let position, settlementWallet;
       try {
         position = await env.DB.prepare("SELECT * FROM positions WHERE id=? AND status='OPEN' LIMIT 1").bind(id).first();
+        if (position) settlementWallet = await env.DB.prepare("SELECT available_units,locked_units FROM wallets WHERE user_id=? AND asset='USDT' LIMIT 1").bind(position.user_id).first();
       } catch (error) {
         await releaseIdempotency(env, user.id, ticket);
         throw error;
@@ -1050,7 +1051,15 @@ async function routeApi(request, env, ctx) {
         await releaseIdempotency(env, user.id, ticket);
         return fail('Trade tidak ditemukan atau sudah diselesaikan.', 404, 'TRADE_NOT_PENDING');
       }
+      if (!settlementWallet || Number(settlementWallet.locked_units) < Number(position.margin_units)) {
+        await releaseIdempotency(env, user.id, ticket);
+        return fail('Saldo margin terkunci tidak valid.', 409, 'TRADE_MARGIN_MISMATCH');
+      }
       const returnedUnits = Number(position.margin_units) + pnlUnits;
+      if (Number(settlementWallet.available_units) + returnedUnits < 0) {
+        await releaseIdempotency(env, user.id, ticket);
+        return fail('Saldo USDT tersedia tidak mencukupi untuk menutup kerugian ini.', 400, 'INSUFFICIENT_SETTLEMENT_BALANCE');
+      }
       const exitPrice = null;
       const now = new Date().toISOString();
       const result = { ok: true, id: id, status: 'CLOSED', margin: formatUnits(position.margin_units), profitLoss: formatUnits(pnlUnits), returnedBalance: formatUnits(returnedUnits) };
