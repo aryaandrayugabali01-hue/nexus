@@ -2499,15 +2499,18 @@ function updateOwnerTransactionNotice(totalCount,isNew){
 function playAdminAlertSound(){if(!state.adminSoundReady||!state.adminAudioContext)return;try{const ctx=state.adminAudioContext,now=ctx.currentTime;[0,0.22].forEach((offset,index)=>{const oscillator=ctx.createOscillator(),gain=ctx.createGain();oscillator.type='sine';oscillator.frequency.value=index?880:660;gain.gain.setValueAtTime(.0001,now+offset);gain.gain.exponentialRampToValueAtTime(.13,now+offset+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+offset+.16);oscillator.connect(gain);gain.connect(ctx.destination);oscillator.start(now+offset);oscillator.stop(now+offset+.17);});}catch{}}
 async function pollAdminTransactionNotifications(){
   if(!state.user||state.user.role!=='admin'||state.page!=='admin')return;
-  const [response,depositResponse,withdrawalResponse]=await Promise.all([api('/api/admin/overview'),api('/api/admin/deposits'),api('/api/admin/withdrawals')]);
-  const stats=response.stats||{},deposits=Number(stats.pendingDeposits||0),withdrawals=Number(stats.pendingWithdrawals||0),total=deposits+withdrawals;
+  const [response,depositResponse,withdrawalResponse,mouResponse]=await Promise.all([api('/api/admin/overview'),api('/api/admin/deposits'),api('/api/admin/withdrawals'),api('/api/admin/mous')]);
+  const stats=response.stats||{},deposits=Number(stats.pendingDeposits||0),withdrawals=Number(stats.pendingWithdrawals||0);
   const previous=state.adminPendingTransactionCount;
-  state.adminPendingTransactionCount=total;
-  state.adminNotificationItems=[...(depositResponse.deposits||[]).filter(x=>x.status==='PENDING').map(x=>({kind:'Deposit',id:x.id,user:x.display_name,amount:'Rp '+money(x.amount,0),tab:'deposits',time:x.created_at})),...(withdrawalResponse.withdrawals||[]).filter(x=>x.status==='PENDING').map(x=>({kind:'Penarikan',id:x.id,user:x.display_name,amount:'Rp '+money(x.amount,0),tab:'withdrawals',time:x.created_at}))].sort((a,b)=>String(b.time||'').localeCompare(String(a.time||'')));
+  const items=[...(depositResponse.deposits||[]).filter(x=>x.status==='PENDING').map(x=>({kind:'Deposit · perlu persetujuan',id:x.id,user:x.display_name,amount:'Rp '+money(x.amount,0),tab:'deposits',time:x.created_at})),...(withdrawalResponse.withdrawals||[]).filter(x=>x.status==='PENDING').map(x=>({kind:'Penarikan · perlu persetujuan',id:x.id,user:x.display_name,amount:'Rp '+money(x.amount,0),tab:'withdrawals',time:x.created_at})),...(mouResponse.documents||[]).filter(x=>x.status==='PENDING_SIGNATURE'||(x.status==='SIGNED'&&!x.admin_acknowledged_at)).map(x=>({kind:x.status==='SIGNED'?'MOU · tanda tangan masuk':'MOU · menunggu tanda tangan User',id:x.document_number||x.id,user:x.investor_full_name||x.display_name,amount:x.investment_amount||'',tab:'mou',time:x.signed_at||x.created_at}))].sort((a,b)=>String(b.time||'').localeCompare(String(a.time||'')));
+  const total=items.length;
+  state.adminPendingTransactionCount=total;state.adminNotificationItems=items;
   updateAdminTransactionNotice(deposits,withdrawals);
-  const bell=document.querySelector('.nx-admin-bell-count');if(bell)bell.textContent=total?String(total):'';
-  const panel=document.getElementById('nx-admin-notice-panel');if(panel){panel.innerHTML='<div class="row between"><b>Notifikasi Transaksi</b><span class="tiny">'+total+' menunggu</span></div>'+(state.adminNotificationItems.map(x=>'<button type="button" class="nx-admin-notice-item" data-admin-tab="'+x.tab+'"><span><b>'+esc(x.kind)+'</b> · '+esc(x.user||'Pengguna')+'<br><small>'+esc(x.id)+'</small></span><b>'+esc(x.amount)+'</b></button>').join('')||'<div class="empty">Tidak ada transaksi menunggu persetujuan.</div>');}
-  if(previous!==null&&total>previous){toast('Ada '+(total-previous)+' transaksi baru menunggu pemeriksaan Admin.');playAdminAlertSound();}
+  const bell=document.querySelector('.nx-admin-bell');
+  if(bell){bell.classList.toggle('has-alert',total>0);bell.setAttribute('aria-label',total?'Ada '+total+' notifikasi perlu tindakan':'Tidak ada notifikasi yang perlu tindakan');const badge=bell.querySelector('.nx-admin-bell-count');if(total){if(badge)badge.textContent=total>99?'99+':String(total);else bell.insertAdjacentHTML('beforeend','<span class="nx-admin-bell-count">'+(total>99?'99+':total)+'</span>')}else if(badge)badge.remove()}
+  const panel=document.getElementById('nx-admin-notice-panel');
+  if(panel){panel.innerHTML='<div class="row between"><b>Notifikasi & Tindak Lanjut</b><span class="tiny">'+total+' perlu tindakan</span></div>'+(items.map(x=>'<button type="button" class="nx-admin-notice-item" data-admin-tab="'+x.tab+'"><span><b>'+esc(x.kind)+'</b> · '+esc(x.user||'Pengguna')+'<br><small>'+esc(x.id)+'</small></span><b>'+esc(x.amount)+'</b></button>').join('')||'<div class="empty">Tidak ada pekerjaan yang menunggu tindakan.</div>')}
+  if(previous!==null&&total>previous){toast('Ada '+(total-previous)+' pekerjaan baru yang memerlukan tindakan Admin.');playAdminAlertSound();}
 }
 async function pollOwnerTransactionNotifications(){
   if(!state.user||state.user.role!=='owner'||state.page!=='owner')return;
