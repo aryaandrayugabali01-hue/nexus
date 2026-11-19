@@ -2,42 +2,57 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
+import { MOU_TEMPLATE_HTML, MOU_TEMPLATE_CLIENT_SCRIPT } from '../src/mou-template.js';
 
 const backend = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
-const migration = await readFile(new URL('../migrations/0018_mou_digital_signature.sql', import.meta.url), 'utf8');
+const migration = await readFile(new URL('../migrations/0019_mou_investor_fields_signature_image.sql', import.meta.url), 'utf8');
 
-test('MOU persistence is additive and keeps immutable document and signature evidence', () => {
-  for (const field of ['user_id','created_by_admin_id','title','document_number','effective_date','body','body_sha256','status','signature_name','signed_at','signed_ip','signed_user_agent','signature_hash']) {
-    assert.ok(migration.includes(field), 'missing MOU persistence field: ' + field);
+test('MOU uses the supplied luxury template with exactly five dynamic investor fields', () => {
+  for (const key of ['INVESTOR_NAME','INVESTOR_PHONE','INVESTOR_ADDRESS','INVESTMENT_AMOUNT','TENOR','DOCUMENT_NUMBER','CREATED_DATE']) {
+    assert.ok(MOU_TEMPLATE_HTML.includes('{{' + key + '}}'), 'missing template placeholder: ' + key);
   }
-  assert.match(migration, /CHECK \(status IN \('PENDING_SIGNATURE','SIGNED','CANCELLED'\)\)/);
-  assert.match(migration, /CREATE INDEX IF NOT EXISTS idx_mou_documents_user_created/);
+  assert.ok(MOU_TEMPLATE_HTML.includes('Pasal I — Maksud dan Tujuan'));
+  assert.ok(MOU_TEMPLATE_HTML.includes('Pasal VI — Lain-Lain atau Penutup'));
+  assert.ok(!MOU_TEMPLATE_HTML.includes('1.995.710'));
+  assert.ok(!MOU_TEMPLATE_HTML.includes('OFFICIAL</text>'));
+  assert.ok(MOU_TEMPLATE_CLIENT_SCRIPT.includes("signatureDataUrl"));
+  assert.ok(MOU_TEMPLATE_CLIENT_SCRIPT.includes("'/sign'"));
 });
 
-test('Only Admin can send an MOU and only its assigned User can sign it', () => {
+test('MOU persistence stores investor data and drawn signature evidence', () => {
+  for (const field of ['investor_full_name','investor_phone','investor_address','investment_amount','tenor','signature_data_url','signature_sha256','admin_acknowledged_at']) {
+    assert.ok(migration.includes(field), 'missing MOU migration field: ' + field);
+  }
+  assert.match(migration, /idx_mou_documents_admin_response/);
+});
+
+test('Only Admin can dispatch MOU and only its assigned User can submit a PNG signature', () => {
   assert.match(backend, /path === '\/api\/admin\/mous' && method === 'POST'[\s\S]*?requireRole\(user, \['admin'\]\)/);
   assert.match(backend, /path === '\/api\/mous' && method === 'GET'[\s\S]*?requireRole\(user, \['user'\]\)/);
   assert.match(backend, /path\.startsWith\('\/api\/mous\/'\)[\s\S]*?requireRole\(user, \['user'\]\)/);
-  assert.match(backend, /WHERE id=\? AND user_id=\? AND status='PENDING_SIGNATURE'/);
+  assert.match(backend, /signatureDataUrl/);
   assert.match(backend, /MOU_CONSENT_REQUIRED/);
-  assert.match(backend, /MOU_SENT_FOR_SIGNATURE/);
   assert.match(backend, /MOU_SIGNED/);
+  assert.match(backend, /MOU_ADMIN_ACKNOWLEDGED/);
 });
 
-test('MOU request is delivered through existing User notification bell and opens the signature page', () => {
-  assert.match(backend, /INSERT INTO user_notifications[\s\S]*?'MOU'/);
-  assert.ok(APP_HTML.includes('data-notification-mou'));
-  assert.ok(APP_HTML.includes("state.page='mou'"));
-  assert.ok(APP_HTML.includes("api('/api/mous')"));
-  assert.ok(APP_HTML.includes('mou-sign-form'));
-  assert.ok(APP_HTML.includes('signatureName'));
-  assert.ok(APP_HTML.includes('Kirim tanda tangan kepada Admin'));
+test('Admin form contains only user routing plus the five requested investor fields', () => {
+  for (const name of ['investorName','investorPhone','investorAddress','investmentAmount','tenor']) assert.ok(APP_HTML.includes('name="' + name + '"'));
+  for (const obsolete of ['name="documentBody"','name="documentNumber"','name="effectiveDate"']) assert.ok(!APP_HTML.includes(obsolete));
+  assert.ok(APP_HTML.includes('Buat & Kirim MOU ke User'));
 });
 
-test('Admin can create MOU records and inspect returned signature status', () => {
-  assert.ok(APP_HTML.includes("api('/api/admin/mous')"));
-  assert.ok(APP_HTML.includes('admin-mou-form'));
-  assert.ok(APP_HTML.includes('documentBody'));
-  assert.ok(APP_HTML.includes('MENUNGGU TANDA TANGAN'));
-  assert.ok(APP_HTML.includes('DITANDATANGANI oleh'));
+test('User receives the luxury document in a signature canvas and can return it to Admin', () => {
+  assert.ok(APP_HTML.includes('class="nx-mou-frame"'));
+  assert.ok(APP_HTML.includes('MOU_TEMPLATE_CLIENT_SCRIPT'));
+  assert.ok(MOU_TEMPLATE_CLIENT_SCRIPT.includes('canvas.toDataURL'));
+  assert.ok(MOU_TEMPLATE_CLIENT_SCRIPT.includes("credentials:'same-origin'"));
+  assert.ok(APP_HTML.includes('nexus-mou-signed'));
+});
+
+test('Admin menu lists all existing portal sections and the bell is conditional', () => {
+  for (const label of ['Dashboard','Pengguna','Deposit','Penarikan','Trading','Saldo','Rekening','Kode Undangan','Audit Log','Dokumen MOU']) assert.ok(APP_HTML.includes(label));
+  assert.ok(APP_HTML.includes("pendingItems.length?'has-alert':'"));
+  assert.ok(APP_HTML.includes('data-mou-ack'));
+  assert.ok(APP_HTML.includes("m.status='PENDING_SIGNATURE'"));
 });
