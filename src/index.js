@@ -1122,9 +1122,10 @@ async function routeApi(request, env, ctx) {
         env.DB.prepare("INSERT INTO mou_documents(id,user_id,created_by_admin_id,title,document_number,effective_date,body,body_sha256,status,created_at,sent_at,updated_at,investor_full_name,investor_phone,investor_address,investment_amount,tenor) VALUES(?,?,?,'Perjanjian Kerja Sama Investasi',?,NULL,?,?,'PENDING_SIGNATURE',?,?,?,?,?,?,?,?)")
           .bind(id, targetId, user.id, documentNumber, documentBody, bodyHash, now, now, now, investorName, investorPhone, investorAddress, investmentAmount, tenor),
         env.DB.prepare("INSERT INTO user_notifications(id,user_id,title,body,type,reference_type,reference_id,dedupe_key) VALUES(?,?,?,?,'warning','MOU',?,?)")
-          .bind(uuid(), targetId, 'Permintaan Tanda Tangan MOU', notificationBody, id, 'mou-request:' + id)
+          .bind(uuid(), targetId, 'Permintaan Tanda Tangan MOU', notificationBody, id, 'mou-request:' + id),
+        env.DB.prepare("INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)")
+          .bind(uuid(), user.id, 'MOU_SENT_FOR_SIGNATURE', 'MOU', id, JSON.stringify({ userId: targetId, documentNumber, bodyHash, request: auditRequestContext(request) }))
       ]);
-      await audit(env, user, 'MOU_SENT_FOR_SIGNATURE', 'MOU', id, { userId: targetId, documentNumber, bodyHash }, request);
       return json({ ok: true, id, status: 'PENDING_SIGNATURE', documentNumber, bodyHash }, 201);
     }
     if (path.startsWith('/api/admin/mous/') && path.endsWith('/acknowledge') && method === 'POST') {
