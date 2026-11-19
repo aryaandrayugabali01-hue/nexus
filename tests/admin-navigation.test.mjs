@@ -28,10 +28,8 @@ test('Admin navigation uses one horizontal hamburger row without duplicate botto
   assert.ok(APP_HTML.includes('overflow-x:auto!important'));
   assert.ok(!APP_HTML.includes('aria-label="Menu Admin"'));
   assert.ok(!APP_HTML.includes('data-admin-more-toggle'));
-  for (const tab of tabs) {
-    assert.ok(APP_HTML.includes('data-admin-tab="' + tab + '"'), 'missing hamburger tab: ' + tab);
-    assert.ok(APP_HTML.includes('data-admin-panel="' + tab + '"'), 'missing Admin panel: ' + tab);
-  }
+  assert.ok(APP_HTML.includes("data-admin-tab=\\\"'+item[0]+'\\\""));
+  for (const tab of tabs) assert.ok(APP_HTML.includes('data-admin-panel="' + tab + '"'), 'missing Admin panel: ' + tab);
 });
 
 test('Trade settlement queue refreshes on tab entry and while Admin stays open', () => {
