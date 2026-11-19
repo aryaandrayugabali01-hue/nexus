@@ -55,5 +55,6 @@ test('Admin menu lists all existing portal sections and the bell is conditional'
   for (const label of ['Dashboard','Pengguna','Deposit','Penarikan','Trading','Saldo','Rekening','Kode Undangan','Audit Log','Dokumen MOU']) assert.ok(APP_HTML.includes(label));
   assert.ok(APP_HTML.includes("pendingItems.length?'has-alert':'"));
   assert.ok(APP_HTML.includes('data-mou-ack'));
-  assert.ok(backend.includes("m.status='PENDING_SIGNATURE'"));\n  assert.ok(backend.includes('AS requires_action'));\n  assert.ok(APP_HTML.includes('needsAction=Number(item.requires_action)'));
+  assert.ok(backend.includes("m.status='PENDING_SIGNATURE'"));
+  assert.ok(backend.includes('AS requires_action'));\n  assert.ok(APP_HTML.includes('needsAction=Number(item.requires_action)'));
 });
