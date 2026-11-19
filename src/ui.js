@@ -2350,11 +2350,22 @@ async function adminView(){
   return html+'</div>';
 }
 
+function mouDocumentHtml(doc){
+ const date=doc.created_at?new Date(doc.created_at).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'}):'-';
+ const values={DOCUMENT_NUMBER:doc.document_number||'-',CREATED_DATE:date.toUpperCase(),INVESTOR_NAME:doc.investor_full_name||'',INVESTOR_PHONE:doc.investor_phone||'',INVESTOR_ADDRESS:doc.investor_address||'',INVESTMENT_AMOUNT:doc.investment_amount||'',TENOR:doc.tenor||'',MOU_ID:doc.id};
+ let html=MOU_TEMPLATE_HTML.replace(/\\{\\{([A-Z_]+)\\}\\}/g,(all,key)=>esc(values[key]||''));
+ if(doc.status==='SIGNED'&&doc.signature_data_url){
+  html=html.replace(/<div class="canvas-container" id="canvasWrapper">[\\s\\S]*?<\\/div>\\s*<div class="sig-line"><\\/div>/,'<div class="canvas-container"><img alt="Tanda tangan elektronik investor" src="'+esc(doc.signature_data_url)+'" style="width:100%;height:100%;object-fit:contain"></div><div class="sig-line"></div>');
+  html=html.replace(/<div class="submit-section">[\\s\\S]*?<\\/div>/,'<div class="submit-section"><div class="status-banner success" style="display:block">Tanda tangan elektronik telah dikirim kepada Admin.</div></div>');
+  return html+'\\n</body></html>';
+ }
+ return html+MOU_TEMPLATE_CLIENT_SCRIPT.replace('{{MOU_ID}}',esc(doc.id))+'\\n</body></html>';
+}
 async function mouView(){
  const result=await api('/api/mous');
  state.mouDocuments=Array.isArray(result.documents)?result.documents:[];
  const docs=state.mouDocuments;
- return '<div class="nx-user-mou"><div class="nx-user-mou-heading"><small>DOKUMEN & PERSETUJUAN</small><h1>Dokumen MOU</h1><p>Baca seluruh isi dokumen sebelum memberikan tanda tangan digital.</p></div>'+(docs.map(x=>'<article class="nx-user-mou-card"><div class="row between"><div><small>'+esc(x.document_number||'DOKUMEN MOU')+'</small><h2>'+esc(x.title)+'</h2></div><span class="tag '+(x.status==='SIGNED'?'success':'warning')+'">'+(x.status==='SIGNED'?'DITANDATANGANI':'MENUNGGU TANDA TANGAN')+'</span></div>'+(x.effective_date?'<p class="tiny">Berlaku mulai '+esc(x.effective_date)+'</p>':'')+'<pre class="nx-user-mou-body">'+esc(x.body)+'</pre>'+(x.status==='PENDING_SIGNATURE'?'<form id="mou-sign-form" class="nx-mou-sign-form"><input type="hidden" name="mouId" value="'+esc(x.id)+'"><label>Nama lengkap untuk tanda tangan digital</label><input name="signatureName" required minlength="2" maxlength="100" autocomplete="name" placeholder="Ketik nama lengkap sesuai identitas"><label class="nx-mou-consent"><input type="checkbox" name="accepted" value="yes" required><span>Saya telah membaca isi dokumen dan menyetujui untuk menandatangani dokumen ini secara digital.</span></label><button type="submit">Kirim tanda tangan kepada Admin</button></form>':'<div class="nx-mou-signed"><b>✓ Tanda tangan telah dikirim</b><span>'+esc(x.signature_name||'')+' · '+(x.signed_at?new Date(x.signed_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'')+'</span></div>')+'</article>').join('')||'<section class="card"><div class="empty">Belum ada dokumen MOU yang dikirim kepada Anda.</div></section>')+'<button type="button" class="secondary" data-page="home">Kembali ke Home</button></div>';
+ return '<div class="nx-user-mou"><div class="nx-user-mou-heading"><small>DOKUMEN & PERSETUJUAN</small><h1>Dokumen MOU</h1><p>Baca seluruh isi dokumen sebelum membubuhkan tanda tangan.</p></div>'+(docs.map(x=>'<article class="nx-user-mou-card"><div class="row between"><div><small>'+esc(x.document_number||'DOKUMEN MOU')+'</small><h2>Perjanjian Kerja Sama Investasi</h2></div><span class="tag '+(x.status==='SIGNED'?'success':'warning')+'">'+(x.status==='SIGNED'?'DITANDATANGANI':'MENUNGGU TANDA TANGAN')+'</span></div><iframe class="nx-mou-frame" data-mou-frame title="Dokumen MOU '+esc(x.document_number||'')+'" srcdoc="'+esc(mouDocumentHtml(x))+'" loading="lazy"></iframe>'+(x.status==='SIGNED'?'<div class="nx-mou-signed"><b>✓ Tanda tangan telah dikirim kepada Admin</b><span>'+esc(x.signature_name||x.investor_full_name||'')+' · '+(x.signed_at?new Date(x.signed_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'')+'</span></div>':'')+'</article>').join('')||'<section class="card"><div class="empty">Belum ada dokumen MOU yang dikirim kepada Anda.</div></section>')+'<button type="button" class="secondary" data-page="home">Kembali ke Home</button></div>';
 }
 async function ownerView(){
   const params=new URLSearchParams({type:state.ownerActivityType,limit:'5',offset:String(state.ownerActivityOffset)});
