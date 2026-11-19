@@ -1076,9 +1076,16 @@ async function routeApi(request, env, ctx) {
       const includeSignature = new URL(request.url).searchParams.get('includeSignature') === 'true';
       const signatureColumn = includeSignature ? 'm.signature_data_url,' : '';
       const rows = await env.DB.prepare(`SELECT m.id,m.user_id,m.title,m.document_number,m.effective_date,m.body_sha256,m.status,m.signature_name,${signatureColumn}m.signature_sha256,m.signature_hash,m.signed_at,m.created_at,m.sent_at,m.admin_acknowledged_at,
-        m.investor_full_name,m.investor_phone,m.investor_address,m.investment_amount,m.tenor,m.body,u.display_name,u.phone
+        m.investor_full_name,m.investor_phone,m.investor_address,m.investment_amount,m.tenor,u.display_name,u.phone
         FROM mou_documents m JOIN users u ON u.id=m.user_id ORDER BY m.created_at DESC LIMIT 100`).all();
       return json({ ok: true, documents: rows.results || [] });
+    }
+    const adminMouDetail = path.match(/^\\/api\\/admin\\/mous\\/([0-9a-f-]{36})$/i);
+    if (adminMouDetail && method === 'GET') {
+      requireRole(user, ['admin']);
+      const document = await env.DB.prepare('SELECT m.*,u.display_name,u.phone FROM mou_documents m JOIN users u ON u.id=m.user_id WHERE m.id=? LIMIT 1').bind(adminMouDetail[1]).first();
+      if (!document) return fail('Dokumen MOU tidak ditemukan.', 404, 'MOU_NOT_FOUND');
+      return json({ ok: true, document });
     }
     if (path === '/api/admin/mous' && method === 'POST') {
       requireRole(user, ['admin']);
