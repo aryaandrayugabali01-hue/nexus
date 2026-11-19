@@ -1036,11 +1036,23 @@ async function routeApi(request, env, ctx) {
       const pnlMagnitude = Number(magnitudeText) === 0 ? 0 : parseUnits(magnitudeText);
       const pnlUnits = negative ? -pnlMagnitude : pnlMagnitude;
       const note = String(body.note || '').trim().slice(0, 180);
-      const position = await env.DB.prepare("SELECT * FROM positions WHERE id=? AND status='OPEN' LIMIT 1").bind(id).first();
-      if (!position) return fail('Trade tidak ditemukan atau sudah diselesaikan.', 404, 'TRADE_NOT_PENDING');
-      if (pnlUnits < -Number(position.margin_units)) return fail('Kerugian tidak boleh melebihi margin trade.', 400, 'LOSS_EXCEEDS_MARGIN');
       const ticket = await beginIdempotency(env, user.id, 'trade-settlement', request, { id: id, pnlUnits: pnlUnits, note: note });
       if (ticket.response) return ticket.response;
+      let position;
+      try {
+        position = await env.DB.prepare("SELECT * FROM positions WHERE id=? AND status='OPEN' LIMIT 1").bind(id).first();
+      } catch (error) {
+        await releaseIdempotency(env, user.id, ticket);
+        throw error;
+      }
+      if (!position) {
+        await releaseIdempotency(env, user.id, ticket);
+        return fail('Trade tidak ditemukan atau sudah diselesaikan.', 404, 'TRADE_NOT_PENDING');
+      }
+      if (pnlUnits < -Number(position.margin_units)) {
+        await releaseIdempotency(env, user.id, ticket);
+        return fail('Kerugian tidak boleh melebihi margin trade.', 400, 'LOSS_EXCEEDS_MARGIN');
+      }
       const returnedUnits = Number(position.margin_units) + pnlUnits;
       const exitPrice = null;
       const now = new Date().toISOString();

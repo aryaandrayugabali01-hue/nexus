@@ -37,3 +37,20 @@ test('Admin bottom navigation uses Dashboard, Pengguna, Notifikasi, Trade, Lainn
   assert.ok(!APP_HTML.includes('data-admin-tab="audit"'));
   assert.ok(!APP_HTML.includes('data-admin-panel="audit"'));
 });
+
+test('Trade settlement queue refreshes on tab entry and while Admin stays open', () => {
+  assert.ok(APP_HTML.includes('function refreshAdminTrades(showError=false)'));
+  assert.ok(APP_HTML.includes("if(state.adminTab==='trading')await refreshAdminTrades(true)"));
+  assert.ok(APP_HTML.includes('function startAdminTradeSync()'));
+  assert.ok(APP_HTML.includes('},15000)'));
+  assert.ok(APP_HTML.includes('id="admin-trade-settlement-queue"'));
+  assert.ok(APP_HTML.includes("api('/api/admin/trades')"));
+});
+
+test('Admin notification bell and dashboard alert include pending Trade settlements', () => {
+  assert.ok(APP_HTML.includes("kind:'Trade · perlu settlement Admin'"));
+  assert.ok(APP_HTML.includes("tab:'trading'"));
+  assert.ok(APP_HTML.includes('pendingTradeCount=(t.trades||[]).length'));
+  assert.ok(APP_HTML.includes("adminTransactionNoticeMarkup(pendingDepositCount,pendingWithdrawalCount,pendingTradeCount)"));
+  assert.ok(APP_HTML.includes("['openPositions','Settlement','▥',String(pendingTradeCount),'Trade menunggu Admin']"));
+});
