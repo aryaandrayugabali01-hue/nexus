@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { parse } from 'acorn';
 import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
 
@@ -11,10 +12,10 @@ test('generated browser application script parses before deployment', () => {
   assert.ok(contentStart > scriptStart && contentEnd > contentStart, 'application script must be closed');
   assert.equal(APP_HTML.indexOf('<script', scriptStart + 1), -1, 'expected a single application script');
   const browserSource = APP_HTML.slice(contentStart, contentEnd);
-  try { new vm.Script(browserSource, { filename: 'nexustrade-browser.js' }); }
+  try { parse(browserSource, { ecmaVersion: 'latest', sourceType: 'script' }); new vm.Script(browserSource, { filename: 'nexustrade-browser.js' }); }
   catch (error) {
     console.error('SCRIPT CLOSE INDEX', contentEnd, 'LAST CLOSE', APP_HTML.lastIndexOf('</script>'));
-    console.error('ERROR STACK', error.stack);
+    console.error('ERROR STACK', error.stack, 'POSITION', error.pos, 'LOCATION', error.loc);
     console.error('REGEX LINES', browserSource.split(String.fromCharCode(10)).filter(line => line.includes('replace(/') || line.includes('match(/') || line.includes('test(/')).join(String.fromCharCode(10)));
     throw error;
   }
