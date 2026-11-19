@@ -14,7 +14,9 @@ test('MOU uses the supplied luxury template with exactly five dynamic investor f
   assert.ok(MOU_TEMPLATE_HTML.includes('Pasal I — Maksud dan Tujuan'));
   assert.ok(MOU_TEMPLATE_HTML.includes('Pasal VI — Lain-Lain atau Penutup'));
   assert.ok(!MOU_TEMPLATE_HTML.includes('1.995.710'));
-  assert.ok(!MOU_TEMPLATE_HTML.includes('OFFICIAL</text>'));
+  assert.ok(MOU_TEMPLATE_HTML.includes('H. Edy Djauhari'));
+  assert.ok(MOU_TEMPLATE_HTML.includes('OFFICIAL</text>'));
+  assert.ok(MOU_TEMPLATE_HTML.includes('gold-seal'));
   assert.ok(MOU_TEMPLATE_CLIENT_SCRIPT.includes("signatureDataUrl"));
   assert.ok(MOU_TEMPLATE_CLIENT_SCRIPT.includes("'/sign'"));
 });
@@ -59,6 +61,8 @@ test('Admin menu lists all existing portal sections and the bell is conditional'
   for (const label of ['Dashboard','Pengguna','Notifikasi','Trade','Lainnya','Deposit','Penarikan','Trading','Saldo','Rekening','Kode Undangan','Dokumen MOU']) assert.ok(APP_HTML.includes(label));
   assert.ok(APP_HTML.includes("pendingItems.length?'has-alert':'"));
   assert.ok(APP_HTML.includes('data-mou-ack'));
+  assert.ok(APP_HTML.includes('data-mou-view'));
+  assert.ok(APP_HTML.includes('mouAdminPreviewModalHtml(doc)'));
   assert.ok(backend.includes("m.status='PENDING_SIGNATURE'"));
   assert.ok(backend.includes('AS requires_action'));
   assert.ok(APP_HTML.includes('needsAction=Number(item.requires_action)'));
@@ -68,8 +72,19 @@ test('Admin can review the completed MOU before dispatch and Audit Log is hidden
   assert.ok(APP_HTML.includes('function mouPreviewModalHtml(data)'));
   assert.ok(APP_HTML.includes('data-mou-review-close'));
   assert.ok(APP_HTML.includes('data-mou-review-confirm'));
-  assert.ok(APP_HTML.includes('PRATINJAU'));
+  assert.ok(APP_HTML.includes("DOCUMENT_NUMBER:data.documentNumber||'NEX-MOU-AUTO'"));
+  assert.ok(APP_HTML.includes("state.mouReviewDraft.tenor=tenor+' hari kalender'"));
+  assert.ok(APP_HTML.includes('documentNumber:draft.documentNumber'));
   assert.ok(!APP_HTML.includes('data-admin-tab="audit"'));
   assert.ok(!APP_HTML.includes('data-admin-panel="audit"'));
   assert.ok(!APP_HTML.includes('Audit Log Admin'));
+});
+
+test('Admin user registry is a spreadsheet-style User-only table', () => {
+  assert.ok(APP_HTML.includes('nx-admin-users-table'));
+  assert.ok(APP_HTML.includes("(u.users||[]).filter(x=>x.role==='user')"));
+  assert.ok(APP_HTML.includes('Tanggal Daftar'));
+  assert.ok(APP_HTML.includes('Verifikasi'));
+  assert.ok(!APP_HTML.includes("esc(x.phone||x.email)+' · '+esc(x.role)+' · '+esc(x.status)"));
+  assert.match(backend, /u\.is_verified,u\.bank,u\.account_number,u\.account_name/);
 });
