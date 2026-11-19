@@ -2048,11 +2048,11 @@ body{width:100%!important;min-width:0!important;max-width:100%!important;overflo
 #app .nx-user-mou{padding-left:0!important;padding-right:0!important}
 #app .nx-public-terminal{width:100%!important;max-width:100%!important;transform:none!important}
 #app .nx-public-landing{width:100%!important;max-width:430px!important;overflow:hidden!important}
-#app .nx-global-header .topin,#app .topin{width:100%!important;max-width:430px!important;padding-left:12px!important;padding-right:12px!important}
+#app .nx-global-header .topin,#app .topin{width:100%!important;max-width:430px!important;padding-left:12px!important;padding-right:12px!important}.nx-global-header{width:min(100%,430px)!important;max-width:430px!important;margin-left:auto!important;margin-right:auto!important}
 #app .nx-admin-users-scroll,#app .nx-admin-console .nx-admin-table-wrap,#app .overflow-x-auto{max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain!important}
 #app .nx-admin-users-table{min-width:620px!important;max-width:none!important}
 #app .nx-admin-console .nx-admin-table-wrap table{min-width:520px!important;max-width:none!important}
-#app .bottom,#app .nx-admin-bottom{position:fixed!important;left:50%!important;right:auto!important;bottom:0!important;width:min(100vw,430px)!important;max-width:430px!important;transform:translateX(-50%)!important}
+.bottom,#app .nx-admin-bottom{position:fixed!important;left:50%!important;right:auto!important;bottom:0!important;width:min(100vw,430px)!important;max-width:430px!important;transform:translateX(-50%)!important}
 #app .bottomin{width:100%!important;max-width:430px!important}
 #app .nx-global-menu-panel:has(.nx-global-menu-admin){width:min(340px,88vw)!important;max-width:88vw!important}
 #app .nx-mou-review-dialog,#app .owner-proof-modal{width:min(100%,406px)!important;max-width:406px!important;max-height:calc(100dvh - 24px)!important}
