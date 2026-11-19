@@ -278,3 +278,12 @@ test('Admin Trade settlement form remains connected to the idempotent settlement
   assert.match(worker, /TRADE_SETTLEMENT/);
   assert.match(worker, /TRADE_SETTLED/);
 });
+
+test('Admin settlement displays the locked-margin loss ceiling and validates before sending', () => {
+  assert.ok(APP_HTML.includes('data-settlement-margin='));
+  assert.ok(APP_HTML.includes('Batas kerugian maksimum: -'));
+  assert.ok(APP_HTML.includes('const pnl=Number(pnlText),maxLoss=Number(f.dataset.settlementMargin)'));
+  assert.ok(APP_HTML.includes('if(pnl < -maxLoss-1e-10)'));
+  assert.ok(APP_HTML.includes('Kerugian maksimum untuk posisi ini adalah -'));
+  assert.ok(APP_HTML.includes("api('/api/admin/trades/'+data.positionId+'/settle'"));
+});
