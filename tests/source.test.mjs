@@ -586,22 +586,23 @@ test('User login stays on the existing WhatsApp/password and registration flow w
 
 test('Landing and boot splash show only the NEXUS logo and neutral spinner on a solid white canvas', () => {
   assert.match(APP_HTML, /id="nx-boot-splash"/);
-  assert.match(APP_HTML, /class="nx-boot-logo" src="\/nexus-wordmark-dark\.svg"/);
+  assert.match(APP_HTML, /class="nx-boot-logo" src="\\/nexus-wordmark-dark\\.svg"/);
   assert.match(APP_HTML, /class="nx-boot-loader"/);
   assert.match(APP_HTML, /<g fill="#737b85">/);
   assert.match(APP_HTML, /animation:nx-boot-spin 1s linear infinite!important/);
-  assert.match(APP_HTML, /#nx-boot-splash\{gap:22px!important;background:#fff!important/);
-  assert.match(APP_HTML, /body:has\(> #nx-boot-splash:not\(\.is-hidden\):not\(\[hidden\]\)\)/);
+  assert.match(APP_HTML, /#nx-boot-splash\\{gap:22px!important;background:#fff!important/);
+  assert.match(APP_HTML, /body:has\\(> #nx-boot-splash:not\\(\\.is-hidden\\):not\\(\\[hidden\\]\\)\\)/);
   assert.doesNotMatch(APP_HTML, /class="nx-boot-caption"/);
   assert.doesNotMatch(APP_HTML, /class="nx-boot-progress"/);
+  assert.match(APP_HTML, /<meta name="theme-color" content="#ffffff">/);
+  assert.match(APP_HTML, /themeColor\\.content='#0a1020'/);
   assert.match(APP_HTML, /is-hidden/);
 });
-
-test('User login page keeps the outer canvas white and the authentication card blue', () => {
-  assert.match(APP_HTML, /body\.user-auth-screen #app\{[\s\S]*?background:#fff!important/);
-  assert.match(APP_HTML, /body\.user-auth-screen \.auth\{[\s\S]*?background:linear-gradient\(145deg,#0a96d8 0%,#087fc9 58%,#075fae 100%\)!important/);
+test('User page colours remain at their original pre-palette baseline', () => {
+  assert.doesNotMatch(APP_HTML, /NEXUS USER PALETTE/);
+  assert.doesNotMatch(APP_HTML, /user-auth-screen/);
+  assert.match(APP_HTML, /:root\\{[\\s\\S]*?--bg:#071423/);
 });
-
 test('User portal applies subtle 3D motion and honors reduced-motion preferences', () => {
   assert.match(APP_HTML, /user-portal-active/);
   assert.match(APP_HTML, /nx-user-float/);
