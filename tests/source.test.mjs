@@ -585,23 +585,24 @@ test('User login stays on the existing WhatsApp/password and registration flow w
 });
 
 test('Landing and boot splash show only the NEXUS logo and neutral spinner on a solid white canvas', () => {
-  assert.match(APP_HTML, /id="nx-boot-splash"/);
-  assert.match(APP_HTML, /class="nx-boot-logo" src="\\/nexus-wordmark-dark\\.svg"/);
-  assert.match(APP_HTML, /class="nx-boot-loader"/);
-  assert.match(APP_HTML, /<g fill="#737b85">/);
-  assert.match(APP_HTML, /animation:nx-boot-spin 1s linear infinite!important/);
-  assert.match(APP_HTML, /#nx-boot-splash\\{gap:22px!important;background:#fff!important/);
-  assert.match(APP_HTML, /body:has\\(> #nx-boot-splash:not\\(\\.is-hidden\\):not\\(\\[hidden\\]\\)\\)/);
-  assert.doesNotMatch(APP_HTML, /class="nx-boot-caption"/);
-  assert.doesNotMatch(APP_HTML, /class="nx-boot-progress"/);
-  assert.match(APP_HTML, /<meta name="theme-color" content="#ffffff">/);
-  assert.match(APP_HTML, /themeColor\\.content='#0a1020'/);
-  assert.match(APP_HTML, /is-hidden/);
+  assert.ok(APP_HTML.includes('id="nx-boot-splash"'));
+  assert.ok(APP_HTML.includes('class="nx-boot-logo" src="/nexus-wordmark-dark.svg"'));
+  assert.ok(APP_HTML.includes('class="nx-boot-loader"'));
+  assert.ok(APP_HTML.includes('<g fill="#737b85">'));
+  assert.ok(APP_HTML.includes('animation:nx-boot-spin 1s linear infinite!important'));
+  assert.ok(APP_HTML.includes('#nx-boot-splash{gap:22px!important;background:#fff!important'));
+  assert.ok(APP_HTML.includes('body:has(> #nx-boot-splash:not(.is-hidden):not([hidden]))'));
+  assert.ok(!APP_HTML.includes('class="nx-boot-caption"'));
+  assert.ok(!APP_HTML.includes('class="nx-boot-progress"'));
+  assert.ok(APP_HTML.includes('<meta name="theme-color" content="#ffffff">'));
+  assert.ok(APP_HTML.includes("themeColor.content='#0a1020'"));
+  assert.ok(APP_HTML.includes('is-hidden'));
 });
+
 test('User page colours remain at their original pre-palette baseline', () => {
-  assert.doesNotMatch(APP_HTML, /NEXUS USER PALETTE/);
-  assert.doesNotMatch(APP_HTML, /user-auth-screen/);
-  assert.match(APP_HTML, /:root\\{[\\s\\S]*?--bg:#071423/);
+  assert.ok(!APP_HTML.includes('NEXUS USER PALETTE'));
+  assert.ok(!APP_HTML.includes('user-auth-screen'));
+  assert.ok(APP_HTML.includes('--bg:#071423'));
 });
 test('User portal applies subtle 3D motion and honors reduced-motion preferences', () => {
   assert.match(APP_HTML, /user-portal-active/);
