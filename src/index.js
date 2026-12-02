@@ -686,12 +686,12 @@ async function routeApi(request, env, ctx) {
     const body = await readJson(request);
     const now = new Date().toISOString();
     if (body.markAllRead === true) {
-      const result = await env.DB.prepare('UPDATE user_notifications SET is_read=1,read_at=? WHERE user_id=? AND is_read=0 AND COALESCE(reference_type,'')<>'MOU'').bind(now, user.id).run();
+      const result = await env.DB.prepare("UPDATE user_notifications SET is_read=1,read_at=? WHERE user_id=? AND is_read=0 AND COALESCE(reference_type,'')<>'MOU'").bind(now, user.id).run();
       return json({ ok: true, marked: 'all', count: Number(result.meta?.changes || 0) });
     }
     const notificationId = String(body.notificationId || '').trim();
     if (!notificationId || notificationId.length > 80) return fail('notificationId wajib diisi.', 400, 'INVALID_NOTIFICATION_ID');
-    const existing = await env.DB.prepare('SELECT id,is_read FROM user_notifications WHERE id=? AND user_id=? AND COALESCE(reference_type,'')<>'MOU' LIMIT 1').bind(notificationId, user.id).first();
+    const existing = await env.DB.prepare("SELECT id,is_read FROM user_notifications WHERE id=? AND user_id=? AND COALESCE(reference_type,'')<>'MOU' LIMIT 1").bind(notificationId, user.id).first();
     if (!existing) return fail('Notifikasi tidak ditemukan.', 404, 'NOTIFICATION_NOT_FOUND');
     if (Number(existing.is_read) !== 1) {
       await env.DB.prepare('UPDATE user_notifications SET is_read=1,read_at=? WHERE id=? AND user_id=? AND is_read=0').bind(now, notificationId, user.id).run();
