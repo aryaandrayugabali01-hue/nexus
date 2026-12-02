@@ -77,7 +77,7 @@ test('Run Block uses both supplied laurel assets, 30-second marquee, pointer pau
   assert.ok(source.includes('url(/run-block/assets/list-hover.svg)'));
   assert.ok(source.includes('animation:nx-run-block-scroll 30s linear infinite'));
   assert.ok(source.includes('.nx-public-landing .run-block:hover .marquee{animation-play-state:paused}'));
-  assert.ok(source.includes('linear-gradient(90deg,#061735 0%,rgba(6,23,53,0) 100%)'));
+  assert.ok(source.includes('linear-gradient(90deg,#087fc9 0%,rgba(8,127,201,0) 100%)'));
 });
 
 test('footer restores the previous marketing description instead of the sandbox warning paragraph', () => {
