@@ -40,8 +40,9 @@ test('Pesan opens the existing paginated notification inbox and preserves read a
   assert.match(APP_HTML, /data-notifications-read-all/);
 });
 
-test('MOU notification action remains available without a sidebar MOU entry', () => {
-  assert.match(APP_HTML, /data-notification-mou=/);
-  assert.match(APP_HTML, /state\.page='mou'/);
-  assert.match(APP_HTML, /function mouView\(/);
+test('User inbox is independent from MOU links and never renders MOU notification actions', () => {
+  assert.doesNotMatch(APP_HTML, /data-notification-mou=/);
+  assert.doesNotMatch(APP_HTML, /nx-mou-notification-action/);
+  assert.match(APP_HTML, /visibleNotifications=\(state\.notifications\|\|\[\]\)\.filter/);
+  assert.match(APP_HTML, /function messagesView\(\)/);
 });
