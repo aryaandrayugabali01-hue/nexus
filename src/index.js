@@ -1167,7 +1167,7 @@ async function routeApi(request, env, ctx) {
       const now = new Date().toISOString();
       const result = await env.DB.prepare("UPDATE mou_documents SET admin_acknowledged_at=?,updated_at=? WHERE id=? AND status='SIGNED' AND admin_acknowledged_at IS NULL").bind(now, now, id).run();
       if (!(result.meta?.changes > 0)) return fail('MOU belum ditandatangani atau sudah ditindaklanjuti.', 409, 'MOU_NOT_AWAITING_ADMIN');
-      await audit(env, user, 'MOU_ADMIN_ACKNOWLEDGED', 'MOU', id, { documentNumber: document.document_number }, request);
+      await audit(env, user, 'MOU_ADMIN_ACKNOWLEDGED', 'MOU', id, { adminAcknowledgedAt: now }, request);
       return json({ ok: true, id, status: 'SIGNED', adminAcknowledgedAt: now });
     }
     if (path === '/api/admin/overview' && method === 'GET') {

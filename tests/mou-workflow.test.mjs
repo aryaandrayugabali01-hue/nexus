@@ -72,3 +72,14 @@ test('Admin MOU interface generates, displays and copies the unique link', () =>
   assert.ok(APP_HTML.includes('Salin Link'));
   assert.ok(APP_HTML.includes("location.origin+'/mou/'+x.id"));
 });
+
+test('Admin MOU acknowledgement audits the saved timestamp without an undefined document reference', () => {
+  const start = backend.indexOf("if (path.startsWith('/api/admin/mous/') && path.endsWith('/acknowledge') && method === 'POST')");
+  const end = backend.indexOf("if (path === '/api/admin/overview' && method === 'GET')", start);
+  assert.ok(start >= 0 && end > start, 'Admin MOU acknowledgement route must exist');
+  const route = backend.slice(start, end);
+  assert.ok(route.includes("UPDATE mou_documents SET admin_acknowledged_at=?,updated_at=?"));
+  assert.ok(route.includes("admin_acknowledged_at: now"));
+  assert.ok(route.includes("MOU_ADMIN_ACKNOWLEDGED"));
+  assert.doesNotMatch(route, /document\\.document_number/, 'audit must not reference an undefined document variable');
+});
