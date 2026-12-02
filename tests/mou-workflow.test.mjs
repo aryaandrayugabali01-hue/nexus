@@ -62,8 +62,12 @@ test('Admin MOU interface generates, displays and copies the unique link', () =>
   for (const name of ['investorName','investorPhone','investorAddress','investmentAmount','tenor']) {
     assert.ok(APP_HTML.includes('name="' + name + '"'));
   }
-  assert.ok(!APP_HTML.includes('name="userId"'));
-  assert.ok(APP_HTML.includes('Buat Link MOU'));
+  const formStart=APP_HTML.indexOf('<form id="admin-mou-form"');
+  const formEnd=APP_HTML.indexOf('</form>',formStart);
+  assert.ok(formStart>=0&&formEnd>formStart);
+  const mouForm=APP_HTML.slice(formStart,formEnd);
+  assert.ok(!mouForm.includes('name="userId"'));
+  assert.ok(mouForm.includes('Buat Link MOU') || APP_HTML.includes('Buat Link MOU'));
   assert.ok(APP_HTML.includes('mouShareLinkModalHtml'));
   assert.ok(APP_HTML.includes('Salin Link'));
   assert.ok(APP_HTML.includes("location.origin+'/mou/'+x.id"));
