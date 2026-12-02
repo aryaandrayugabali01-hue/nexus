@@ -79,7 +79,7 @@ test('Admin MOU acknowledgement audits the saved timestamp without an undefined 
   assert.ok(start >= 0 && end > start, 'Admin MOU acknowledgement route must exist');
   const route = backend.slice(start, end);
   assert.ok(route.includes("UPDATE mou_documents SET admin_acknowledged_at=?,updated_at=?"));
-  assert.ok(route.includes("admin_acknowledged_at: now"));
+  assert.ok(route.includes("adminAcknowledgedAt: now"));
   assert.ok(route.includes("MOU_ADMIN_ACKNOWLEDGED"));
   assert.doesNotMatch(route, /document\\.document_number/, 'audit must not reference an undefined document variable');
 });
