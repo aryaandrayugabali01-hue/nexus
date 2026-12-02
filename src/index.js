@@ -1459,10 +1459,10 @@ export default {
           const signature = String(document.signature_data_url || '');
           if (!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(signature)) return fail('Bukti tanda tangan MOU tidak valid.', 500, 'MOU_SIGNATURE_INVALID');
           const signatureArea = '<div class="canvas-container" id="canvasWrapper"><img src="' + signature + '" alt="Tanda tangan elektronik ' + mouEscapeHtml(document.signature_name || '') + '" style="display:block;max-width:100%;max-height:180px;margin:auto;object-fit:contain"></div>';
-          documentHtml = documentHtml.replace(/<div class="canvas-container" id="canvasWrapper">[\s\S]*?<\/div>/, signatureArea);
+          documentHtml = documentHtml.replace(/<div class="canvas-container" id="canvasWrapper">[\s\S]*?<button type="button" class="btn-clear-sig"[\s\S]*?<\/button>\s*<\/div>/, signatureArea);
           const signedAt = document.signed_at ? new Date(document.signed_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'long', timeStyle: 'short' }) : '';
           const signedStatus = '<div class="submit-section"><div class="status-banner success" style="display:block">Tanda tangan elektronik telah diterima' + (signedAt ? ' · ' + mouEscapeHtml(signedAt) : '') + '</div></div>';
-          documentHtml = documentHtml.replace(/<div class="submit-section">[\s\S]*?<\/div>/, signedStatus);
+          documentHtml = documentHtml.replace(/<div class="submit-section">[\s\S]*?<\/div>\s*<\/div>/, signedStatus);
         } else if (document.status === 'PENDING_SIGNATURE') {
           const signingScript = MOU_TEMPLATE_CLIENT_SCRIPT.replace('{{MOU_ID}}', mouEscapeHtml(document.id));
           documentHtml = documentHtml.replace(/<\/body>/i, signingScript + '</body>');
