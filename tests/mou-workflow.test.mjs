@@ -81,5 +81,5 @@ test('Admin MOU acknowledgement audits the saved timestamp without an undefined 
   assert.ok(route.includes("UPDATE mou_documents SET admin_acknowledged_at=?,updated_at=?"));
   assert.ok(route.includes("adminAcknowledgedAt: now"));
   assert.ok(route.includes("MOU_ADMIN_ACKNOWLEDGED"));
-  assert.doesNotMatch(route, /document\\.document_number/, 'audit must not reference an undefined document variable');
+  assert.doesNotMatch(route, /document\.document_number/, 'audit must not reference an undefined document variable');
 });
