@@ -1465,10 +1465,16 @@ export default {
           documentHtml = documentHtml.replace(/<div class="submit-section">[\s\S]*?<\/div>\s*<\/div>/, signedStatus);
         } else if (document.status === 'PENDING_SIGNATURE') {
           const signingScript = MOU_TEMPLATE_CLIENT_SCRIPT.replace('{{MOU_ID}}', mouEscapeHtml(document.id));
-          documentHtml = documentHtml.replace(/<\/body>/i, signingScript + '</body>');
+          if (/<\/body>/i.test(documentHtml)) {
+            documentHtml = documentHtml.replace(/<\/body>/i, signingScript + '</body>');
+          } else {
+            documentHtml += signingScript;
+          }
         } else {
           return fail('Tautan MOU tidak lagi aktif.', 410, 'MOU_LINK_INACTIVE');
         }
+        if (!/<\/body>/i.test(documentHtml)) documentHtml += '</body>';
+        if (!/<\/html>/i.test(documentHtml)) documentHtml += '</html>';
         return response(documentHtml, 200, {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'no-store',
