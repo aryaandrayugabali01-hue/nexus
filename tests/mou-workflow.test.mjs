@@ -47,6 +47,10 @@ test('Public MOU link opens without session and uses the original template struc
   assert.ok(backend.includes('const mouPage = pagePath.match'));
   assert.ok(backend.includes('SELECT id,title,body,status,signature_data_url,signature_name,signed_at,document_number FROM mou_documents WHERE id=? LIMIT 1'));
   assert.ok(backend.includes("MOU_TEMPLATE_CLIENT_SCRIPT.replace('{{MOU_ID}}'"));
+  assert.ok(backend.includes("if (/<\\/body>/i.test(documentHtml))"));
+  assert.ok(backend.includes("documentHtml += signingScript;"));
+  assert.ok(backend.includes("if (!/<\\/body>/i.test(documentHtml)) documentHtml += '</body>';"));
+  assert.ok(backend.includes("if (!/<\\/html>/i.test(documentHtml)) documentHtml += '</html>';"));
   assert.ok(backend.includes("'Referrer-Policy': 'no-referrer'"));
   assert.ok(backend.includes("'X-Robots-Tag': 'noindex, nofollow'"));
 });
