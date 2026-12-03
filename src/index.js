@@ -1,5 +1,5 @@
 import { APP_HTML } from './ui.js';
-import { MOU_TEMPLATE_HTML } from './mou-template.js';
+import { MOU_TEMPLATE_HTML, MOU_TEMPLATE_CLIENT_SCRIPT } from './mou-template.js';
 import { getLiveMarketSnapshot, getLiveTradeMarketData } from './market-data.js';
 import { isTradeQuoteWithinTolerance } from './trade-quote.js';
 
