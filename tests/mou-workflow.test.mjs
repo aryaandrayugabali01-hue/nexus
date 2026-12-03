@@ -27,6 +27,13 @@ test('MOU preserves the original agreement and lets the recipient complete every
   assert.ok(MOU_TEMPLATE_CLIENT_SCRIPT.includes('/api/public/mous/'));
   assert.ok(MOU_TEMPLATE_CLIENT_SCRIPT.includes("'/sign'"));
 });
+test('Public MOU recipient fields render with dark teal backgrounds and readable text, including autofill', () => {
+  assert.match(MOU_TEMPLATE_HTML, /\.mou-member-field\s*\{[^}]*background-color:\s*#062C30\s*!important/s);
+  assert.match(MOU_TEMPLATE_HTML, /\.mou-member-field::placeholder\s*\{[^}]*color:\s*rgba\(201,\s*226,\s*221,\s*0\.72\)/s);
+  assert.match(MOU_TEMPLATE_HTML, /\.mou-member-field:-webkit-autofill[\s\S]*?-webkit-box-shadow:\s*0 0 0 1000px #062C30 inset\s*!important/);
+  assert.match(MOU_TEMPLATE_HTML, /\.mou-member-field\.identity-value-hero[\s\S]*?background:\s*#062C30\s*!important/);
+});
+
 test('MOU persistence retains investor details, signature evidence and Admin review metadata', () => {
   for (const field of ['investor_full_name','investor_phone','investor_address','investment_amount','tenor','signature_data_url','signature_sha256','admin_acknowledged_at']) {
     assert.ok(migration.includes(field), 'missing MOU migration field: ' + field);
