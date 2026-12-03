@@ -155,7 +155,7 @@ function mouFinalizeBody(body, values, previousDocument) {
     INVESTMENT_AMOUNT: values.investmentAmount,
     TENOR: values.tenor
   };
-  html = html.replace(/\\{\\{([A-Z_]+)\\}\\}/g, (all, key) => Object.prototype.hasOwnProperty.call(placeholders, key) ? mouEscapeHtml(placeholders[key]) : all);
+  html = html.replace(/\{\{([A-Z_]+)\}\}/g, (all, key) => Object.prototype.hasOwnProperty.call(placeholders, key) ? mouEscapeHtml(placeholders[key]) : all);
   return html;
 }
 async function digest(value) {
@@ -441,26 +441,26 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
 
-  const publicMouSign = path.match(/^\\/api\\/public\\/mous\\/([0-9a-f-]{36})\\/sign$/i);
+  const publicMouSign = path.match(/^\/api\/public\/mous\/([0-9a-f-]{36})\/sign$/i);
   if (publicMouSign && method === 'POST') {
     const id = publicMouSign[1];
     const body = await readJson(request);
     const signatureDataUrl = String(body.signatureDataUrl || '');
-    if (signatureDataUrl.length < 100 || signatureDataUrl.length > 600000 || !/^data:image\\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(signatureDataUrl)) {
+    if (signatureDataUrl.length < 100 || signatureDataUrl.length > 600000 || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(signatureDataUrl)) {
       return fail('Tanda tangan harus berupa gambar PNG yang valid dan berukuran maksimal 450 KB.', 400, 'INVALID_MOU_SIGNATURE');
     }
-    const investorName = String(body.investorName || '').trim().replace(/\\s+/g, ' ');
+    const investorName = String(body.investorName || '').trim().replace(/\s+/g, ' ');
     const investorPhoneRaw = String(body.investorPhone || '').trim();
-    const investorPhone = investorPhoneRaw.replace(/[()\\s-]/g, '');
-    const investorAddress = String(body.investorAddress || '').trim().replace(/\\s+/g, ' ');
-    const amountDigits = String(body.investmentAmount || '').replace(/\\D/g, '');
+    const investorPhone = investorPhoneRaw.replace(/[()\s-]/g, '');
+    const investorAddress = String(body.investorAddress || '').trim().replace(/\s+/g, ' ');
+    const amountDigits = String(body.investmentAmount || '').replace(/\D/g, '');
     const amountValue = Number(amountDigits);
     const investmentAmount = Number.isSafeInteger(amountValue) && amountValue > 0 ? 'Rp ' + amountValue.toLocaleString('id-ID') : '';
-    const tenorDigits = String(body.tenor || '').replace(/\\D/g, '');
+    const tenorDigits = String(body.tenor || '').replace(/\D/g, '');
     const tenorValue = Number(tenorDigits);
     const tenor = Number.isSafeInteger(tenorValue) && tenorValue >= 1 && tenorValue <= 36500 ? tenorValue + ' hari kalender' : '';
     if (investorName.length < 2 || investorName.length > 120) return fail('Nama lengkap wajib 2 sampai 120 karakter.', 400, 'INVALID_MOU_NAME');
-    if (investorPhone.length < 8 || investorPhone.length > 24 || !/^\\+?[0-9]+$/.test(investorPhone)) return fail('Nomor HP atau WhatsApp tidak valid.', 400, 'INVALID_MOU_PHONE');
+    if (investorPhone.length < 8 || investorPhone.length > 24 || !/^\+?[0-9]+$/.test(investorPhone)) return fail('Nomor HP atau WhatsApp tidak valid.', 400, 'INVALID_MOU_PHONE');
     if (investorAddress.length < 5 || investorAddress.length > 500) return fail('Alamat domisili wajib 5 sampai 500 karakter.', 400, 'INVALID_MOU_ADDRESS');
     if (!investmentAmount) return fail('Jumlah investasi harus berupa angka Rupiah lebih dari nol.', 400, 'INVALID_MOU_AMOUNT');
     if (!tenor) return fail('Tenor harus berupa jumlah hari kalender yang valid.', 400, 'INVALID_MOU_TENOR');
@@ -1212,11 +1212,11 @@ async function routeApi(request, env, ctx) {
       const id = uuid(), now = new Date().toISOString();
       const requestedDocumentNumber = String(body.documentNumber || '').trim();
       const documentNumber = requestedDocumentNumber || ('NEX-MOU-' + now.slice(0,10).replace(/-/g,'') + '-' + id.slice(0,6).toUpperCase());
-      if (!/^NEX-MOU-\\d{8}-[A-F0-9]{6}$/.test(documentNumber)) return fail('Nomor dokumen MOU tidak valid.', 400, 'INVALID_MOU_NUMBER');
+      if (!/^NEX-MOU-\d{8}-[A-F0-9]{6}$/.test(documentNumber)) return fail('Nomor dokumen MOU tidak valid.', 400, 'INVALID_MOU_NUMBER');
       const duplicateNumber = await env.DB.prepare('SELECT id FROM mou_documents WHERE document_number=? LIMIT 1').bind(documentNumber).first();
       if (duplicateNumber) return fail('Nomor dokumen sudah digunakan. Silakan buat pratinjau ulang.', 409, 'MOU_NUMBER_EXISTS');
       const templateValues = { DOCUMENT_NUMBER: documentNumber, CREATED_DATE: new Date(now).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).toUpperCase() };
-      const documentBody = MOU_TEMPLATE_HTML.replace(/\\{\\{([A-Z_]+)\\}\\}/g, (all, key) => Object.prototype.hasOwnProperty.call(templateValues, key) ? mouEscapeHtml(templateValues[key]) : all);
+      const documentBody = MOU_TEMPLATE_HTML.replace(/\{\{([A-Z_]+)\}\}/g, (all, key) => Object.prototype.hasOwnProperty.call(templateValues, key) ? mouEscapeHtml(templateValues[key]) : all);
       const bodyHash = await digest(documentBody);
       await env.DB.batch([
         env.DB.prepare("INSERT INTO mou_documents(id,user_id,created_by_admin_id,title,document_number,effective_date,body,body_sha256,status,created_at,sent_at,updated_at,investor_full_name,investor_phone,investor_address,investment_amount,tenor) VALUES(?,?,?,'Perjanjian Kerja Sama Investasi',?,NULL,?,?,'PENDING_SIGNATURE',?,?,?,?,?,?,?,?)")
