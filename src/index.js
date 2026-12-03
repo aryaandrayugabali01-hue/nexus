@@ -96,6 +96,68 @@ function isValidDepositProof(value) {
   return bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
 }
 function mouEscapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
+function mouReplaceLegacyValue(html, className, oldValue, replacement) {
+  const exact = '<span class="' + className + '">' + mouEscapeHtml(oldValue || '') + '</span>';
+  if (html.includes(exact)) return html.replace(exact, replacement);
+  const pattern = new RegExp('<span class="' + className + '">[\\s\\S]*?<\\/span>');
+  return html.replace(pattern, replacement);
+}
+function mouPrepareSigningBody(body, document) {
+  let html = String(body || '');
+  if (html.includes('id="mouInvestorName"')) return html;
+  const input = (id, name, className, type, attrs, placeholder) =>
+    '<input class="mou-member-field ' + className + '" type="' + type + '" id="' + id + '" name="' + name + '" ' + attrs + ' required placeholder="' + placeholder + '">';
+  html = mouReplaceLegacyValue(html, 'identity-value-hero', document.investor_full_name,
+    input('mouInvestorName','investorName','identity-value-hero','text','maxlength="120" autocomplete="name" value=""','Isi nama lengkap Anda'));
+  html = mouReplaceLegacyValue(html, 'identity-value-serif', document.investor_phone,
+    input('mouInvestorPhone','investorPhone','identity-value-serif','tel','inputmode="tel" maxlength="24" autocomplete="tel" value=""','08xxxxxxxxxx'));
+  html = mouReplaceLegacyValue(html, 'identity-value-serif', document.tenor,
+    input('mouTenor','tenor','identity-value-serif','number','min="1" max="36500" step="1" inputmode="numeric" value=""','Jumlah hari kalender'));
+  const addressField = '<textarea class="mou-member-field identity-value-serif" id="mouInvestorAddress" name="investorAddress" maxlength="500" rows="3" autocomplete="street-address" required placeholder="Isi alamat domisili lengkap"></textarea>';
+  html = mouReplaceLegacyValue(html, 'identity-value-serif', document.investor_address, addressField);
+  html = mouReplaceLegacyValue(html, 'identity-value-gold', document.investment_amount,
+    input('mouInvestmentAmount','investmentAmount','identity-value-gold','text','inputmode="numeric" maxlength="40" value=""','Contoh: 100000000'));
+  const oldAmount = '<span class="highlight-amount">' + mouEscapeHtml(document.investment_amount || '') + '</span>';
+  if (html.includes(oldAmount)) html = html.replace(oldAmount, '<span class="highlight-amount" data-mou-mirror="investmentAmount">Diisi oleh penerima link</span>');
+  const oldTenor = 'letter-spacing: 1px;">' + mouEscapeHtml(document.tenor || '') + '</strong>';
+  if (html.includes(oldTenor)) html = html.replace(oldTenor, 'letter-spacing: 1px;"><span data-mou-mirror="tenor">Diisi oleh penerima link</span></strong>');
+  const oldName = '<div class="sig-name">' + mouEscapeHtml(document.investor_full_name || '') + '</div>';
+  if (html.includes(oldName)) html = html.replace(oldName, '<div class="sig-name"><span data-mou-mirror="investorName">Nama penerima link</span></div>');
+  return html;
+}
+function mouFinalizeBody(body, values, previousDocument) {
+  let html = String(body || '');
+  const spans = {
+    investorName: ['mouInvestorName','identity-value-hero',previousDocument.investor_full_name],
+    investorPhone: ['mouInvestorPhone','identity-value-serif',previousDocument.investor_phone],
+    tenor: ['mouTenor','identity-value-serif',previousDocument.tenor],
+    investorAddress: ['mouInvestorAddress','identity-value-serif',previousDocument.investor_address],
+    investmentAmount: ['mouInvestmentAmount','identity-value-gold',previousDocument.investment_amount]
+  };
+  for (const [key, [id, className, oldValue]] of Object.entries(spans)) {
+    const value = mouEscapeHtml(values[key]);
+    const span = '<span class="' + className + '">' + value + '</span>';
+    const inputPattern = new RegExp('<input\\b(?=[^>]*\\bid="' + id + '")[^>]*>', 'i');
+    const textareaPattern = new RegExp('<textarea\\b(?=[^>]*\\bid="' + id + '")[^>]*>[\\s\\S]*?<\\/textarea>', 'i');
+    if (inputPattern.test(html)) html = html.replace(inputPattern, span);
+    else if (textareaPattern.test(html)) html = html.replace(textareaPattern, span);
+    else html = mouReplaceLegacyValue(html, className, oldValue, span);
+  }
+  for (const [key, value] of Object.entries(values)) {
+    const pattern = new RegExp('(<[^>]*data-mou-mirror="' + key + '"[^>]*>)[\\s\\S]*?(<\\/[^>]+>)', 'g');
+    const escaped = mouEscapeHtml(value);
+    html = html.replace(pattern, (all, open, close) => open + escaped + close);
+  }
+  const placeholders = {
+    INVESTOR_NAME: values.investorName,
+    INVESTOR_PHONE: values.investorPhone,
+    INVESTOR_ADDRESS: values.investorAddress,
+    INVESTMENT_AMOUNT: values.investmentAmount,
+    TENOR: values.tenor
+  };
+  html = html.replace(/\\{\\{([A-Z_]+)\\}\\}/g, (all, key) => Object.prototype.hasOwnProperty.call(placeholders, key) ? mouEscapeHtml(placeholders[key]) : all);
+  return html;
+}
 async function digest(value) {
   return base64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)));
 }
@@ -379,24 +441,42 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
 
-  const publicMouSign = path.match(/^\/api\/public\/mous\/([0-9a-f-]{36})\/sign$/i);
+  const publicMouSign = path.match(/^\\/api\\/public\\/mous\\/([0-9a-f-]{36})\\/sign$/i);
   if (publicMouSign && method === 'POST') {
     const id = publicMouSign[1];
     const body = await readJson(request);
     const signatureDataUrl = String(body.signatureDataUrl || '');
-    if (signatureDataUrl.length < 100 || signatureDataUrl.length > 600000 || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(signatureDataUrl)) {
+    if (signatureDataUrl.length < 100 || signatureDataUrl.length > 600000 || !/^data:image\\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(signatureDataUrl)) {
       return fail('Tanda tangan harus berupa gambar PNG yang valid dan berukuran maksimal 450 KB.', 400, 'INVALID_MOU_SIGNATURE');
     }
-    const document = await env.DB.prepare("SELECT id,title,body_sha256,status,investor_full_name FROM mou_documents WHERE id=? LIMIT 1").bind(id).first();
+    const investorName = String(body.investorName || '').trim().replace(/\\s+/g, ' ');
+    const investorPhoneRaw = String(body.investorPhone || '').trim();
+    const investorPhone = investorPhoneRaw.replace(/[()\\s-]/g, '');
+    const investorAddress = String(body.investorAddress || '').trim().replace(/\\s+/g, ' ');
+    const amountDigits = String(body.investmentAmount || '').replace(/\\D/g, '');
+    const amountValue = Number(amountDigits);
+    const investmentAmount = Number.isSafeInteger(amountValue) && amountValue > 0 ? 'Rp ' + amountValue.toLocaleString('id-ID') : '';
+    const tenorDigits = String(body.tenor || '').replace(/\\D/g, '');
+    const tenorValue = Number(tenorDigits);
+    const tenor = Number.isSafeInteger(tenorValue) && tenorValue >= 1 && tenorValue <= 36500 ? tenorValue + ' hari kalender' : '';
+    if (investorName.length < 2 || investorName.length > 120) return fail('Nama lengkap wajib 2 sampai 120 karakter.', 400, 'INVALID_MOU_NAME');
+    if (investorPhone.length < 8 || investorPhone.length > 24 || !/^\\+?[0-9]+$/.test(investorPhone)) return fail('Nomor HP atau WhatsApp tidak valid.', 400, 'INVALID_MOU_PHONE');
+    if (investorAddress.length < 5 || investorAddress.length > 500) return fail('Alamat domisili wajib 5 sampai 500 karakter.', 400, 'INVALID_MOU_ADDRESS');
+    if (!investmentAmount) return fail('Jumlah investasi harus berupa angka Rupiah lebih dari nol.', 400, 'INVALID_MOU_AMOUNT');
+    if (!tenor) return fail('Tenor harus berupa jumlah hari kalender yang valid.', 400, 'INVALID_MOU_TENOR');
+    const document = await env.DB.prepare("SELECT id,title,body,body_sha256,status,investor_full_name,investor_phone,investor_address,investment_amount,tenor FROM mou_documents WHERE id=? LIMIT 1").bind(id).first();
     if (!document) return fail('Dokumen MOU tidak ditemukan.', 404, 'MOU_NOT_FOUND');
     if (document.status !== 'PENDING_SIGNATURE') return fail('Dokumen ini sudah tidak menunggu tanda tangan.', 409, 'MOU_NOT_PENDING');
+    const values = { investorName, investorPhone, investorAddress, investmentAmount, tenor };
+    const finalBody = mouFinalizeBody(document.body, values, document);
+    const bodyHash = await digest(finalBody);
     const now = new Date().toISOString();
     const signatureSha = await digest(signatureDataUrl);
-    const signatureHash = await digest([document.body_sha256, signatureSha, now, id].join('|'));
-    const update = await env.DB.prepare("UPDATE mou_documents SET status='SIGNED',signature_name=?,signature_data_url=?,signature_sha256=?,signed_at=?,signed_ip=?,signed_user_agent=?,signature_hash=?,updated_at=? WHERE id=? AND status='PENDING_SIGNATURE'")
-      .bind(document.investor_full_name, signatureDataUrl, signatureSha, now, request.headers.get('CF-Connecting-IP') || null, String(request.headers.get('User-Agent') || '').slice(0, 240), signatureHash, now, id).run();
+    const signatureHash = await digest([bodyHash, signatureSha, now, id].join('|'));
+    const update = await env.DB.prepare("UPDATE mou_documents SET status='SIGNED',body=?,body_sha256=?,investor_full_name=?,investor_phone=?,investor_address=?,investment_amount=?,tenor=?,signature_name=?,signature_data_url=?,signature_sha256=?,signed_at=?,signed_ip=?,signed_user_agent=?,signature_hash=?,updated_at=? WHERE id=? AND status='PENDING_SIGNATURE'")
+      .bind(finalBody, bodyHash, investorName, investorPhone, investorAddress, investmentAmount, tenor, investorName, signatureDataUrl, signatureSha, now, request.headers.get('CF-Connecting-IP') || null, String(request.headers.get('User-Agent') || '').slice(0, 240), signatureHash, now, id).run();
     if (!(update.meta?.changes > 0)) return fail('MOU sudah diproses. Muat ulang halaman.', 409, 'MOU_ALREADY_PROCESSED');
-    await audit(env, null, 'MOU_SIGNED_PUBLIC', 'MOU', id, { title: document.title, signatureName: document.investor_full_name, bodyHash: document.body_sha256, signatureSha, signatureHash }, request);
+    await audit(env, null, 'MOU_SIGNED_PUBLIC', 'MOU', id, { title: document.title, signatureName: investorName, investorPhone, investmentAmount, tenor, bodyHash, signatureSha, signatureHash }, request);
     return json({ ok: true, id, status: 'SIGNED', signedAt: now });
   }
 
@@ -1129,34 +1209,20 @@ async function routeApi(request, env, ctx) {
     if (path === '/api/admin/mous' && method === 'POST') {
       requireRole(user, ['admin']);
       const body = await readJson(request);
-      const investorName = String(body.investorName || '').trim().replace(/\s+/g, ' ');
-      const investorPhone = String(body.investorPhone || '').trim().replace(/[()\s-]/g, '');
-      const investorAddress = String(body.investorAddress || '').trim().replace(/\s+/g, ' ');
-      const amountDigits = String(body.investmentAmount || '').replace(/\D/g, '');
-      const amountValue = Number(amountDigits);
-      const investmentAmount = Number.isSafeInteger(amountValue) && amountValue > 0 ? 'Rp ' + amountValue.toLocaleString('id-ID') : '';
-      const tenorDigits = String(body.tenor || '').replace(/\D/g, '');
-      const tenorValue = Number(tenorDigits);
-      const tenor = Number.isSafeInteger(tenorValue) && tenorValue >= 1 && tenorValue <= 36500 ? tenorValue + ' hari kalender' : '';
-      if (investorName.length < 2 || investorName.length > 120) return fail('Nama lengkap wajib 2 sampai 120 karakter.', 400, 'INVALID_MOU_NAME');
-      if (investorPhone.length < 8 || investorPhone.length > 24 || !/^[+0-9]+$/.test(investorPhone)) return fail('Nomor HP investor tidak valid.', 400, 'INVALID_MOU_PHONE');
-      if (investorAddress.length < 5 || investorAddress.length > 500) return fail('Alamat wajib 5 sampai 500 karakter.', 400, 'INVALID_MOU_ADDRESS');
-      if (!investmentAmount) return fail('Jumlah investasi harus berupa angka Rupiah lebih dari nol.', 400, 'INVALID_MOU_AMOUNT');
-      if (!tenor) return fail('Tenor harus berupa jumlah hari kalender yang valid.', 400, 'INVALID_MOU_TENOR');
       const id = uuid(), now = new Date().toISOString();
       const requestedDocumentNumber = String(body.documentNumber || '').trim();
       const documentNumber = requestedDocumentNumber || ('NEX-MOU-' + now.slice(0,10).replace(/-/g,'') + '-' + id.slice(0,6).toUpperCase());
-      if (!/^NEX-MOU-\d{8}-[A-F0-9]{6}$/.test(documentNumber)) return fail('Nomor dokumen MOU tidak valid.', 400, 'INVALID_MOU_NUMBER');
+      if (!/^NEX-MOU-\\d{8}-[A-F0-9]{6}$/.test(documentNumber)) return fail('Nomor dokumen MOU tidak valid.', 400, 'INVALID_MOU_NUMBER');
       const duplicateNumber = await env.DB.prepare('SELECT id FROM mou_documents WHERE document_number=? LIMIT 1').bind(documentNumber).first();
       if (duplicateNumber) return fail('Nomor dokumen sudah digunakan. Silakan buat pratinjau ulang.', 409, 'MOU_NUMBER_EXISTS');
-      const templateValues = { DOCUMENT_NUMBER: documentNumber, CREATED_DATE: new Date(now).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).toUpperCase(), INVESTOR_NAME: investorName, INVESTOR_PHONE: investorPhone, INVESTOR_ADDRESS: investorAddress, INVESTMENT_AMOUNT: investmentAmount, TENOR: tenor };
-      const documentBody = MOU_TEMPLATE_HTML.replace(/\{\{([A-Z_]+)\}\}/g, (all, key) => mouEscapeHtml(templateValues[key] || ''));
+      const templateValues = { DOCUMENT_NUMBER: documentNumber, CREATED_DATE: new Date(now).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).toUpperCase() };
+      const documentBody = MOU_TEMPLATE_HTML.replace(/\\{\\{([A-Z_]+)\\}\\}/g, (all, key) => Object.prototype.hasOwnProperty.call(templateValues, key) ? mouEscapeHtml(templateValues[key]) : all);
       const bodyHash = await digest(documentBody);
       await env.DB.batch([
         env.DB.prepare("INSERT INTO mou_documents(id,user_id,created_by_admin_id,title,document_number,effective_date,body,body_sha256,status,created_at,sent_at,updated_at,investor_full_name,investor_phone,investor_address,investment_amount,tenor) VALUES(?,?,?,'Perjanjian Kerja Sama Investasi',?,NULL,?,?,'PENDING_SIGNATURE',?,?,?,?,?,?,?,?)")
-          .bind(id, user.id, user.id, documentNumber, documentBody, bodyHash, now, now, now, investorName, investorPhone, investorAddress, investmentAmount, tenor),
+          .bind(id, user.id, user.id, documentNumber, documentBody, bodyHash, now, now, now, '', '', '', '', ''),
         env.DB.prepare("INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)")
-          .bind(uuid(), user.id, 'MOU_SENT_FOR_SIGNATURE', 'MOU', id, JSON.stringify({ documentNumber, bodyHash, sharing: 'PUBLIC_BEARER_LINK', request: auditRequestContext(request) }))
+          .bind(uuid(), user.id, 'MOU_SENT_FOR_SIGNATURE', 'MOU', id, JSON.stringify({ documentNumber, bodyHash, sharing: 'PUBLIC_BEARER_LINK', recipientCompletesFields: true, request: auditRequestContext(request) }))
       ]);
       return json({ ok: true, id, status: 'PENDING_SIGNATURE', documentNumber, bodyHash, shareUrl: new URL('/mou/' + id, request.url).toString() }, 201);
     }
@@ -1464,6 +1530,7 @@ export default {
           const signedStatus = '<div class="submit-section"><div class="status-banner success" style="display:block">Tanda tangan elektronik telah diterima' + (signedAt ? ' · ' + mouEscapeHtml(signedAt) : '') + '</div></div>';
           documentHtml = documentHtml.replace(/<div class="submit-section">[\s\S]*?<\/div>\s*<\/div>/, signedStatus);
         } else if (document.status === 'PENDING_SIGNATURE') {
+          documentHtml = mouPrepareSigningBody(documentHtml, document);
           const signingScript = MOU_TEMPLATE_CLIENT_SCRIPT.replace('{{MOU_ID}}', mouEscapeHtml(document.id));
           if (/<\/body>/i.test(documentHtml)) {
             documentHtml = documentHtml.replace(/<\/body>/i, signingScript + '</body>');
