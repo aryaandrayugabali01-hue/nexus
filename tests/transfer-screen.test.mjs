@@ -9,10 +9,19 @@ test('Transfer page matches the ShariaEarn IDR to USDT exchange screenshot',()=>
  assert.match(view,/Penukaran Mata Uang/);
  assert.match(view,/state.exchangeFrom\|\|'IDR'/);
  assert.match(view,/from\+' TO '\+to/);
- assert.match(view,/Semua \(gunakan seluruh saldo IDR\)/);
+ assert.match(view,/Tukar Semua Saldo/);
+ assert.match(view,/data-exchange-all/);
+ assert.doesNotMatch(view,/Semua \(gunakan seluruh saldo IDR\)/);
  assert.match(view,/data-exchange-switch/);
  assert.match(view,/id="exchange-received"/);
  assert.match(view,/Sumber: /);
+});
+test('Tukar Semua Saldo fills the entire available balance for the currently selected source asset',()=>{
+ assert.match(ui,/data-exchange-all/);
+ assert.match(ui,/state\.exchangeFrom\|\|'IDR'/);
+ assert.match(ui,/state\.exchangeAmount=from==='IDR'\?String\(Math\.floor\(available\)\):available\.toFixed\(8\)/);
+ assert.match(ui,/step="'\+\(from==='IDR'\?'1':'any'\)\+'/);
+ assert.match(ui,/updateExchangePreview\(\);return;/);
 });
 test('Transfer previews and submits via the existing exchange API with live rate',()=>{
  assert.match(ui,/function updateExchangePreview\(\)/);
