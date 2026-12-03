@@ -23,11 +23,14 @@ test('User notification bell is in the global header and polls the notification 
   assert.doesNotMatch(ui.slice(ui.indexOf('function homeView()'), ui.indexOf('function transactionsView()')), /data-notifications-toggle/);
 });
 
-test('Exchange amount input is correctly named and the use-all checkbox updates the amount', () => {
+test('Exchange amount input is correctly named and the all-balance button fills the selected source asset', () => {
   assert.match(ui, /<input id="exchange-amount" name="amount" type="number"/);
-  assert.match(ui, /id="exchange-all" type="checkbox"/);
-  assert.match(ui, /if\(e\.target\.id==='exchange-all'\)/);
-  assert.match(ui, /state\.exchangeAmount=e\.target\.checked\?String\(Math\.floor\(Number\(wallet\.available\|\|0\)\)\):''/);
+  assert.match(ui, /data-exchange-all/);
+  assert.match(ui, /Tukar Semua Saldo/);
+  assert.match(ui, /if\(b\.hasAttribute\('data-exchange-all'\)\)/);
+  assert.match(ui, /const from=state\.exchangeFrom\|\|'IDR'/);
+  assert.match(ui, /state\.exchangeAmount=from==='IDR'\?String\(Math\.floor\(available\)\):available\.toFixed\(8\)/);
+  assert.match(ui, /step="'\+\(from==='IDR'\?'1':'any'\)\+'/);
   assert.match(ui, /if\(e\.target\.id==='exchange-amount'\)\{state\.exchangeAmount=e\.target\.value/);
 });
 
