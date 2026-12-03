@@ -43,7 +43,7 @@ test('Admin creates one unique bearer link without inserting a User notification
 });
 
 test('Public MOU link opens without session and uses the original template structure', () => {
-  assert.match(backend, /import\\s+\\{\\s*MOU_TEMPLATE_HTML,\\s*MOU_TEMPLATE_CLIENT_SCRIPT\\s*\\}\\s+from\\s+['\"]\\.\\/mou-template\\.js['\"]/);
+  assert.ok(backend.includes("import { MOU_TEMPLATE_HTML, MOU_TEMPLATE_CLIENT_SCRIPT } from './mou-template.js';"));
   assert.ok(backend.includes('const mouPage = pagePath.match'));
   assert.ok(backend.includes('SELECT id,title,body,status,signature_data_url,signature_name,signed_at,document_number FROM mou_documents WHERE id=? LIMIT 1'));
   assert.ok(backend.includes("MOU_TEMPLATE_CLIENT_SCRIPT.replace('{{MOU_ID}}'"));
