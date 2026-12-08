@@ -2330,7 +2330,7 @@ async function api(path,options={}){const headers={'Content-Type':'application/j
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.add('hidden'),3200)}
 function amount(){return Number(String(state.margin).replace(',','.'))||0}
 function tradeNumber(value){const n=Number(String(value??'').replace(',','.'));return Number.isFinite(n)?n:0}
-function normalizeTradeDecimalInput(value){const normalized=String(value??'').replace(/\./g,',').replace(/[^\d,]/g,'');const parts=normalized.split(',');const whole=parts[0]||(parts.length>1?'0':'');return parts.length>1?whole+','+parts.slice(1).join('').slice(0,8):whole}
+function normalizeTradeDecimalInput(value){const normalized=String(value??'').replace(/\\./g,',').replace(/[^\\d,]/g,'');const parts=normalized.split(',');const whole=parts[0]||(parts.length>1?'0':'');return parts.length>1?whole+','+parts.slice(1).join('').slice(0,8):whole}
 function tradeTanganSize(symbol){return ({PAXG:0.20,BTC:0.001,ETH:0.01,BNB:0.01,SOL:0.1,XRP:10,GOLD:0.01})[symbol]||0}
 function tradeOrderQtyDigits(symbol){return symbol==='BTC'?8:symbol==='ETH'?6:symbol==='XRP'?2:4}
 function tradeBalance(){const row=state.wallet.find(x=>x.asset==='USDT');return Number(row?.available||0)}
