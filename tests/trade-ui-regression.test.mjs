@@ -73,7 +73,12 @@ test('final Trade redesign keeps market, leverage, quantity, margin, and modal c
   for (const multiplier of [5,10,20,40,80,160]) assert.ok(APP_HTML.includes("data-trade-multiplier=\"'+v+'\""));
   assert.match(APP_HTML, /data-open-trade-side="LONG"/);
   assert.match(APP_HTML, /data-open-trade-side="SHORT"/);
-  assert.match(APP_HTML, /id="trade-quantity"/);
+  assert.match(APP_HTML, /id="trade-quantity" type="text" inputmode="decimal"/);
+  assert.match(APP_HTML, /placeholder="0,01"/);
+  assert.match(APP_HTML, /aria-describedby="trade-quantity-hint"/);
+  assert.match(APP_HTML, /id="trade-quantity-hint"/);
+  assert.ok(APP_HTML.includes("Ketik angka manual atau gunakan tombol + / -"));
+  assert.ok(APP_HTML.includes("function normalizeTradeDecimalInput"));
   assert.match(APP_HTML, /data-trade-qty-step="-"/);
   assert.match(APP_HTML, /data-trade-qty-step="\+"/);
   assert.match(APP_HTML, /id="trade-margin-preview"/);
