@@ -79,6 +79,7 @@ test('final Trade redesign keeps market, leverage, quantity, margin, and modal c
   assert.match(APP_HTML, /id="trade-quantity-hint"/);
   assert.ok(APP_HTML.includes("Ketik angka manual atau gunakan tombol + / -"));
   assert.ok(APP_HTML.includes("function normalizeTradeDecimalInput"));
+  assert.ok(APP_HTML.includes(String.raw`replace(/\./g,',').replace(/[^\d,]/g,'')`));
   assert.match(APP_HTML, /data-trade-qty-step="-"/);
   assert.match(APP_HTML, /data-trade-qty-step="\+"/);
   assert.match(APP_HTML, /id="trade-margin-preview"/);
