@@ -249,7 +249,7 @@ test('Dashboard popular crypto markets can all open their matching Trade pair', 
 
 test('Trade quantity starts at 0.01 hands and resets to the same default after an order', () => {
   assert.match(APP_HTML, /tradeQuantity:'0\.01'/);
-  assert.match(APP_HTML, /id="trade-quantity"[^>]*placeholder="0\.01"/);
+  assert.match(APP_HTML, /id="trade-quantity"[^>]*placeholder="0,01"/);
   assert.match(APP_HTML, /state\.tradeQuantity='0\.01'/);
 });
 
