@@ -14,15 +14,16 @@ test('shared pagination caps every page at ten rows and clamps stale page indexe
 
 test('Admin lists use the shared ten-row pagination', () => {
   for (const key of [
-    "admin-pending", "admin-deposits", "admin-withdrawals",
+    "admin-pending", "admin-transactions",
     "admin-trade-settlement", "admin-monitoring", "admin-users",
     "admin-accounts", "admin-invites", "admin-mou", "admin-notifications"
   ]) assert.ok(APP_HTML.includes("'" + key + "'"), 'Missing pagination for ' + key);
   assert.ok(APP_HTML.includes('userPage.pagination'));
   assert.ok(APP_HTML.includes('monitoringPage.pagination'));
-  assert.ok(APP_HTML.includes('depositPage.pagination'));
-  assert.ok(APP_HTML.includes('withdrawalPage.pagination'));
+  assert.ok(APP_HTML.includes('transactionPage.pagination'));
   assert.ok(APP_HTML.includes('adminMouPage.pagination'));
+  assert.ok(!APP_HTML.includes("'admin-deposits'"));
+  assert.ok(!APP_HTML.includes("'admin-withdrawals'"));
 });
 
 test('User and Owner history, notification, position and document lists are paginated', () => {
