@@ -27,13 +27,28 @@ test('Admin uses a vertical hamburger sidebar while retaining the compact bottom
   assert.ok(APP_HTML.includes('class="nx-global-menu-close" data-global-menu-close'));
   assert.ok(APP_HTML.includes('.nx-global-menu-admin .nx-admin-hamburger-grid{display:flex!important;flex-direction:column!important'));
   assert.ok(APP_HTML.includes('class="nx-admin-bottom"'));
-  assert.ok(APP_HTML.includes('data-admin-more-toggle'));
+  assert.ok(APP_HTML.includes('data-admin-tab="mou"'));
+  assert.ok(!APP_HTML.includes('data-admin-more-toggle'));
+  assert.ok(!APP_HTML.includes('nx-admin-more-menu'));
   const linksStart = APP_HTML.indexOf("const links=[['dashboard'");
   const linksEnd = APP_HTML.indexOf("nx-admin-hamburger-grid", linksStart);
   assert.ok(linksStart >= 0 && linksEnd > linksStart, 'Admin shared navigation array must exist');
   const links = APP_HTML.slice(linksStart, linksEnd);
   for (const tab of tabs) assert.ok(links.includes("['" + tab + "'"), 'missing Admin hamburger item: ' + tab);
   assert.ok(APP_HTML.includes("data-admin-tab=\"'+item[0]+'\""));
+});
+
+
+test('Admin bottom navigation opens MOU directly in the fifth position', () => {
+  const start = APP_HTML.indexOf("html+='<nav class=\"nx-admin-bottom\"");
+  const end = APP_HTML.indexOf("return html+'</div>';", start);
+  assert.ok(start >= 0 && end > start, 'Admin bottom navigation markup must exist');
+  const navigation = APP_HTML.slice(start, end);
+  assert.ok(navigation.includes('data-admin-tab="mou"'));
+  assert.ok(navigation.includes('<b>▧</b>MOU</button></nav>'));
+  assert.ok(!navigation.includes('•••'));
+  assert.ok(!navigation.includes('Lainnya'));
+  assert.ok(!navigation.includes('nx-admin-more-menu'));
 });
 
 test('Trade settlement queue refreshes on tab entry and while Admin stays open', () => {
