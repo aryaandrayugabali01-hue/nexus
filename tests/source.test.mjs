@@ -673,3 +673,41 @@ test('User MOU is full-width and viewport-fitted on mobile while preserving desk
   assert.match(ui, /\.nx-user-mou-fullscreen \.nx-mou-frame\{height:calc\(100dvh - 160px/);
   assert.match(ui, /\.nx-admin-stat-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
 });
+
+
+test('Admin approval decisions keep deposit and withdrawal balances synchronized with ledger', () => {
+  assert.ok(worker.includes("UPDATE wallets SET available_units=available_units+?"));
+  assert.ok(worker.includes("'DEPOSIT_CREDIT'"));
+  assert.ok(worker.includes("deposit-credit-"));
+  assert.ok(worker.includes("UPDATE wallets SET locked_units=locked_units-?"));
+  assert.ok(worker.includes("'WITHDRAWAL_SETTLED'"));
+  assert.ok(worker.includes("withdraw-settle-"));
+  assert.ok(worker.includes("UPDATE wallets SET available_units=available_units+?,locked_units=locked_units-?"));
+  assert.ok(worker.includes("'WITHDRAWAL_RELEASE'"));
+  assert.ok(worker.includes("withdraw-release-"));
+  assert.ok(worker.includes("UPDATE deposit_requests SET status='APPROVED'"));
+  assert.ok(worker.includes("UPDATE withdrawal_requests SET status='APPROVED'"));
+  assert.ok(worker.includes("available_units=available_units-?,locked_units=locked_units+?"));
+  assert.ok(worker.includes("Number(row && row.available_units) || 0) + (Number(row && row.locked_units) || 0"));
+});
+
+test('Admin transaction requests expose human-readable city and region without IP or coordinates', () => {
+  const depositStart = worker.indexOf("if (path === '/api/admin/deposits' && method === 'GET')");
+  const withdrawalStart = worker.indexOf("if (path === '/api/admin/withdrawals' && method === 'GET')");
+  const decisionStart = worker.indexOf('const depositAction = path.match', withdrawalStart);
+  assert.ok(depositStart >= 0 && withdrawalStart > depositStart && decisionStart > withdrawalStart);
+  const depositRoute = worker.slice(depositStart, withdrawalStart);
+  const withdrawalRoute = worker.slice(withdrawalStart, decisionStart);
+  for (const route of [depositRoute, withdrawalRoute]) {
+    assert.ok(route.includes('AS locationCity'));
+    assert.ok(route.includes('AS locationRegion'));
+    assert.ok(route.includes('LEFT JOIN audit_logs location_audit'));
+    assert.ok(route.includes("'$.request.city'"));
+    assert.ok(route.includes("'$.request.region'"));
+    assert.ok(!route.includes("'$.request.ip'"));
+    assert.ok(!route.includes('latitude'));
+    assert.ok(!route.includes('longitude'));
+  }
+  assert.ok(APP_HTML.includes('Lokasi perkiraan (kota/wilayah): '));
+  assert.ok(APP_HTML.includes('Kecamatan: belum tersedia'));
+});
