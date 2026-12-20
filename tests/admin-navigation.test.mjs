@@ -48,10 +48,23 @@ test('Trade settlement queue refreshes on tab entry and while Admin stays open',
   assert.ok(APP_HTML.includes("api('/api/admin/trades')"));
 });
 
-test('Admin notification bell and dashboard alert include pending Trade settlements', () => {
+test('Admin uses its own screenshot-matched header instead of the global site header', () => {
+  assert.ok(APP_HTML.includes("adminArea=Boolean(state.user&&state.user.role==='admin'&&state.portal==='admin')"));
+  assert.ok(APP_HTML.includes('globalHeader.hidden=adminArea'));
+  assert.ok(APP_HTML.includes("classList.toggle('admin-portal-active',adminArea)"));
+  assert.ok(APP_HTML.includes('class="nx-admin-toolbar"'));
+  assert.ok(APP_HTML.includes('CONTROL CENTER'));
+  assert.ok(APP_HTML.includes('ADMINISTRATION'));
+  assert.ok(APP_HTML.includes('.nx-admin-console .nx-admin-toolbar{position:sticky;'));
+});
+
+test('Admin notification bell includes pending Trade settlements without a dashboard status card', () => {
   assert.ok(APP_HTML.includes("kind:'Trade · perlu settlement Admin'"));
   assert.ok(APP_HTML.includes("tab:'trading'"));
   assert.ok(APP_HTML.includes('pendingTradeCount=(t.trades||[]).length'));
-  assert.ok(APP_HTML.includes("adminTransactionNoticeMarkup(pendingDepositCount,pendingWithdrawalCount,pendingTradeCount)"));
+  assert.ok(APP_HTML.includes('data-admin-notifications-toggle'));
+  assert.ok(APP_HTML.includes('state.adminNotificationItems=pendingItems'));
+  assert.ok(!APP_HTML.includes('id="admin-transaction-alert"'));
+  assert.ok(!APP_HTML.includes('adminTransactionNoticeMarkup('));
   assert.ok(APP_HTML.includes("['pendingDeposits','Menunggu','◷',String(pendingDepositCount+pendingWithdrawalCount+pendingTradeCount),'Deposit · Withdrawal · Trade settlement']"));
 });
