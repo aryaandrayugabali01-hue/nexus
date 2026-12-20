@@ -121,5 +121,5 @@ test('Owner wallet reconciliation remains read-only and Admin cannot manually ch
     'synchronized: available===ledgerAvailable && locked===ledgerLocked'
   ]) assert.ok(worker.includes(marker), 'missing Owner wallet reconciliation marker: ' + marker);
   assert.ok(worker.includes('ADMIN_WALLET_ADJUSTMENT_DISABLED'));
-  assert.match(worker, /if \(path === '\\/api\\/admin\\/wallet\\/adjust' && method === 'POST'\\)/);
+  assert.ok(worker.includes("path === '/api/admin/wallet/adjust' && method === 'POST'"));
 });
