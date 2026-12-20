@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
 
-const tabs = ['dashboard','transactions','trading','wallet','users','accounts','invites','mou'];
+const tabs = ['dashboard','transactions','trading','users','mou'];
 
 test('Admin console has ShariaEarn-style section tabs and working panels', () => {
   for (const tab of tabs) {
@@ -85,4 +85,29 @@ test('Admin notification bell includes pending Trade settlements without a dashb
   assert.ok(!APP_HTML.includes('id="admin-transaction-alert"'));
   assert.ok(!APP_HTML.includes('adminTransactionNoticeMarkup('));
   assert.ok(APP_HTML.includes("['pendingDeposits','Menunggu','◷',String(pendingDepositCount+pendingWithdrawalCount+pendingTradeCount),'Deposit · Withdrawal · Trade settlement']"));
+});
+
+
+test('Admin removes standalone Saldo, Rekening and Undangan menus and shows whitelist codes at the bottom of Dashboard', () => {
+  for (const tab of ['wallet','accounts','invites']) {
+    assert.ok(!APP_HTML.includes("data-admin-tab=\\""+tab+"\\""));
+    assert.ok(!APP_HTML.includes('data-admin-panel="'+tab+'"'));
+  }
+  assert.ok(APP_HTML.includes('nx-admin-invite-footer'));
+  assert.ok(APP_HTML.includes('inexus'));
+  assert.ok(APP_HTML.includes('nexuslive'));
+  assert.ok(APP_HTML.includes('inv.allowedCodes'));
+  assert.ok(!APP_HTML.includes('admin-adjust-form'));
+  assert.ok(!APP_HTML.includes("['wallet','Saldo']"));
+  assert.ok(!APP_HTML.includes("['accounts','Rekening']"));
+  assert.ok(!APP_HTML.includes("['invites','Undangan']"));
+});
+
+test('Admin User rows open a detail modal with bank account, wallet and complete activity sections', () => {
+  assert.ok(APP_HTML.includes('data-admin-user-detail='));
+  assert.ok(APP_HTML.includes("api('/api/admin/users/'+encodeURIComponent(userRow.dataset.adminUserDetail)+'/detail')"));
+  assert.ok(APP_HTML.includes('function showAdminUserDetailModal(detail)'));
+  for (const section of ['Detail Rekening','Saldo Wallet','Riwayat Deposit','Riwayat Penarikan','Riwayat Penukaran','Aktivitas Trading','Mutasi Ledger','Aktivitas Akun & Audit']) {
+    assert.ok(APP_HTML.includes(section));
+  }
 });
