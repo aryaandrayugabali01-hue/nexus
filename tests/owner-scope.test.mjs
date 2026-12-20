@@ -49,12 +49,18 @@ test('Owner monitoring includes User and Admin IP/location and transaction proof
   assert.ok(worker.includes('WITHDRAWAL_PAYOUT_PROOF_ATTACHED'));
 });
 
-test('Admin retains all eight operations sections and its existing server routes', () => {
-  const tabs = ['dashboard','transactions','trading','wallet','users','accounts','invites','mou'];
+test('Admin retains only the required operations sections and removes manual balance and account list panels', () => {
+  const tabs = ['dashboard','transactions','trading','users','mou'];
   for (const tab of tabs) {
     assert.ok(ui.includes("['" + tab + "'"), 'Admin tab removed: ' + tab);
     assert.ok(ui.includes('data-admin-panel="' + tab + '"'), 'Admin panel removed: ' + tab);
   }
+  assert.ok(!ui.includes('data-admin-panel="wallet"'));
+  assert.ok(!ui.includes('data-admin-panel="accounts"'));
+  assert.ok(!ui.includes('data-admin-panel="invites"'));
+  assert.ok(!ui.includes('data-admin-tab="wallet"'));
+  assert.ok(!ui.includes('data-admin-tab="accounts"'));
+  assert.ok(!ui.includes('data-admin-tab="invites"'));
   assert.ok(!ui.includes('data-admin-panel="audit"'));
   assert.ok(!ui.includes('data-admin-tab="audit"'));
   for (const route of [
@@ -67,6 +73,10 @@ test('Admin retains all eight operations sections and its existing server routes
     "path === '/api/admin/wallet/adjust'",
     "path==='/api/admin/audit'"
   ]) assert.ok(worker.includes(route), 'Admin route removed: ' + route);
+  assert.ok(worker.includes('ADMIN_WALLET_ADJUSTMENT_DISABLED'));
+  assert.ok(worker.includes('ACCOUNT_DETAILS_MOVED_TO_USER_DETAIL'));
+  assert.ok(worker.includes('ADMIN_USER_DETAIL_VIEWED'));
+  assert.ok(ui.includes('nx-admin-invite-footer'));
 });
 
 test('Global pause blocks User and Admin mutations, while Owner can resume', () => {
