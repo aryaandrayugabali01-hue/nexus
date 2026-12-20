@@ -565,7 +565,7 @@ test('Approved withdrawal payout proof is attachable by Admin and viewable by Ow
   assert.match(worker, /const withdrawalAction = path\.match/);
   assert.ok(APP_HTML.includes('admin-withdrawal-proof-'));
   assert.ok(APP_HTML.includes('Unggah bukti payout'));
-  assert.ok(APP_HTML.includes('data-withdrawal-proof'));
+  assert.ok(APP_HTML.includes('data-admin-transaction-proof="withdraw:'));
   assert.ok(APP_HTML.includes("data-owner-withdrawal-proof"));
   assert.ok(worker.includes("path.startsWith('/api/owner/withdrawals/')"));
 });
