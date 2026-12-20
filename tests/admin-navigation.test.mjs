@@ -60,6 +60,8 @@ test('Admin uses its own screenshot-matched header instead of the global site he
 
 test('Admin transaction tab is one Excel-style table with IP area, proof popups and balance actions', () => {
   assert.equal((APP_HTML.match(/data-admin-panel="transactions"/g)||[]).length,1);
+  assert.ok(!APP_HTML.includes('class="nx-admin-alert"'));
+  assert.ok(!APP_HTML.includes('PEMBARUAN TRANSAKSI</small>'));
   assert.ok(APP_HTML.includes('class="nx-admin-transaction-table"'));
   for (const heading of ['No','Nama / No WA','Waktu Transaksi / Jumlah','Alamat User','Lihat Bukti','Setujui / Tolak']) assert.ok(APP_HTML.includes(heading));
   assert.ok(APP_HTML.includes('is-deposit') && APP_HTML.includes('is-withdrawal'));
