@@ -82,7 +82,7 @@ test('mobile Trade follows ShariaEarn two-panel market and amount controls', () 
 });
 
 test('financial mutations require payload-bound idempotency keys', () => {
-  for (const operation of ['deposit','withdrawal','exchange','trade-open','trade-settlement','admin-wallet-adjust']) {
+  for (const operation of ['deposit','withdrawal','exchange','trade-open','trade-settlement']) {
     assert.ok(worker.includes("'" + operation + "'"), 'missing ' + operation);
   }
   assert.match(worker, /MISSING_IDEMPOTENCY_KEY/);
@@ -91,11 +91,12 @@ test('financial mutations require payload-bound idempotency keys', () => {
   assert.match(idemSchema, /PRIMARY KEY \(user_id, operation, idempotency_key\)/);
 });
 
-test('Nexus Admin retains wallet controls and Owner is limited to monitoring and system control', () => {
+test('Admin manual balance adjustment is disabled while Owner monitoring and system control remain', () => {
   assert.match(worker, /\/api\/admin\/wallet\/adjust/);
+  assert.match(worker, /ADMIN_WALLET_ADJUSTMENT_DISABLED/);
   assert.match(worker, /\/api\/owner\/activity/);
   assert.match(worker, /\/api\/owner\/system/);
-  assert.match(APP_HTML, /admin-adjust-form/);
+  assert.doesNotMatch(APP_HTML, /admin-adjust-form/);
   assert.doesNotMatch(worker, /\/api\/owner\/roles/);
   assert.doesNotMatch(APP_HTML, /owner-role-form/);
 });
@@ -327,8 +328,10 @@ test('Admin invitation manager exposes fixed whitelist and disables code creatio
   assert.ok(worker.includes("requireRole(user, ['admin'])"));
   assert.ok(worker.includes('INVITATION_WHITELIST_LOCKED'));
   assert.ok(worker.includes('invitationManagementLocked: true'));
-  assert.ok(ui.includes('data-admin-panel="invites"'));
-  assert.ok(ui.includes('Whitelist Kode Undangan'));
+  assert.ok(ui.includes('nx-admin-invite-footer'));
+  assert.ok(ui.includes('inv.allowedCodes'));
+  assert.doesNotMatch(ui, /data-admin-panel="invites"/);
+  assert.doesNotMatch(ui, /data-admin-tab="invites"/);
   assert.ok(ui.includes('inexus') && ui.includes('nexuslive'));
   assert.doesNotMatch(ui, /admin-invite-form/);
 });
@@ -716,4 +719,39 @@ test('Admin transactions resolve city, region and country from Cloudflare IP geo
   }
   assert.ok(APP_HTML.includes('Perkiraan berdasarkan IP saat transaksi'));
   assert.ok(APP_HTML.includes("x.locationCountry==='ID'?'Indonesia'"));
+});
+
+
+test('Admin account list is disabled and bank details are available only from the User detail route', () => {
+  const accountsStart=worker.indexOf("if (path === '/api/admin/accounts' && method === 'GET')");
+  const detailStart=worker.indexOf('const adminUserDetailMatch = path.match');
+  const listStart=worker.indexOf("if (path === '/api/admin/users' && method === 'GET')");
+  const depositsStart=worker.indexOf("if (path === '/api/admin/deposits' && method === 'GET')");
+  assert.ok(accountsStart>=0 && detailStart>accountsStart && listStart>detailStart && depositsStart>listStart);
+  const accountRoute=worker.slice(accountsStart,detailStart);
+  assert.ok(accountRoute.includes('ACCOUNT_DETAILS_MOVED_TO_USER_DETAIL'));
+  assert.ok(!accountRoute.includes('SELECT u.id,u.phone,u.display_name,u.bank'));
+  const userList=worker.slice(listStart,depositsStart);
+  assert.ok(userList.includes("requireRole(user, ['admin'])"));
+  assert.ok(!userList.includes('u.bank'));
+  assert.ok(!userList.includes('u.account_number'));
+  assert.ok(!userList.includes('u.account_name'));
+  const detailRoute=worker.slice(detailStart,listStart);
+  assert.ok(detailRoute.includes("requireRole(user, ['admin'])"));
+  for(const field of ['bank','account_number','account_name','wallets','ledger','deposits','withdrawals','positions','exchanges','audit_logs']) assert.ok(detailRoute.includes(field));
+  assert.ok(detailRoute.includes('ADMIN_USER_DETAIL_VIEWED'));
+});
+
+test('Admin has no manual wallet mutation path; transaction approval alone changes wallet balance', () => {
+  const start=worker.indexOf("if (path === '/api/admin/wallet/adjust' && method === 'POST')");
+  const end=worker.indexOf("if(path.startsWith('/api/owner/deposits/')",start);
+  assert.ok(start>=0 && end>start);
+  const disabledRoute=worker.slice(start,end);
+  assert.ok(disabledRoute.includes('ADMIN_WALLET_ADJUSTMENT_DISABLED'));
+  assert.ok(!disabledRoute.includes('UPDATE wallets SET available_units'));
+  assert.ok(!disabledRoute.includes('ADMIN_ADJUSTMENT'));
+  assert.doesNotMatch(APP_HTML,/admin-adjust-form|data-admin-tab="wallet"|data-admin-panel="wallet"/);
+  assert.ok(worker.includes("UPDATE wallets SET available_units=available_units+?"));
+  assert.ok(worker.includes("'DEPOSIT_CREDIT'"));
+  assert.ok(worker.includes("'WITHDRAWAL_SETTLED'"));
 });
