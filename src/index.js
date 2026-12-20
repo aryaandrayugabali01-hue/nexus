@@ -1263,15 +1263,44 @@ async function routeApi(request, env, ctx) {
     }});
   }
   if (path === '/api/admin/accounts' && method === 'GET') {
-    const rows = await env.DB.prepare(`SELECT u.id,u.phone,u.display_name,u.bank,u.account_number,u.account_name,u.is_verified,
-      COALESCE((SELECT SUM(w.available_units+w.locked_units) FROM wallets w WHERE w.user_id=u.id AND w.asset='USDT'),0) AS total_units_usdt,
-      COALESCE((SELECT SUM(w.available_units+w.locked_units) FROM wallets w WHERE w.user_id=u.id AND w.asset='IDR'),0) AS total_units_idr,
-      COALESCE((SELECT COUNT(*) FROM ledger l WHERE l.user_id=u.id),0) AS transaction_count
-      FROM users u WHERE u.account_number IS NOT NULL AND u.account_number<>'' ORDER BY u.created_at DESC LIMIT 300`).all();
-    return json({ ok: true, accounts: rows.results || [] });
+    requireRole(user, ['admin']);
+    return fail('Detail rekening tersedia melalui detail masing-masing User.', 403, 'ACCOUNT_DETAILS_MOVED_TO_USER_DETAIL');
+  }
+  const adminUserDetailMatch = path.match(/^\\/api\\/admin\\/users\\/([0-9a-f-]{36})\\/detail$/i);
+  if (adminUserDetailMatch && method === 'GET') {
+    requireRole(user, ['admin']);
+    const userId = adminUserDetailMatch[1];
+    const target = await env.DB.prepare(`SELECT id,phone,display_name,role,status,created_at,is_verified,bank,account_number,account_name,
+      (SELECT json_extract(a.metadata_json,'$.request.ip') FROM audit_logs a WHERE a.actor_user_id=users.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_ip,
+      (SELECT json_extract(a.metadata_json,'$.request.city') FROM audit_logs a WHERE a.actor_user_id=users.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_city,
+      (SELECT json_extract(a.metadata_json,'$.request.region') FROM audit_logs a WHERE a.actor_user_id=users.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_region,
+      (SELECT json_extract(a.metadata_json,'$.request.country') FROM audit_logs a WHERE a.actor_user_id=users.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_country
+      FROM users WHERE id=? AND role='user' LIMIT 1`).bind(userId).first();
+    if (!target) return fail('Pengguna tidak ditemukan.', 404, 'USER_NOT_FOUND');
+    const [walletRows,ledgerRows,depositRows,withdrawalRows,positionRows,exchangeRows,activityRows] = await Promise.all([
+      env.DB.prepare('SELECT asset,available_units,locked_units,updated_at FROM wallets WHERE user_id=? ORDER BY asset').bind(userId).all(),
+      env.DB.prepare('SELECT id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,note,created_at FROM ledger WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(userId).all(),
+      env.DB.prepare('SELECT id,asset,amount_units,status,reference_note,method,review_note,created_at,reviewed_at FROM deposit_requests WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(userId).all(),
+      env.DB.prepare('SELECT id,asset,amount_units,status,destination,review_note,created_at,reviewed_at FROM withdrawal_requests WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(userId).all(),
+      env.DB.prepare('SELECT id,symbol,side,margin_units,quantity_units,multiplier_x,leverage,entry_price,exit_price,pnl_units,status,opened_at,closed_at,settlement_note FROM positions WHERE user_id=? ORDER BY opened_at DESC LIMIT 100').bind(userId).all(),
+      env.DB.prepare('SELECT id,from_asset,to_asset,from_units,to_units,fee_units,created_at FROM exchange_trades WHERE user_id=? ORDER BY created_at DESC LIMIT 100').bind(userId).all(),
+      env.DB.prepare('SELECT id,action,entity_type,entity_id,metadata_json,created_at FROM audit_logs WHERE actor_user_id=? OR (entity_type=\'USER\' AND entity_id=?) ORDER BY created_at DESC LIMIT 100').bind(userId,userId).all()
+    ]);
+    await audit(env,user,'ADMIN_USER_DETAIL_VIEWED','USER',userId,{accountDetailsViewed:Boolean(target.account_number)},request);
+    return json({ok:true,detail:{
+      user:target,
+      wallets:(walletRows.results||[]).map(row=>({...row,available:formatAssetUnits(row.asset,row.available_units),locked:formatAssetUnits(row.asset,row.locked_units)})),
+      ledger:(ledgerRows.results||[]).map(row=>({...row,availableDelta:formatAssetUnits(row.asset,row.available_delta),lockedDelta:formatAssetUnits(row.asset,row.locked_delta)})),
+      deposits:(depositRows.results||[]).map(row=>({...row,amount:formatAssetUnits(row.asset,row.amount_units)})),
+      withdrawals:(withdrawalRows.results||[]).map(row=>({...row,amount:formatAssetUnits(row.asset,row.amount_units)})),
+      positions:(positionRows.results||[]).map(row=>({...row,margin:formatUnits(row.margin_units),quantity:formatUnits(row.quantity_units),profitLoss:formatUnits(row.pnl_units)})),
+      exchanges:(exchangeRows.results||[]).map(row=>({...row,fromAmount:formatAssetUnits(row.from_asset,row.from_units),toAmount:formatAssetUnits(row.to_asset,row.to_units),fee:formatAssetUnits(row.from_asset,row.fee_units||0)})),
+      activity:activityRows.results||[]
+    }});
   }
   if (path === '/api/admin/users' && method === 'GET') {
-      const rows = await env.DB.prepare(`SELECT u.id,u.phone AS email,u.phone,u.display_name,u.role,u.status,u.created_at,u.is_verified,u.bank,u.account_number,u.account_name,
+      requireRole(user, ['admin']);
+      const rows = await env.DB.prepare(`SELECT u.id,u.phone AS email,u.phone,u.display_name,u.role,u.status,u.created_at,u.is_verified,
          COALESCE(SUM(w.available_units+w.locked_units),0) AS total_units_usdt,
          (SELECT json_extract(a.metadata_json,'$.request.ip') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_ip,
          (SELECT json_extract(a.metadata_json,'$.request.city') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_city,
@@ -1422,46 +1451,15 @@ async function routeApi(request, env, ctx) {
       return json({ ok: true, positions: rows.results || [] });
     }
     if (path === '/api/admin/wallet/adjust' && method === 'POST') {
-      const body = await readJson(request);
-      const targetId = String(body.userId || '');
-      const asset = String(body.asset || 'USDT').toUpperCase();
-      const magnitude = parseAssetUnits(body.amount, asset);
-      const delta = String(body.direction || 'ADD').toUpperCase() === 'SUBTRACT' ? -magnitude : magnitude;
-      const note = String(body.note || '').trim().slice(0, 180);
-      if (!targetId || !ASSETS.includes(asset) || note.length < 5) return fail('User, aset, dan alasan wajib diisi.');
-      const ticket = await beginIdempotency(env, user.id, 'admin-wallet-adjust', request, { targetId, asset, delta, note });
-      if (ticket.response) return ticket.response;
-      const now = new Date().toISOString();
-      const result = { ok: true };
-      const ledgerKey = 'admin-adjust-' + ticket.key;
-      const auditDetails = { asset, delta: formatAssetUnits(asset, delta), note, request: auditRequestContext(request) };
-      const batch = await runIdempotentBatch(env, user.id, ticket, [
-        env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND available_units+?>=0 AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation='admin-wallet-adjust' AND idempotency_key=? AND status='PROCESSING')`)
-          .bind(delta, now, targetId, asset, delta, user.id, ticket.key),
-        env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
-          SELECT ?,?,?,'ADMIN_ADJUSTMENT',?,'ADMIN',?,?,? WHERE changes()=1`)
-          .bind(uuid(), targetId, asset, delta, user.id, ledgerKey, note),
-        env.DB.prepare(`UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=?
-          WHERE user_id=? AND operation='admin-wallet-adjust' AND idempotency_key=? AND status='PROCESSING'
-          AND EXISTS(SELECT 1 FROM ledger WHERE user_id=? AND idempotency_key=? AND event_type='ADMIN_ADJUSTMENT')`)
-          .bind(JSON.stringify(result), now, user.id, ticket.key, targetId, ledgerKey),
-        env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
-          SELECT ?,?,'WALLET_ADJUSTED','USER',?,? WHERE EXISTS(SELECT 1 FROM ledger WHERE user_id=? AND idempotency_key=? AND event_type='ADMIN_ADJUSTMENT')`)
-          .bind(uuid(), user.id, targetId, JSON.stringify(auditDetails), targetId, ledgerKey)
-      ]);
-      if (!(batch[0]?.meta?.changes > 0) || !(batch[1]?.meta?.changes > 0) || !(batch[2]?.meta?.changes > 0) || !(batch[3]?.meta?.changes > 0)) {
-        await releaseIdempotency(env, user.id, ticket);
-        return fail('Penyesuaian gagal. User/aset tidak ditemukan, saldo tidak mencukupi, atau jurnal audit tidak lengkap.', 409);
-      }
-      return json(result);
+      requireRole(user, ['admin']);
+      return fail('Penyesuaian saldo manual oleh Admin dinonaktifkan. Gunakan persetujuan transaksi pada tab Transaksi.', 403, 'ADMIN_WALLET_ADJUSTMENT_DISABLED');
     }
     if(path.startsWith('/api/owner/deposits/')&&path.endsWith('/proof')&&method==='GET'){requireRole(user,['owner']);const id=path.split('/')[4];if(!/^[0-9a-f-]{36}$/i.test(id))return fail('ID deposit tidak valid.',400);const p=await env.DB.prepare("SELECT proof_data_url,status FROM deposit_requests WHERE id=? AND status='APPROVED' LIMIT 1").bind(id).first();if(!p?.proof_data_url)return fail('Bukti transfer tidak ditemukan atau deposit belum disetujui.',404,'PROOF_NOT_FOUND');await audit(env,user,'DEPOSIT_PROOF_VIEWED','DEPOSIT',id,{scope:'owner',status:p.status},request);return json({ok:true,status:p.status,proofDataUrl:p.proof_data_url});}
     if(path.startsWith('/api/owner/withdrawals/')&&path.endsWith('/proof')&&method==='GET'){requireRole(user,['owner']);const id=path.split('/')[4];if(!/^[0-9a-f-]{36}$/i.test(id))return fail('ID withdrawal tidak valid.',400);const p=await env.DB.prepare("SELECT payout_proof_data_url,status,payout_proof_uploaded_at FROM withdrawal_requests WHERE id=? AND status='APPROVED' LIMIT 1").bind(id).first();if(!p?.payout_proof_data_url)return fail('Bukti pengiriman withdrawal belum diunggah.',404,'PROOF_NOT_FOUND');await audit(env,user,'WITHDRAWAL_PAYOUT_PROOF_VIEWED','WITHDRAWAL',id,{scope:'owner',status:p.status},request);return json({ok:true,status:p.status,uploadedAt:p.payout_proof_uploaded_at,proofDataUrl:p.payout_proof_data_url});}
     if(path.startsWith('/api/admin/users/')&&path.endsWith('/status')&&method==='POST'){requireRole(user,['admin']);const id=path.split('/')[4];const body=await readJson(request);const status=String(body.status||'').toUpperCase();if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');const target=await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(id).first();if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');if(target.id===user.id||target.role!=='user')return fail('Admin hanya dapat mengubah status akun User.',403,'ROLE_CHANGE_FORBIDDEN');if(target.status!==status){await env.DB.prepare("UPDATE users SET status=?,updated_at=? WHERE id=? AND role='user'").bind(status,new Date().toISOString(),id).run();await audit(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request);}return json({ok:true,status,changed:target.status!==status});}
     if (path === '/api/admin/invites' && method === 'GET') {
       requireRole(user, ['admin']);
-      const rows = await env.DB.prepare('SELECT id,is_active,use_count,created_at,last_used_at FROM invite_codes ORDER BY created_at DESC LIMIT 100').all();
-      return json({ ok: true, invites: rows.results || [], allowedCodes: INVITE_CODE_WHITELIST, invitationManagementLocked: true });
+      return json({ ok: true, allowedCodes: INVITE_CODE_WHITELIST, invitationManagementLocked: true });
     }
     if (path === '/api/admin/invites' && method === 'POST') {
       requireRole(user, ['admin']);
