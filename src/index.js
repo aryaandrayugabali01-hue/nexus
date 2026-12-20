@@ -999,64 +999,33 @@ async function routeApi(request, env, ctx) {
   if (path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) {
     requireRole(user, path.startsWith('/api/admin/') ? ['admin'] : ['owner']);
     if (path === '/api/owner/wallets' && method === 'GET') {
-      const rows = await env.DB.prepare(`SELECT u.id AS user_id,u.display_name,u.phone,k.asset,w.available_units,w.locked_units,
-        CASE WHEN w.user_id IS NULL THEN 0 ELSE 1 END AS wallet_exists,
+      const rows = await env.DB.prepare(`SELECT u.id AS user_id,u.display_name,u.phone,w.asset,w.available_units,w.locked_units,
         COALESCE(l.available_delta,0) AS ledger_available_units,COALESCE(l.locked_delta,0) AS ledger_locked_units,
         COALESCE(l.ledger_entries,0) AS ledger_entries
-        FROM users u
-        CROSS JOIN (SELECT 'USDT' AS asset UNION ALL SELECT 'BTC' UNION ALL SELECT 'ETH' UNION ALL SELECT 'HT' UNION ALL SELECT 'IDR' UNION ALL SELECT 'TEST') k
-        LEFT JOIN wallets w ON w.user_id=u.id AND w.asset=k.asset
+        FROM (SELECT user_id,asset FROM wallets UNION SELECT user_id,asset FROM ledger) k
+        JOIN users u ON u.id=k.user_id
+        LEFT JOIN wallets w ON w.user_id=k.user_id AND w.asset=k.asset
         LEFT JOIN (SELECT user_id,asset,SUM(available_delta) AS available_delta,SUM(locked_delta) AS locked_delta,COUNT(*) AS ledger_entries
-          FROM ledger GROUP BY user_id,asset) l ON l.user_id=u.id AND l.asset=k.asset
+          FROM ledger GROUP BY user_id,asset) l ON l.user_id=k.user_id AND l.asset=k.asset
         WHERE u.role='user' ORDER BY u.display_name,k.asset LIMIT 2000`).all();
       const wallets = (rows.results || []).map(row => {
         const available = Number(row.available_units || 0), locked = Number(row.locked_units || 0);
         const ledgerAvailable = Number(row.ledger_available_units || 0), ledgerLocked = Number(row.ledger_locked_units || 0);
-        const walletExists = Number(row.wallet_exists) === 1;
         return {
-          userId: row.user_id, displayName: row.display_name, phone: row.phone, asset: row.asset, walletExists,
+          userId: row.user_id, displayName: row.display_name, phone: row.phone, asset: row.asset,
           available: formatAssetUnits(row.asset, available), locked: formatAssetUnits(row.asset, locked),
           ledgerAvailable: formatAssetUnits(row.asset, ledgerAvailable), ledgerLocked: formatAssetUnits(row.asset, ledgerLocked),
           availableDiff: formatAssetUnits(row.asset, available-ledgerAvailable),
           lockedDiff: formatAssetUnits(row.asset, locked-ledgerLocked),
-          synchronized: walletExists && available===ledgerAvailable && locked===ledgerLocked,
+          synchronized: available===ledgerAvailable && locked===ledgerLocked,
           ledgerEntries: Number(row.ledger_entries || 0)
         };
       });
       return json({ ok: true, wallets, summary: {
         users: new Set(wallets.map(row => row.userId)).size,
         walletRows: wallets.length,
-        discrepancies: wallets.filter(row => !row.synchronized).length,
-        missingWalletRows: wallets.filter(row => !row.walletExists).length
+        discrepancies: wallets.filter(row => !row.synchronized).length
       }});
-    }
-    if (path === '/api/owner/user-activity' && method === 'GET') {
-      requireRole(user, ['owner']);
-      const url = new URL(request.url);
-      const limit = Number(url.searchParams.get('limit') || 10);
-      const offset = Number(url.searchParams.get('offset') || 0);
-      if (!Number.isSafeInteger(limit) || limit < 1 || limit > 50) return fail('limit harus 1 sampai 50.', 400);
-      if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000) return fail('offset harus 0 sampai 100000.', 400);
-      const fromWhere = `FROM audit_logs a
-        LEFT JOIN users actor ON actor.id=a.actor_user_id
-        LEFT JOIN users target ON
-          (a.entity_type='USER' AND target.id=a.entity_id)
-          OR (a.entity_type='MOU' AND target.id=(SELECT m.user_id FROM mou_documents m WHERE m.id=a.entity_id LIMIT 1))
-          OR (a.entity_type='DEPOSIT' AND target.id=(SELECT d.user_id FROM deposit_requests d WHERE d.id=a.entity_id LIMIT 1))
-          OR (a.entity_type='WITHDRAWAL' AND target.id=(SELECT w.user_id FROM withdrawal_requests w WHERE w.id=a.entity_id LIMIT 1))
-          OR (a.entity_type='POSITION' AND target.id=(SELECT p.user_id FROM positions p WHERE p.id=a.entity_id LIMIT 1))
-          OR (a.entity_type='EXCHANGE' AND target.id=(SELECT e.user_id FROM exchange_trades e WHERE e.id=a.entity_id LIMIT 1))
-        WHERE actor.role='user' OR target.role='user'`;
-      const [countRow,rows] = await Promise.all([
-        env.DB.prepare('SELECT COUNT(*) AS total '+fromWhere).first(),
-        env.DB.prepare(`SELECT a.id,a.action,a.entity_type,a.entity_id,a.created_at,
-          COALESCE(target.id,actor.id) AS user_id,
-          COALESCE(target.display_name,actor.display_name) AS user_name,
-          COALESCE(target.phone,actor.phone) AS user_phone,
-          actor.display_name AS actor_name,actor.role AS actor_role `+fromWhere+' ORDER BY a.created_at DESC,a.id DESC LIMIT ? OFFSET ?')
-          .bind(limit,offset).all()
-      ]);
-      return json({ok:true,items:rows.results||[],total:Number(countRow?.total||0),limit,offset});
     }
     if (path === '/api/owner/activity' && method === 'GET') {
       requireRole(user, ['owner']);
