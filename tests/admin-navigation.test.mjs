@@ -48,14 +48,18 @@ test('Trade settlement queue refreshes on tab entry and while Admin stays open',
   assert.ok(APP_HTML.includes("api('/api/admin/trades')"));
 });
 
-test('Admin uses its own screenshot-matched header instead of the global site header', () => {
+test('Admin dashboard uses the shared NEXUS header and compact screenshot-one layout', () => {
   assert.ok(APP_HTML.includes("adminArea=Boolean(state.user&&state.user.role==='admin'&&state.portal==='admin')"));
-  assert.ok(APP_HTML.includes('globalHeader.hidden=adminArea'));
+  assert.ok(APP_HTML.includes('if(globalHeader)globalHeader.hidden=false;'));
   assert.ok(APP_HTML.includes("classList.toggle('admin-portal-active',adminArea)"));
-  assert.ok(APP_HTML.includes('class="nx-admin-toolbar"'));
-  assert.ok(APP_HTML.includes('CONTROL CENTER'));
-  assert.ok(APP_HTML.includes('ADMINISTRATION'));
-  assert.ok(APP_HTML.includes('.nx-admin-console .nx-admin-toolbar{position:sticky;'));
+  assert.ok(APP_HTML.includes('class="nx-admin-global-bell '));
+  assert.ok(APP_HTML.includes('data-admin-notifications-toggle'));
+  assert.ok(APP_HTML.includes('.nx-global-brand img'));
+  assert.ok(!APP_HTML.includes('class="nx-admin-toolbar"'));
+  assert.ok(!APP_HTML.includes('CONTROL CENTER'));
+  assert.ok(!APP_HTML.includes('ADMINISTRATION'));
+  assert.ok(APP_HTML.includes('grid-template-columns:repeat(2,minmax(0,1fr))!important'));
+  assert.ok(APP_HTML.includes('nx-admin-bottom'));
 });
 
 test('Admin transaction tab is one Excel-style table with IP area, proof popups and balance actions', () => {
