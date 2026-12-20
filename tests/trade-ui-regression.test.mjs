@@ -272,7 +272,9 @@ test('First approved deposit verifies account and synchronizes display name to r
 
 test('Admin portal keeps the mobile bottom navigation and vertical hamburger sidebar', () => {
   assert.match(APP_HTML, /class="nx-admin-bottom"/);
-  assert.match(APP_HTML, /data-admin-more-toggle/);
+  assert.ok(APP_HTML.includes('data-admin-tab="mou"'));
+  assert.ok(!APP_HTML.includes('data-admin-more-toggle'));
+  assert.ok(!APP_HTML.includes('nx-admin-more-menu'));
   assert.match(APP_HTML, /\.nx-global-menu-admin \.nx-admin-hamburger-grid\{display:flex!important;flex-direction:column!important/);
   assert.match(APP_HTML, /#app\{display:block!important;width:min\(100%,430px\)!important;max-width:430px!important/);
   assert.match(APP_HTML, /\.nx-admin-console \.grid\{display:grid!important;grid-template-columns:minmax\(0,1fr\)!important/);
@@ -302,8 +304,10 @@ test('Admin restores the mobile bottom navigation and exposes secondary portal m
   assert.ok(APP_HTML.includes("['mou'"));
   for (const tab of ['wallet','accounts','invites']) assert.ok(!APP_HTML.includes("['"+tab+"'"));
   assert.ok(APP_HTML.includes(String.raw`data-admin-tab="'+item[0]+'"`));
-  assert.match(APP_HTML, /data-admin-more-toggle/);
-  assert.match(APP_HTML, /id="nx-admin-more-menu"/);
+  assert.ok(APP_HTML.includes('data-admin-tab="mou"'));
+  assert.ok(!APP_HTML.includes('data-admin-more-toggle'));
+  assert.ok(!APP_HTML.includes('nx-admin-more-menu'));
+  assert.ok(APP_HTML.includes('<b>▧</b>MOU</button></nav>'));
 });
 
 test('Admin settlement form explains the existing profit and loss limits and stays compact on mobile', () => {

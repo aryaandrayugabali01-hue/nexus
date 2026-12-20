@@ -3445,7 +3445,7 @@ function updateTradeMarketElements(){
   const bookPrice=document.querySelector('.nx-book-last b');if(bookPrice)bookPrice.textContent=price>0?money(price,4):'—';
   updateTradeOpenButton();
 }
-function applyAdminTab(){const active=state.adminTab||'dashboard';$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});}
+function applyAdminTab(){const active=state.adminTab||'dashboard';$$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});}
 function syncTradeOverlays(){
  const app=$('#app');
  const inAppDock=app?.querySelector('.nx-trade-action-footer');
