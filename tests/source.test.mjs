@@ -719,7 +719,7 @@ test('Admin transactions resolve city, region and country from Cloudflare IP geo
     assert.ok(!route.includes('latitude'));
     assert.ok(!route.includes('longitude'));
   }
-  assert.ok(APP_HTML.includes('Perkiraan berdasarkan IP saat transaksi'));
+  assert.ok(!APP_HTML.includes('Perkiraan berdasarkan IP saat transaksi'), 'obsolete IP-estimate copy must stay removed');
   assert.ok(APP_HTML.includes("x.locationCountry==='ID'?'Indonesia'"));
 });
 

@@ -110,21 +110,16 @@ test('Owner and Admin transaction notifications poll counts without rerendering 
   assert.match(ui, /updateTradeMarketElements/);
 });
 
-test('Owner dashboard reads wallet reconciliation and can inspect every User-linked audit activity', () => {
+test('Owner wallet reconciliation remains read-only and Admin cannot manually change balances', () => {
   for (const marker of [
-    "path === '/api/owner/wallets'",
-    "path === '/api/owner/user-activity'",
-    'missingWalletRows',
-    'walletExists',
-    "target.role='user'",
-    'COALESCE(target.display_name,actor.display_name)'
-  ]) assert.ok(worker.includes(marker), 'missing Owner synchronization marker: ' + marker);
-  for (const marker of [
-    "api('/api/owner/wallets')",
-    "api('/api/owner/user-activity?limit=10&offset='+state.ownerAuditOffset)",
-    'owner-wallet-sync-panel',
-    'Seluruh Aktivitas User',
-    'owner-audit-table',
-    'data-owner-audit-page'
-  ]) assert.ok(ui.includes(marker), 'missing Owner synchronization UI marker: ' + marker);
+    "path === '/api/owner/wallets' && method === 'GET'",
+    'FROM (SELECT user_id,asset FROM wallets UNION SELECT user_id,asset FROM ledger) k',
+    'COALESCE(l.available_delta,0) AS ledger_available_units',
+    'COALESCE(l.locked_delta,0) AS ledger_locked_units',
+    'availableDiff: formatAssetUnits',
+    'lockedDiff: formatAssetUnits',
+    'synchronized: available===ledgerAvailable && locked===ledgerLocked'
+  ]) assert.ok(worker.includes(marker), 'missing Owner wallet reconciliation marker: ' + marker);
+  assert.ok(worker.includes('ADMIN_WALLET_ADJUSTMENT_DISABLED'));
+  assert.match(worker, /if \(path === '\\/api\\/admin\\/wallet\\/adjust' && method === 'POST'\\)/);
 });
