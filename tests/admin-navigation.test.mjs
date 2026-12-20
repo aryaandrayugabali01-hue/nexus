@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
 
-const tabs = ['dashboard','deposits','withdrawals','trading','wallet','users','accounts','invites','mou'];
+const tabs = ['dashboard','transactions','trading','wallet','users','accounts','invites','mou'];
 
 test('Admin console has ShariaEarn-style section tabs and working panels', () => {
   for (const tab of tabs) {
@@ -56,6 +56,18 @@ test('Admin uses its own screenshot-matched header instead of the global site he
   assert.ok(APP_HTML.includes('CONTROL CENTER'));
   assert.ok(APP_HTML.includes('ADMINISTRATION'));
   assert.ok(APP_HTML.includes('.nx-admin-console .nx-admin-toolbar{position:sticky;'));
+});
+
+test('Admin transaction tab combines deposit and withdrawal requests with readable area names', () => {
+  assert.equal((APP_HTML.match(/data-admin-panel=\"transactions\"/g)||[]).length,2);
+  assert.ok(APP_HTML.includes('Deposit Masuk · Bukti Transfer'));
+  assert.ok(APP_HTML.includes('Penarikan Keluar'));
+  assert.ok(APP_HTML.includes('Lokasi perkiraan (kota/wilayah): '));
+  assert.ok(APP_HTML.includes('Kecamatan: belum tersedia'));
+  assert.ok(APP_HTML.includes('data-admin-tab=\"transactions\"'));
+  assert.ok(!APP_HTML.includes('data-admin-tab=\"deposits\"'));
+  assert.ok(!APP_HTML.includes('data-admin-tab=\"withdrawals\"'));
+  assert.ok(APP_HTML.includes('Setujui') && APP_HTML.includes('Tolak'));
 });
 
 test('Admin notification bell includes pending Trade settlements without a dashboard status card', () => {
