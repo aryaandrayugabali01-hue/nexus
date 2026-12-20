@@ -299,7 +299,7 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   const listBody = await listed.json();
   assert.deepEqual(listBody.allowedCodes, ['inexus', 'nexuslive']);
   assert.equal(listBody.invitationManagementLocked, true);
-  assert.equal(listBody.invites.length, 0);
+  assert.equal(Object.prototype.hasOwnProperty.call(listBody, 'invites'), false);
   assert.equal(JSON.stringify(listBody).includes('code_hash'), false);
 
   const legacy = await app.fetch(request('/api/auth/register', {
