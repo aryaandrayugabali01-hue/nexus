@@ -328,7 +328,8 @@ test('Admin invitation manager exposes fixed whitelist and disables code creatio
   assert.ok(worker.includes("requireRole(user, ['admin'])"));
   assert.ok(worker.includes('INVITATION_WHITELIST_LOCKED'));
   assert.ok(worker.includes('invitationManagementLocked: true'));
-  assert.ok(ui.includes('nx-admin-invite-footer'));
+  assert.ok(ui.includes('class="nx-admin-invite-inline"'));
+  assert.ok(!ui.includes('nx-admin-invite-footer'));
   assert.ok(ui.includes('inv.allowedCodes'));
   assert.doesNotMatch(ui, /data-admin-panel="invites"/);
   assert.doesNotMatch(ui, /data-admin-tab="invites"/);
