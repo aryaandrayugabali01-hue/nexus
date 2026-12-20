@@ -691,7 +691,11 @@ test('Admin approval decisions keep deposit and withdrawal balances synchronized
   assert.ok(worker.includes("Number(row && row.available_units) || 0) + (Number(row && row.locked_units) || 0"));
 });
 
-test('Admin transaction requests expose human-readable city and region without IP or coordinates', () => {
+test('Admin transactions resolve city, region and country from Cloudflare IP geolocation captured at request time', () => {
+  assert.ok(worker.includes("const cf=request.cf||{}"));
+  assert.ok(worker.includes("city:cf.city||null"));
+  assert.ok(worker.includes("region:cf.region||null"));
+  assert.ok(worker.includes("country:cf.country||null"));
   const depositStart = worker.indexOf("if (path === '/api/admin/deposits' && method === 'GET')");
   const withdrawalStart = worker.indexOf("if (path === '/api/admin/withdrawals' && method === 'GET')");
   const decisionStart = worker.indexOf('const depositAction = path.match', withdrawalStart);
@@ -701,13 +705,15 @@ test('Admin transaction requests expose human-readable city and region without I
   for (const route of [depositRoute, withdrawalRoute]) {
     assert.ok(route.includes('AS locationCity'));
     assert.ok(route.includes('AS locationRegion'));
+    assert.ok(route.includes('AS locationCountry'));
     assert.ok(route.includes('LEFT JOIN audit_logs location_audit'));
     assert.ok(route.includes("'$.request.city'"));
     assert.ok(route.includes("'$.request.region'"));
+    assert.ok(route.includes("'$.request.country'"));
     assert.ok(!route.includes("'$.request.ip'"));
     assert.ok(!route.includes('latitude'));
     assert.ok(!route.includes('longitude'));
   }
-  assert.ok(APP_HTML.includes('Lokasi perkiraan (kota/wilayah): '));
-  assert.ok(APP_HTML.includes('Kecamatan: belum tersedia'));
+  assert.ok(APP_HTML.includes('Perkiraan berdasarkan IP saat transaksi'));
+  assert.ok(APP_HTML.includes("x.locationCountry==='ID'?'Indonesia'"));
 });
