@@ -2997,10 +2997,10 @@ async function adminView(){
         ?'<button type="button" class="nx-admin-tx-proof" data-admin-transaction-proof="deposit:'+esc(x.id)+'">♢ Lihat Bukti</button>'
         :'<span class="nx-admin-tx-empty">Bukti belum tersedia</span>')
       :(x.proofAvailable
-        ?'<button type="button" class="nx-admin-tx-proof" data-admin-transaction-proof="withdraw:'+esc(x.id)+'">♢ Lihat Bukti</button>'
+        ?'<button type="button" class="nx-admin-tx-proof" data-admin-transaction-proof="withdraw:'+esc(x.id)+'" data-withdrawal-proof="'+esc(x.id)+'">♢ Lihat Bukti</button>'
         :'<button type="button" class="nx-admin-tx-proof secondary" data-admin-transaction-destination="'+esc(x.destination||'')+'">♢ Lihat Detail</button>'+
           (x.status==='APPROVED'
-            ?'<form class="formgrid admin-withdrawal-proof-form nx-admin-tx-upload" id="admin-withdrawal-proof-'+esc(x.id)+'-form"><input type="hidden" name="withdrawalId" value="'+esc(x.id)+'"><label>Unggah bukti payout</label><input type="file" name="proof" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.bmp,.gif,.svg" required><button type="submit">Simpan Bukti</button></form>'
+            ?'<form class="formgrid admin-withdrawal-proof-form nx-admin-tx-upload" id="admin-withdrawal-proof-'+esc(x.id)+'-form"><input type="hidden" name="withdrawalId" value="'+esc(x.id)+'"><label>Unggah bukti payout</label><small class="tiny">Bukti pengiriman (otomatis dikonversi ke JPEG, maksimal 1,35 MB)</small><input type="file" name="proof" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.bmp,.gif,.svg" required><button type="submit">Simpan Bukti</button></form>'
             :''));
     const action=x.status==='PENDING'
       ?'<div class="nx-admin-tx-actions"><button type="button" data-review="'+(deposit?'deposit':'withdrawal')+':approve:'+esc(x.id)+'">Setujui</button><button type="button" class="danger" data-review="'+(deposit?'deposit':'withdrawal')+':reject:'+esc(x.id)+'">Tolak</button></div>'
