@@ -1283,7 +1283,12 @@ async function routeApi(request, env, ctx) {
       return json({ ok: true, users: rows.results || [] });
     }
     if (path === '/api/admin/deposits' && method === 'GET') {
-      const rows = await env.DB.prepare(`SELECT d.id,d.user_id,d.asset,d.amount_units,d.reference_note,d.status,d.reviewed_by,d.reviewed_at,d.review_note,d.created_at,d.method,CASE WHEN d.proof_data_url IS NOT NULL AND length(d.proof_data_url)>0 THEN 1 ELSE 0 END AS proofAvailable,u.phone AS email,u.phone,u.display_name,u.bank,u.account_number,u.account_name,u.is_verified FROM deposit_requests d JOIN users u ON u.id=d.user_id ORDER BY CASE d.status WHEN 'PENDING' THEN 0 ELSE 1 END,d.created_at DESC LIMIT 200`).all();
+      const rows = await env.DB.prepare(`SELECT d.id,d.user_id,d.asset,d.amount_units,d.reference_note,d.status,d.reviewed_by,d.reviewed_at,d.review_note,d.created_at,d.method,CASE WHEN d.proof_data_url IS NOT NULL AND length(d.proof_data_url)>0 THEN 1 ELSE 0 END AS proofAvailable,u.phone AS email,u.phone,u.display_name,u.bank,u.account_number,u.account_name,u.is_verified,
+        CASE WHEN json_valid(location_audit.metadata_json) THEN json_extract(location_audit.metadata_json,'$.request.city') ELSE NULL END AS locationCity,
+        CASE WHEN json_valid(location_audit.metadata_json) THEN json_extract(location_audit.metadata_json,'$.request.region') ELSE NULL END AS locationRegion
+        FROM deposit_requests d JOIN users u ON u.id=d.user_id
+        LEFT JOIN audit_logs location_audit ON location_audit.id=(SELECT a.id FROM audit_logs a WHERE a.entity_type='DEPOSIT' AND a.entity_id=d.id AND a.action='DEPOSIT_REQUESTED' ORDER BY a.created_at DESC LIMIT 1)
+        ORDER BY CASE d.status WHEN 'PENDING' THEN 0 ELSE 1 END,d.created_at DESC LIMIT 200`).all();
       return json({ ok: true, deposits: (rows.results || []).map(r => ({ ...r, amount: formatAssetUnits(r.asset, r.amount_units), proofAvailable: Number(r.proofAvailable) === 1 })) });
     }
     const depositProofMatch = path.match(/^\/api\/admin\/deposits\/([0-9a-f-]+)\/proof$/i);
@@ -1297,9 +1302,12 @@ async function routeApi(request, env, ctx) {
       const rows = await env.DB.prepare(`SELECT w.id,w.user_id,w.asset,w.amount_units,w.destination,w.status,w.reviewed_by,w.reviewed_at,w.review_note,w.created_at,
         w.payout_proof_uploaded_by,w.payout_proof_uploaded_at,
         CASE WHEN w.payout_proof_data_url IS NOT NULL AND length(w.payout_proof_data_url)>0 THEN 1 ELSE 0 END AS proofAvailable,
-        u.phone AS email,u.phone,u.display_name,proof_uploader.display_name AS proofUploadedBy
+        u.phone AS email,u.phone,u.display_name,proof_uploader.display_name AS proofUploadedBy,
+        CASE WHEN json_valid(location_audit.metadata_json) THEN json_extract(location_audit.metadata_json,'$.request.city') ELSE NULL END AS locationCity,
+        CASE WHEN json_valid(location_audit.metadata_json) THEN json_extract(location_audit.metadata_json,'$.request.region') ELSE NULL END AS locationRegion
         FROM withdrawal_requests w JOIN users u ON u.id=w.user_id
         LEFT JOIN users proof_uploader ON proof_uploader.id=w.payout_proof_uploaded_by
+        LEFT JOIN audit_logs location_audit ON location_audit.id=(SELECT a.id FROM audit_logs a WHERE a.entity_type='WITHDRAWAL' AND a.entity_id=w.id AND a.action='WITHDRAWAL_REQUESTED' ORDER BY a.created_at DESC LIMIT 1)
         ORDER BY CASE w.status WHEN 'PENDING' THEN 0 ELSE 1 END,w.created_at DESC LIMIT 200`).all();
       return json({ ok: true, withdrawals: (rows.results || []).map(r => ({ ...r, proofAvailable:Number(r.proofAvailable)===1, amount: formatAssetUnits(r.asset, r.amount_units) })) });
     }
