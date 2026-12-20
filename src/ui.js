@@ -3034,7 +3034,7 @@ async function adminView(){
       '<td class="nx-admin-tx-number">'+String((transactionPage.page-1)*transactionPage.pageSize+index+1)+'</td>'+
       '<td class="nx-admin-tx-user"><b>'+esc(x.display_name||'-')+'</b><small>'+esc(x.phone||x.email||'-')+'</small></td>'+
       '<td class="nx-admin-tx-amount"><small class="nx-admin-tx-type '+(deposit?'is-deposit':'is-withdrawal')+'">'+typeLabel+'</small><time>'+esc(displayTime)+'</time><b class="'+(deposit?'is-deposit':'is-withdrawal')+'">'+esc(amountLabel)+'</b><small class="nx-admin-tx-status">'+statusLabel+'</small></td>'+
-      '<td class="nx-admin-tx-address"><b>'+esc(address)+'</b><small>Perkiraan berdasarkan IP saat transaksi</small></td>'+
+      '<td class="nx-admin-tx-address"><b>'+esc(address)+'</b><small></small></td>'+
       '<td class="nx-admin-tx-proof-cell">'+proofButton+'</td>'+
       '<td class="nx-admin-tx-action-cell">'+action+'</td>'+
     '</tr>';
