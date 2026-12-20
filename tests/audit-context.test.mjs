@@ -18,11 +18,16 @@ test('owner bootstrap audit stores request context', () => {
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 
-test('Admin bank-account review is connected to its protected API', () => {
+test('Admin account details are protected and moved into individual User detail', () => {
   assert.ok(source.includes("path === '/api/admin/accounts' && method === 'GET'"));
-  assert.ok(source.includes('FROM users u WHERE u.account_number IS NOT NULL'));
-  assert.ok(ui.includes("api('/api/admin/accounts')"));
-  assert.ok(ui.includes('Rekening Pengguna'));
+  assert.ok(source.includes('ACCOUNT_DETAILS_MOVED_TO_USER_DETAIL'));
+  assert.ok(source.includes('const adminUserDetailMatch = path.match'));
+  assert.ok(source.includes('ADMIN_USER_DETAIL_VIEWED'));
+  assert.ok(source.includes('account_number'));
+  assert.ok(ui.includes('function showAdminUserDetailModal(detail)'));
+  assert.ok(ui.includes('Detail Rekening'));
+  assert.doesNotMatch(ui, /api\('\/api\/admin\/accounts'\)/);
+  assert.doesNotMatch(ui, /data-admin-panel="accounts"/);
 });
 
 
