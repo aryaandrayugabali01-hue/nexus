@@ -1305,7 +1305,15 @@ async function routeApi(request, env, ctx) {
       exchanges:(exchangeRows.results||[]).map(row=>({...row,fromAmount:formatAssetUnits(row.from_asset,row.from_units),toAmount:formatAssetUnits(row.to_asset,row.to_units),fee:formatAssetUnits(row.from_asset,row.fee_units||0)})),
       mous:mouRows.results||[],
       notifications:notificationRows.results||[],
-      activity:activityRows.results||[]
+      activity:(activityRows.results||[]).map(row=>{
+        let metadata={};
+        try{metadata=JSON.parse(row.metadata_json||'{}')||{}}catch{}
+        if(metadata.request){
+          const {ip,country,timezone,userAgent,...readableRequest}=metadata.request;
+          metadata.request=readableRequest;
+        }
+        return {...row,metadata_json:JSON.stringify(metadata)};
+      })
     }});
   }
   if (path === '/api/admin/users' && method === 'GET') {
