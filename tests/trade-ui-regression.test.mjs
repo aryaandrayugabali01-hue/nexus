@@ -347,6 +347,7 @@ test('Admin Users exposes only readable location fields and never returns raw IP
   assert.match(worker, /AS last_region/);
   assert.doesNotMatch(worker, /AS last_ip/);
   assert.doesNotMatch(worker, /AS last_country/);
+  assert.match(worker, /const \{ip,country,timezone,userAgent,\.\.\.readableRequest\}=metadata\.request/);
   assert.match(APP_HTML, /<th>Lokasi<\/th>/);
   assert.match(APP_HTML, /x\.last_district,x\.last_city,x\.last_region/);
   assert.match(APP_HTML, /user\.last_district,user\.last_city,user\.last_region/);
