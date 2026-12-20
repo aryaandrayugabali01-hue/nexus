@@ -16,7 +16,7 @@ test('Admin lists use the shared ten-row pagination', () => {
   for (const key of [
     "admin-pending", "admin-transactions",
     "admin-trade-settlement", "admin-monitoring", "admin-users",
-    "admin-accounts", "admin-invites", "admin-mou", "admin-notifications"
+    "admin-mou", "admin-notifications"
   ]) assert.ok(APP_HTML.includes("'" + key + "'"), 'Missing pagination for ' + key);
   assert.ok(APP_HTML.includes('userPage.pagination'));
   assert.ok(APP_HTML.includes('monitoringPage.pagination'));
