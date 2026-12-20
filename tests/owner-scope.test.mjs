@@ -76,7 +76,9 @@ test('Admin retains only the required operations sections and removes manual bal
   assert.ok(worker.includes('ADMIN_WALLET_ADJUSTMENT_DISABLED'));
   assert.ok(worker.includes('ACCOUNT_DETAILS_MOVED_TO_USER_DETAIL'));
   assert.ok(worker.includes('ADMIN_USER_DETAIL_VIEWED'));
-  assert.ok(ui.includes('nx-admin-invite-footer'));
+  assert.ok(ui.includes('class="nx-admin-invite-inline"'));
+  assert.ok(ui.includes('inv.allowedCodes'));
+  assert.ok(!ui.includes('nx-admin-invite-footer'));
 });
 
 test('Global pause blocks User and Admin mutations, while Owner can resume', () => {
