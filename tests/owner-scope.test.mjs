@@ -109,3 +109,22 @@ test('Owner and Admin transaction notifications poll counts without rerendering 
   assert.doesNotMatch(ui, /setInterval\(\(\)=>\{if\(state\.user\)refresh\(\{background:true\}\)/);
   assert.match(ui, /updateTradeMarketElements/);
 });
+
+test('Owner dashboard reads wallet reconciliation and can inspect every User-linked audit activity', () => {
+  for (const marker of [
+    "path === '/api/owner/wallets'",
+    "path === '/api/owner/user-activity'",
+    'missingWalletRows',
+    'walletExists',
+    "target.role='user'",
+    'COALESCE(target.display_name,actor.display_name)'
+  ]) assert.ok(worker.includes(marker), 'missing Owner synchronization marker: ' + marker);
+  for (const marker of [
+    "api('/api/owner/wallets')",
+    "api('/api/owner/user-activity?limit=10&offset='+state.ownerAuditOffset)",
+    'owner-wallet-sync-panel',
+    'Seluruh Aktivitas User',
+    'owner-audit-table',
+    'data-owner-audit-page'
+  ]) assert.ok(ui.includes(marker), 'missing Owner synchronization UI marker: ' + marker);
+});

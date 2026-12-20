@@ -65,7 +65,7 @@ test('Admin transaction tab is one Excel-style table with IP area, proof popups 
   assert.ok(APP_HTML.includes('class="nx-admin-transaction-table"'));
   for (const heading of ['No','Nama / No WA','Waktu Transaksi / Jumlah','Alamat User','Lihat Bukti','Setujui / Tolak']) assert.ok(APP_HTML.includes(heading));
   assert.ok(APP_HTML.includes('is-deposit') && APP_HTML.includes('is-withdrawal'));
-  assert.ok(APP_HTML.includes('Perkiraan berdasarkan IP saat transaksi'));
+  assert.ok(!APP_HTML.includes('Perkiraan berdasarkan IP saat transaksi'));
   assert.ok(APP_HTML.includes('data-admin-transaction-proof="deposit:'));
   assert.ok(APP_HTML.includes('data-admin-transaction-proof="withdraw:'));
   assert.ok(APP_HTML.includes('showOwnerProofModal(proofData.proofDataUrl'));
@@ -82,6 +82,10 @@ test('Admin notification bell includes pending Trade settlements without a dashb
   assert.ok(APP_HTML.includes('pendingTradeCount=(t.trades||[]).length'));
   assert.ok(APP_HTML.includes('data-admin-notifications-toggle'));
   assert.ok(APP_HTML.includes('state.adminNotificationItems=pendingItems'));
+  assert.ok(APP_HTML.includes(".filter(x=>x.status==='SIGNED'&&!x.admin_acknowledged_at)"));
+  assert.ok(!APP_HTML.includes("x.status==='PENDING_SIGNATURE'||(x.status==='SIGNED'&&!x.admin_acknowledged_at)"));
+  assert.ok(APP_HTML.includes('adminPendingNotificationKeys'));
+  assert.ok(APP_HTML.includes('newItems.length'));
   assert.ok(!APP_HTML.includes('id="admin-transaction-alert"'));
   assert.ok(!APP_HTML.includes('adminTransactionNoticeMarkup('));
   assert.ok(APP_HTML.includes("['pendingDeposits','Menunggu','◷',String(pendingDepositCount+pendingWithdrawalCount+pendingTradeCount),'Deposit · Withdrawal · Trade settlement']"));
@@ -103,11 +107,13 @@ test('Admin removes standalone Saldo, Rekening and Undangan menus and shows whit
   assert.ok(!APP_HTML.includes("['invites','Undangan']"));
 });
 
-test('Admin User rows open a detail modal with bank account, wallet and complete activity sections', () => {
+test('Admin User tab uses the User label and User detail includes every activity source', () => {
+  assert.ok(APP_HTML.includes("['users','♙','User']"));
+  assert.ok(APP_HTML.includes('<h3>User</h3>'));
   assert.ok(APP_HTML.includes('data-admin-user-detail='));
   assert.ok(APP_HTML.includes("api('/api/admin/users/'+encodeURIComponent(userRow.dataset.adminUserDetail)+'/detail')"));
   assert.ok(APP_HTML.includes('function showAdminUserDetailModal(detail)'));
-  for (const section of ['Detail Rekening','Saldo Wallet','Riwayat Deposit','Riwayat Penarikan','Riwayat Penukaran','Aktivitas Trading','Mutasi Ledger','Aktivitas Akun & Audit']) {
+  for (const section of ['Detail Rekening','Saldo Wallet','Riwayat Deposit','Riwayat Penarikan','Riwayat Penukaran','Aktivitas Trading','Riwayat MOU','Notifikasi Akun','Mutasi Ledger','Aktivitas Akun & Audit']) {
     assert.ok(APP_HTML.includes(section));
   }
 });
