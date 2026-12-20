@@ -248,7 +248,7 @@ async function requireUser(request, env, cookieName = 'nexus_session') {
 function requireRole(user, roles = ['admin', 'owner']) {
   if (!roles.includes(user.role)) throw Object.assign(new Error('Akses tidak diizinkan.'), { status: 403, code: 'FORBIDDEN' });
 }
-function auditRequestContext(request){if(!request)return {};const cf=request.cf||{};return {ip:request.headers.get('CF-Connecting-IP')||null,city:cf.city||null,region:cf.region||null,country:cf.country||null,timezone:cf.timezone||null,userAgent:String(request.headers.get('User-Agent')||'').slice(0,240)};}
+function auditRequestContext(request){if(!request)return {};const cf=request.cf||{};return {ip:request.headers.get('CF-Connecting-IP')||null,district:cf.district||null,city:cf.city||null,region:cf.region||null,country:cf.country||null,timezone:cf.timezone||null,userAgent:String(request.headers.get('User-Agent')||'').slice(0,240)};}
 async function audit(env,actor,action,entityType,entityId,metadata={},request=null){const details={...metadata,request:auditRequestContext(request)};await env.DB.prepare('INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)').bind(uuid(),actor?.id||null,action,entityType,entityId||null,JSON.stringify(details)).run();}
 async function marketData() {
   return getLiveMarketSnapshot();
@@ -1271,10 +1271,9 @@ async function routeApi(request, env, ctx) {
     requireRole(user, ['admin']);
     const userId = adminUserDetailMatch[1];
     const target = await env.DB.prepare(`SELECT id,phone,display_name,role,status,created_at,is_verified,bank,account_number,account_name,
-      (SELECT json_extract(a.metadata_json,'$.request.ip') FROM audit_logs a WHERE a.actor_user_id=users.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_ip,
+      (SELECT json_extract(a.metadata_json,'$.request.district') FROM audit_logs a WHERE a.actor_user_id=users.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_district,
       (SELECT json_extract(a.metadata_json,'$.request.city') FROM audit_logs a WHERE a.actor_user_id=users.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_city,
-      (SELECT json_extract(a.metadata_json,'$.request.region') FROM audit_logs a WHERE a.actor_user_id=users.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_region,
-      (SELECT json_extract(a.metadata_json,'$.request.country') FROM audit_logs a WHERE a.actor_user_id=users.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_country
+      (SELECT json_extract(a.metadata_json,'$.request.region') FROM audit_logs a WHERE a.actor_user_id=users.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_region
       FROM users WHERE id=? AND role='user' LIMIT 1`).bind(userId).first();
     if (!target) return fail('Pengguna tidak ditemukan.', 404, 'USER_NOT_FOUND');
     const [walletRows,ledgerRows,depositRows,withdrawalRows,positionRows,exchangeRows,mouRows,notificationRows,activityRows] = await Promise.all([
@@ -1313,10 +1312,9 @@ async function routeApi(request, env, ctx) {
       requireRole(user, ['admin']);
       const rows = await env.DB.prepare(`SELECT u.id,u.phone AS email,u.phone,u.display_name,u.role,u.status,u.created_at,u.is_verified,
          COALESCE(SUM(w.available_units+w.locked_units),0) AS total_units_usdt,
-         (SELECT json_extract(a.metadata_json,'$.request.ip') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_ip,
+         (SELECT json_extract(a.metadata_json,'$.request.district') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_district,
          (SELECT json_extract(a.metadata_json,'$.request.city') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_city,
          (SELECT json_extract(a.metadata_json,'$.request.region') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_region,
-         (SELECT json_extract(a.metadata_json,'$.request.country') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_country,
          (SELECT a.created_at FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_seen_at
         FROM users u LEFT JOIN wallets w ON w.user_id=u.id AND w.asset='USDT'
         GROUP BY u.id ORDER BY u.created_at DESC LIMIT 200`).all();
