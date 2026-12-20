@@ -90,8 +90,8 @@ test('Admin notification bell includes pending Trade settlements without a dashb
 
 test('Admin removes standalone Saldo, Rekening and Undangan menus and shows whitelist codes at the bottom of Dashboard', () => {
   for (const tab of ['wallet','accounts','invites']) {
-    assert.ok(!APP_HTML.includes("data-admin-tab=\\""+tab+"\\""));
-    assert.ok(!APP_HTML.includes('data-admin-panel="'+tab+'"'));
+    assert.ok(!APP_HTML.includes(`data-admin-tab="${tab}"`));
+    assert.ok(!APP_HTML.includes(`data-admin-panel="${tab}"`));
   }
   assert.ok(APP_HTML.includes('nx-admin-invite-footer'));
   assert.ok(APP_HTML.includes('inexus'));
