@@ -50,7 +50,7 @@ test('Owner monitoring includes User and Admin IP/location and transaction proof
 });
 
 test('Admin retains all eight operations sections and its existing server routes', () => {
-  const tabs = ['dashboard','deposits','withdrawals','trading','wallet','users','accounts','invites','mou'];
+  const tabs = ['dashboard','transactions','trading','wallet','users','accounts','invites','mou'];
   for (const tab of tabs) {
     assert.ok(ui.includes("['" + tab + "'"), 'Admin tab removed: ' + tab);
     assert.ok(ui.includes('data-admin-panel="' + tab + '"'), 'Admin panel removed: ' + tab);
