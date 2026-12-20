@@ -151,19 +151,18 @@ test('exchange releases its idempotency ticket when the D1 batch throws', async 
   }
 });
 
-test('Admin wallet adjustment releases its idempotency ticket when the D1 batch throws', async () => {
-  await assertBatchFailureReleasesTicket({
-    path: '/api/admin/wallet/adjust',
-    token: adminToken,
-    cookieName: 'nexus_admin_session',
-    role: 'admin',
-    key: 'admin-adjust-batch-failure-01',
-    body: {
-      userId: 'target-user',
-      asset: 'USDT',
-      amount: '1',
-      direction: 'ADD',
-      note: 'Test adjustment failure'
-    }
-  });
+test('Admin manual wallet adjustment is rejected before any balance or ledger write', async () => {
+  const db = new FailingBatchD1(account('admin', 'admin-disabled-adjust-test', adminToken));
+  const response = await app.fetch(
+    mutationRequest('/api/admin/wallet/adjust', adminToken, 'nexus_admin_session', 'admin-adjust-blocked-01', {
+      userId:'target-user',asset:'USDT',amount:'1',direction:'ADD',note:'Manual adjustment disabled'
+    }),
+    {DB:db},
+    {}
+  );
+  assert.equal(response.status,403);
+  assert.equal((await response.json()).error.code,'ADMIN_WALLET_ADJUSTMENT_DISABLED');
+  assert.equal(db.batchCount,0);
+  assert.equal(db.insertCount,0);
+  assert.equal(db.releaseCount,0);
 });
