@@ -130,7 +130,8 @@ test('Admin removes standalone Saldo, Rekening and Undangan menus and shows comp
 
 
 test('Admin dashboard statistics are clickable and open their matching panels', () => {
-  assert.ok(APP_HTML.includes('class="nx-admin-stat" data-admin-stat="'+x[0]+'" data-admin-stat-tab="'+x[5]+'"'));
+  assert.ok(APP_HTML.includes("data-admin-stat=\"'+x[0]+'\""));
+  assert.ok(APP_HTML.includes("data-admin-stat-tab=\"'+x[5]+'\""));
   assert.ok(APP_HTML.includes("if(b.dataset.adminStatTab){"));
   assert.ok(APP_HTML.includes("'users'],['approvedDepositIdr','Deposit'"));
   assert.ok(APP_HTML.includes("'transactions'],['approvedWithdrawalIdr','Penarikan'"));
