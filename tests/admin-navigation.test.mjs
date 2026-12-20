@@ -68,8 +68,8 @@ test('Admin transaction tab is one Excel-style table with IP area, proof popups 
   assert.ok(APP_HTML.includes('data-admin-transaction-proof="withdraw:'));
   assert.ok(APP_HTML.includes('showOwnerProofModal(proofData.proofDataUrl'));
   assert.ok(APP_HTML.includes('showAdminTransactionDestinationModal'));
-  assert.ok(APP_HTML.includes('data-review="'+(deposit?\'deposit\':\'withdrawal\')+':approve:'));
-  assert.ok(APP_HTML.includes('data-review="'+(deposit?\'deposit\':\'withdrawal\')+':reject:'));
+  assert.ok(APP_HTML.includes(`data-review="'+(deposit?'deposit':'withdrawal')+':approve:`));
+  assert.ok(APP_HTML.includes(`data-review="'+(deposit?'deposit':'withdrawal')+':reject:`));
   assert.ok(!APP_HTML.includes('data-admin-tab="deposits"'));
   assert.ok(!APP_HTML.includes('data-admin-tab="withdrawals"'));
 });
