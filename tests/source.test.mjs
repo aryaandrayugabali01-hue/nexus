@@ -448,22 +448,24 @@ test('Trade opening and settlement commit wallet, ledger, notification, audit an
 });
 
 
-test('Admin wallet adjustment uses the exact backend asset set and atomically updates wallet, ledger, idempotency and Owner audit', () => {
+test('Admin manual balance adjustment endpoint is disabled; transaction approval remains the wallet mutation path', () => {
   const adjustStart = worker.indexOf("if (path === '/api/admin/wallet/adjust' && method === 'POST')");
   const adjustEnd = worker.indexOf("if(path.startsWith('/api/owner/deposits/')", adjustStart);
   const adjustRoute = worker.slice(adjustStart, adjustEnd);
-  assert.ok(adjustRoute.includes("UPDATE idempotency_requests SET status='COMPLETED'"));
-  assert.ok(adjustRoute.includes("event_type='ADMIN_ADJUSTMENT'"));
-  assert.ok(adjustRoute.includes("'WALLET_ADJUSTED'"));
-  assert.ok(adjustRoute.includes("operation='admin-wallet-adjust'"));
-  assert.doesNotMatch(adjustRoute, /await completeIdempotency|await audit\(/);
-  assert.ok(APP_HTML.includes("['IDR','USDT','BTC','ETH','HT','TEST']"));
-  assert.doesNotMatch(APP_HTML, /\['IDR','USDT','BTC','ETH','BNB','SOL','XRP','DOGE'\]/);
+  assert.ok(adjustRoute.includes("ADMIN_WALLET_ADJUSTMENT_DISABLED"));
+  assert.ok(!adjustRoute.includes('UPDATE wallets SET available_units'));
+  assert.ok(!adjustRoute.includes("event_type='ADMIN_ADJUSTMENT'"));
+  assert.doesNotMatch(APP_HTML, /admin-adjust-form/);
+  assert.doesNotMatch(APP_HTML, /data-admin-panel="wallet"/);
+  assert.ok(worker.includes("UPDATE wallets SET available_units=available_units+?"));
+  assert.ok(worker.includes("'DEPOSIT_CREDIT'"));
+  assert.ok(worker.includes("'WITHDRAWAL_SETTLED'"));
 });
 
-test('Owner has read-only per-User wallet versus ledger reconciliation while Admin alone retains wallet mutation', () => {
+test('Owner retains read-only per-User wallet versus ledger reconciliation while Admin cannot manually mutate balances', () => {
   assert.ok(worker.includes("path === '/api/owner/wallets' && method === 'GET'"));
   assert.match(worker, /requireRole\(user, path\.startsWith\('\/api\/admin\/'\) \? \['admin'\] : \['owner'\]\)/);
+  assert.ok(worker.includes('ADMIN_WALLET_ADJUSTMENT_DISABLED'));
   assert.ok(worker.includes("WHERE u.role='user'"));
   assert.ok(worker.includes('ledgerAvailable'));
   assert.ok(worker.includes('availableDiff'));
