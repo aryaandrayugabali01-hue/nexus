@@ -340,14 +340,17 @@ test('Admin Trading displays the balance snapshot captured atomically when the p
   assert.match(APP_HTML, /balance_before_units/);
 });
 
-test('Admin Users replaces internal user ID with last recorded IP and approximate address', () => {
-  assert.match(worker, /AS last_ip/);
+test('Admin Users exposes only readable location fields and never returns raw IP or country', () => {
+  assert.match(worker, /district:cf\.district\|\|null/);
+  assert.match(worker, /AS last_district/);
   assert.match(worker, /AS last_city/);
   assert.match(worker, /AS last_region/);
-  assert.match(worker, /AS last_country/);
-  assert.match(APP_HTML, /<th>IP \/ Alamat<\/th>/);
-  assert.match(APP_HTML, /x\.last_ip\|\|'Belum tercatat'/);
-  assert.match(APP_HTML, /x\.last_city,x\.last_region,x\.last_country/);
+  assert.doesNotMatch(worker, /AS last_ip/);
+  assert.doesNotMatch(worker, /AS last_country/);
+  assert.match(APP_HTML, /<th>Lokasi<\/th>/);
+  assert.match(APP_HTML, /x\.last_district,x\.last_city,x\.last_region/);
+  assert.match(APP_HTML, /user\.last_district,user\.last_city,user\.last_region/);
+  assert.doesNotMatch(APP_HTML, /x\.last_ip|x\.last_country|user\.last_ip|user\.last_country/);
   assert.doesNotMatch(APP_HTML, /<th>ID Pengguna<\/th>/);
 });
 
