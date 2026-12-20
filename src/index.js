@@ -1266,7 +1266,7 @@ async function routeApi(request, env, ctx) {
     requireRole(user, ['admin']);
     return fail('Detail rekening tersedia melalui detail masing-masing User.', 403, 'ACCOUNT_DETAILS_MOVED_TO_USER_DETAIL');
   }
-  const adminUserDetailMatch = path.match(/^\\/api\\/admin\\/users\\/([0-9a-f-]{36})\\/detail$/i);
+  const adminUserDetailMatch = path.match(/^\/api\/admin\/users\/([0-9a-f-]{36})\/detail$/i);
   if (adminUserDetailMatch && method === 'GET') {
     requireRole(user, ['admin']);
     const userId = adminUserDetailMatch[1];
