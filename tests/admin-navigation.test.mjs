@@ -107,16 +107,18 @@ test('Admin notification bell includes pending Trade settlements without a dashb
   assert.ok(APP_HTML.includes('newItems.length'));
   assert.ok(!APP_HTML.includes('id="admin-transaction-alert"'));
   assert.ok(!APP_HTML.includes('adminTransactionNoticeMarkup('));
-  assert.ok(APP_HTML.includes("['pendingDeposits','Menunggu','◷',String(pendingDepositCount+pendingWithdrawalCount+pendingTradeCount),'Deposit · Withdrawal · Trade settlement']"));
+  assert.ok(APP_HTML.includes("const pendingDestination=(pendingDepositCount+pendingWithdrawalCount)>0?'transactions':pendingTradeCount>0?'trading':'transactions'"));
+  assert.ok(APP_HTML.includes("['pendingDeposits','Menunggu','◷',String(pendingDepositCount+pendingWithdrawalCount+pendingTradeCount),'Deposit · Withdrawal · Trade settlement',pendingDestination]"));
 });
 
 
-test('Admin removes standalone Saldo, Rekening and Undangan menus and shows whitelist codes at the bottom of Dashboard', () => {
+test('Admin removes standalone Saldo, Rekening and Undangan menus and shows compact invitation codes above bottom navigation', () => {
   for (const tab of ['wallet','accounts','invites']) {
     assert.ok(!APP_HTML.includes(`data-admin-tab="${tab}"`));
     assert.ok(!APP_HTML.includes(`data-admin-panel="${tab}"`));
   }
-  assert.ok(APP_HTML.includes('nx-admin-invite-footer'));
+  assert.ok(APP_HTML.includes('class="nx-admin-invite-inline"'));
+  assert.ok(!APP_HTML.includes('nx-admin-invite-footer'));
   assert.ok(APP_HTML.includes('inexus'));
   assert.ok(APP_HTML.includes('nexuslive'));
   assert.ok(APP_HTML.includes('inv.allowedCodes'));
@@ -124,6 +126,26 @@ test('Admin removes standalone Saldo, Rekening and Undangan menus and shows whit
   assert.ok(!APP_HTML.includes("['wallet','Saldo']"));
   assert.ok(!APP_HTML.includes("['accounts','Rekening']"));
   assert.ok(!APP_HTML.includes("['invites','Undangan']"));
+});
+
+
+test('Admin dashboard statistics are clickable and open their matching panels', () => {
+  assert.ok(APP_HTML.includes('class="nx-admin-stat" data-admin-stat="'+x[0]+'" data-admin-stat-tab="'+x[5]+'"'));
+  assert.ok(APP_HTML.includes("if(b.dataset.adminStatTab){"));
+  assert.ok(APP_HTML.includes("'users'],['approvedDepositIdr','Deposit'"));
+  assert.ok(APP_HTML.includes("'transactions'],['approvedWithdrawalIdr','Penarikan'"));
+  assert.ok(APP_HTML.includes("pendingDestination"));
+});
+
+test('Admin transaction table has working horizontal arrows and visible pagination arrows', () => {
+  assert.ok(APP_HTML.includes('class="nx-admin-table-scroll-controls"'));
+  assert.ok(APP_HTML.includes('data-admin-table-scroll="left"'));
+  assert.ok(APP_HTML.includes('data-admin-table-scroll="right"'));
+  assert.ok(APP_HTML.includes("wrap.scrollBy({left:b.dataset.adminTableScroll==='right'?distance:-distance,behavior:'smooth'})"));
+  assert.ok(APP_HTML.includes('>←</button>'));
+  assert.ok(APP_HTML.includes('>→</button>'));
+  assert.ok(APP_HTML.includes('.nx-admin-console .nx-list-pagination .owner-page-arrow{'));
+  assert.ok(APP_HTML.includes('padding:8px 10px calc(136px + env(safe-area-inset-bottom))'));
 });
 
 test('Admin User tab uses the User label and User detail includes every activity source', () => {
