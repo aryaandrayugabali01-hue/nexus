@@ -141,7 +141,7 @@ test('Owner activity feed is limited to Admin actions and important transaction 
     assert.ok(!route.includes("'" + excluded + "'"), 'unexpected activity included: ' + excluded);
   }
   assert.match(route, /ROW_NUMBER\(\) OVER/);
-  assert.match(route, /WHERE event_rank=1/);
+  assert.match(route, /filters = \['event_rank=1'\]/);
   assert.match(route, /LIMIT \? OFFSET \?/);
   assert.match(route, /current_status/);
   assert.ok(ui.includes("api('/api/owner/audit?'+auditParams.toString())"));
