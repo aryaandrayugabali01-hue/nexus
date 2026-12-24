@@ -1524,8 +1524,36 @@ async function routeApi(request, env, ctx) {
     if(path==='/api/admin/audit'&&method==='GET'){requireRole(user,['admin']);const logs=await env.DB.prepare("SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id WHERE a.actor_user_id=? OR a.actor_user_id IN (SELECT id FROM users WHERE role='admin') ORDER BY a.created_at DESC LIMIT 200").bind(user.id).all();return json({ok:true,logs:logs.results||[]});}
     if (path === '/api/owner/audit' && method === 'GET') {
       requireRole(user, ['owner']);
-      const rows = await env.DB.prepare(`SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id ORDER BY a.created_at DESC LIMIT 300`).all();
-      return json({ ok: true, logs: rows.results || [] });
+      const url = new URL(request.url);
+      const limit = Number(url.searchParams.get('limit') || 10);
+      const offset = Number(url.searchParams.get('offset') || 0);
+      if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) return fail('limit harus 1 sampai 100.', 400);
+      if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000) return fail('offset harus 0 sampai 100000.', 400);
+      const actions = [
+        'ADMIN_LOGIN','ADMIN_LOGOUT','USER_FROZEN','USER_UNFROZEN',
+        'DEPOSIT_REQUESTED','DEPOSIT_APPROVED','DEPOSIT_REJECTED',
+        'WITHDRAWAL_REQUESTED','WITHDRAWAL_APPROVED','WITHDRAWAL_REJECTED',
+        'TRADE_OPENED','TRADE_SETTLED','EXCHANGE_EXECUTED'
+      ];
+      const placeholders = actions.map(() => '?').join(',');
+      const ranked = "WITH ranked AS (SELECT a.*,ROW_NUMBER() OVER (PARTITION BY CASE WHEN a.entity_type IN ('DEPOSIT','WITHDRAWAL','POSITION','EXCHANGE') THEN a.entity_type||':'||COALESCE(a.entity_id,'') ELSE a.id END ORDER BY a.created_at DESC,a.id DESC) AS event_rank FROM audit_logs a WHERE a.action IN (" + placeholders + "))";
+      const [count, rows] = await Promise.all([
+        env.DB.prepare(ranked + " SELECT COUNT(*) AS total FROM ranked WHERE event_rank=1").bind(...actions).first(),
+        env.DB.prepare(ranked + " SELECT a.id,a.actor_user_id,a.action,a.entity_type,a.entity_id,a.metadata_json,a.created_at,COALESCE(actor.display_name,actor.email,'-') AS actor_name,COALESCE(actor.role,'-') AS actor_role,COALESCE(target.display_name,target.phone,'') AS target_name,COALESCE(d.asset,w.asset,p.symbol) AS transaction_asset,d.amount_units AS deposit_amount_units,w.amount_units AS withdrawal_amount_units,COALESCE(d.status,w.status,p.status,CASE WHEN a.action='EXCHANGE_EXECUTED' THEN 'COMPLETED' END) AS current_status,p.symbol AS trade_symbol,p.side AS trade_side,p.margin_units AS trade_margin_units,p.pnl_units AS trade_pnl_units FROM ranked a LEFT JOIN users actor ON actor.id=a.actor_user_id LEFT JOIN deposit_requests d ON a.entity_type='DEPOSIT' AND d.id=a.entity_id LEFT JOIN withdrawal_requests w ON a.entity_type='WITHDRAWAL' AND w.id=a.entity_id LEFT JOIN positions p ON a.entity_type='POSITION' AND p.id=a.entity_id LEFT JOIN users target ON target.id=COALESCE(CASE WHEN a.entity_type='USER' THEN a.entity_id END,CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.userId') END,d.user_id,w.user_id,p.user_id) WHERE a.event_rank=1 ORDER BY a.created_at DESC,a.id DESC LIMIT ? OFFSET ?").bind(...actions, limit, offset).all()
+      ]);
+      const logs = (rows.results || []).map(row => ({
+        ...row,
+        transactionAmount: row.deposit_amount_units !== null && row.deposit_amount_units !== undefined
+          ? formatAssetUnits(row.transaction_asset, row.deposit_amount_units)
+          : row.withdrawal_amount_units !== null && row.withdrawal_amount_units !== undefined
+            ? formatAssetUnits(row.transaction_asset, row.withdrawal_amount_units)
+            : row.trade_margin_units !== null && row.trade_margin_units !== undefined
+              ? formatUnits(row.trade_margin_units)
+              : null,
+        tradeMargin: row.trade_margin_units !== null && row.trade_margin_units !== undefined ? formatUnits(row.trade_margin_units) : null,
+        tradeProfitLoss: row.trade_pnl_units !== null && row.trade_pnl_units !== undefined ? formatUnits(row.trade_pnl_units) : null
+      }));
+      return json({ ok: true, logs, total: Number(count?.total || 0), limit, offset });
     }
     return fail('Endpoint admin tidak ditemukan.', 404, 'NOT_FOUND');
   }
