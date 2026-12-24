@@ -3194,9 +3194,9 @@ async function ownerView(){
   const auditRows=auditLogs.map(function(x,index){
     const action=String(x.action||'');
     let metadata={};
-    try{metadata=JSON.parse(x.metadata_json||'{}')}catch{}
-    const asset=String(x.transaction_asset||metadata.asset||'').toUpperCase();
-    const current=String(x.current_status||'').toUpperCase();
+    metadata=x.metadata&&typeof x.metadata==='object'?x.metadata:{};
+    const asset=String(x.transactionAsset||metadata.asset||'').toUpperCase();
+    const current=String(x.currentStatus||'').toUpperCase();
     let status='SELESAI';
     if(action==='ADMIN_LOGIN')status='LOGIN';
     else if(action==='ADMIN_LOGOUT')status='LOGOUT';
@@ -3210,8 +3210,8 @@ async function ownerView(){
     if(action.startsWith('DEPOSIT_')||action.startsWith('WITHDRAWAL_')){
       detail=asset==='IDR'?'Rp '+String(x.transactionAmount||money(metadata.amount||0,0)):String(x.transactionAmount||money(metadata.amount||0,4))+' '+asset;
     }else if(action.startsWith('TRADE_')){
-      const symbol=String(x.trade_symbol||metadata.symbol||'');
-      const side=String(x.trade_side||metadata.side||'');
+      const symbol=String(x.tradeSymbol||metadata.symbol||'');
+      const side=String(x.tradeSide||metadata.side||'');
       const margin=String(x.tradeMargin||metadata.margin||'');
       detail=[symbol,side,margin?'Margin '+money(Number(margin),4)+' USDT':'',metadata.pnl!==undefined?'P/L '+money(Number(metadata.pnl),4)+' USDT':''].filter(Boolean).join(' · ');
     }else if(action==='EXCHANGE_EXECUTED'){
@@ -3224,11 +3224,11 @@ async function ownerView(){
     }else if(action==='ADMIN_LOGIN'||action==='ADMIN_LOGOUT'){
       detail=String(metadata.username||'');
     }
-    const actorRole=x.actor_role==='admin'?'Admin':'User';
-    const actor=actorRole+' · '+String(x.actor_name||'-');
-    const target=String(x.target_name|| (x.actor_role==='user'?x.actor_name:'-') || '-');
+    const actorRole=x.actorRole==='admin'?'Admin':'User';
+    const actor=actorRole+' · '+String(x.actorName||'-');
+    const target=String(x.targetName|| (x.actorRole==='user'?x.actorName:'-') || '-');
     const statusClass=['DISETUJUI','SELESAI','DIAKTIFKAN','LOGIN'].includes(status)?'success':(['MENUNGGU','MENUNGGU SETTLEMENT','DITOLAK','DIBEKUKAN'].includes(status)?'warning':'');
-    const when=x.created_at?new Date(x.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
+    const when=x.createdAt?new Date(x.createdAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
     return '<tr><td class="owner-data-no">'+(state.ownerAuditOffset+index+1)+'</td><td><b class="owner-data-time">'+esc(when)+'</b></td><td><b>'+esc(auditActionLabels[action]||action)+'</b></td><td>'+esc(actor)+'</td><td>'+esc(target)+'</td><td>'+esc(detail||'-')+'</td><td><span class="tag '+statusClass+'">'+esc(status)+'</span></td></tr>';
   }).join('');
   const auditCurrentPage=Math.floor(state.ownerAuditOffset/auditPageSize)+1;
