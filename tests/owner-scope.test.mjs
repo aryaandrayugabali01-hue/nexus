@@ -144,10 +144,33 @@ test('Owner activity feed is limited to Admin actions and important transaction 
   assert.match(route, /WHERE event_rank=1/);
   assert.match(route, /LIMIT \? OFFSET \?/);
   assert.match(route, /current_status/);
-  assert.match(ui, /api\('\/api\/owner\/audit\?limit=10&offset='/);
+  assert.ok(ui.includes("api('/api/owner/audit?'+auditParams.toString())"));
   assert.match(ui, /ownerPanel\('activity',auditPanel\)/);
   assert.match(ui, /ownerAuditOffset/);
   assert.match(ui, /MENUNGGU SETTLEMENT/);
   assert.match(ui, /DITOLAK/);
   assert.match(ui, /Aktivitas Admin & Transaksi Penting/);
+});
+
+test('Owner Activity filters by category and current transaction status before pagination', () => {
+  const start = worker.indexOf("if (path === '/api/owner/audit' && method === 'GET')");
+  const end = worker.indexOf("return fail('Endpoint admin tidak ditemukan.'", start);
+  const route = worker.slice(start, end);
+  for (const marker of [
+    "['all','admin','deposit','withdraw','trade','exchange']",
+    "['all','pending','approved','rejected','settlement_pending','completed']",
+    "COALESCE(d.status,w.status)='PENDING'",
+    "COALESCE(d.status,w.status)='APPROVED'",
+    "COALESCE(d.status,w.status)='REJECTED'",
+    "p.status='OPEN'",
+    "COUNT(*) AS total",
+    "LIMIT ? OFFSET ?"
+  ]) assert.ok(route.includes(marker), 'missing Owner activity filter marker: ' + marker);
+  for (const marker of [
+    'owner-audit-filter-form',
+    'ownerAuditType',
+    'ownerAuditStatus',
+    'data-owner-audit-reset',
+    "api('/api/owner/audit?'+auditParams.toString())"
+  ]) assert.ok(ui.includes(marker), 'missing Owner activity UI marker: ' + marker);
 });
