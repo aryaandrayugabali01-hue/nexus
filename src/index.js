@@ -1560,7 +1560,7 @@ async function routeApi(request, env, ctx) {
       } else if (status === 'approved') {
         filters.push("a.action IN ('DEPOSIT_REQUESTED','DEPOSIT_APPROVED','DEPOSIT_REJECTED','WITHDRAWAL_REQUESTED','WITHDRAWAL_APPROVED','WITHDRAWAL_REJECTED') AND COALESCE(d.status,w.status)='APPROVED'");
       } else if (status === 'rejected') {
-        filters.push("a.action IN ('DEPOSIT_REQUESTED','DEPOSIT_APPROVED','DEPOSIT_REJECTED','WITHDRAWAL_REQUESTED','WITHDRAWAL_REJECTED') AND COALESCE(d.status,w.status)='REJECTED'");
+        filters.push("a.action IN ('DEPOSIT_REQUESTED','DEPOSIT_APPROVED','DEPOSIT_REJECTED','WITHDRAWAL_REQUESTED','WITHDRAWAL_APPROVED','WITHDRAWAL_REJECTED') AND COALESCE(d.status,w.status)='REJECTED'");
       } else if (status === 'settlement_pending') {
         filters.push("a.action IN ('TRADE_OPENED','TRADE_SETTLED') AND p.status='OPEN'");
       } else if (status === 'completed') {
