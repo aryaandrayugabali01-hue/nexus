@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
 
-test('Owner console is split into Home, Transaksi, Kelola Admin and Kontrol Sistem', () => {
-  const tabs = ['home','transactions','admins','system'];
-  assert.ok(APP_HTML.includes("ownerNav=[['home','⌂','Home'],['transactions','⇄','Transaksi'],['admins','♙','Kelola Admin'],['system','⚙','Kontrol Sistem']]"));
+test('Owner console is split into Home, Transaksi, Aktivitas, Kelola Admin and Kontrol Sistem', () => {
+  const tabs = ['home','transactions','activity','admins','system'];
+  assert.ok(APP_HTML.includes("ownerNav=[['home','⌂','Home'],['transactions','⇄','Transaksi'],['activity','◷','Aktivitas'],['admins','♙','Kelola Admin'],['system','⚙','Kontrol Sistem']]"));
   const quote = String.fromCharCode(39);
   assert.ok(APP_HTML.includes('data-owner-tab="' + quote + '+item[0]+' + quote + '"'), 'Owner nav data binding is missing');
   assert.ok(APP_HTML.includes('data-owner-panel="' + quote + '+name+' + quote + '"'), 'Owner panel data binding is missing');
