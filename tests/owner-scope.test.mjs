@@ -125,3 +125,29 @@ test('Owner wallet reconciliation remains read-only and Admin cannot manually ch
   assert.ok(worker.includes('ADMIN_WALLET_ADJUSTMENT_DISABLED'));
   assert.ok(worker.includes("path === '/api/admin/wallet/adjust' && method === 'POST'"));
 });
+
+test('Owner activity feed is limited to Admin actions and important transaction states', () => {
+  const start = worker.indexOf("if (path === '/api/owner/audit' && method === 'GET')");
+  const end = worker.indexOf("return fail('Endpoint admin tidak ditemukan.'", start);
+  const route = worker.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  for (const action of [
+    'ADMIN_LOGIN','ADMIN_LOGOUT','USER_FROZEN','USER_UNFROZEN',
+    'DEPOSIT_REQUESTED','DEPOSIT_APPROVED','DEPOSIT_REJECTED',
+    'WITHDRAWAL_REQUESTED','WITHDRAWAL_APPROVED','WITHDRAWAL_REJECTED',
+    'TRADE_OPENED','TRADE_SETTLED','EXCHANGE_EXECUTED'
+  ]) assert.ok(route.includes("'" + action + "'"), 'missing selected Owner activity: ' + action);
+  for (const excluded of ['USER_LOGIN','USER_LOGOUT','USER_REGISTERED','OWNER_LOGIN','OWNER_LOGOUT','SYSTEM_PAUSED','SYSTEM_RESUMED','MOU_SIGNED']) {
+    assert.ok(!route.includes("'" + excluded + "'"), 'unexpected activity included: ' + excluded);
+  }
+  assert.match(route, /ROW_NUMBER\(\) OVER/);
+  assert.match(route, /WHERE event_rank=1/);
+  assert.match(route, /LIMIT \? OFFSET \?/);
+  assert.match(route, /current_status/);
+  assert.match(ui, /api\('\/api\/owner\/audit\?limit=10&offset='/);
+  assert.match(ui, /ownerPanel\('activity',auditPanel\)/);
+  assert.match(ui, /ownerAuditOffset/);
+  assert.match(ui, /MENUNGGU SETTLEMENT/);
+  assert.match(ui, /DITOLAK/);
+  assert.match(ui, /Aktivitas Admin & Transaksi Penting/);
+});
