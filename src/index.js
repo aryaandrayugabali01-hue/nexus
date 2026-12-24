@@ -1527,8 +1527,12 @@ async function routeApi(request, env, ctx) {
       const url = new URL(request.url);
       const limit = Number(url.searchParams.get('limit') || 10);
       const offset = Number(url.searchParams.get('offset') || 0);
+      const type = String(url.searchParams.get('type') || 'all');
+      const status = String(url.searchParams.get('status') || 'all');
       if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) return fail('limit harus 1 sampai 100.', 400);
       if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000) return fail('offset harus 0 sampai 100000.', 400);
+      if (!['all','admin','deposit','withdraw','trade','exchange'].includes(type)) return fail('Jenis filter aktivitas tidak valid.', 400);
+      if (!['all','pending','approved','rejected','settlement_pending','completed'].includes(status)) return fail('Filter status aktivitas tidak valid.', 400);
       const actions = [
         'ADMIN_LOGIN','ADMIN_LOGOUT','USER_FROZEN','USER_UNFROZEN',
         'DEPOSIT_REQUESTED','DEPOSIT_APPROVED','DEPOSIT_REJECTED',
@@ -1537,9 +1541,36 @@ async function routeApi(request, env, ctx) {
       ];
       const placeholders = actions.map(() => '?').join(',');
       const ranked = "WITH ranked AS (SELECT a.*,ROW_NUMBER() OVER (PARTITION BY CASE WHEN a.entity_type IN ('DEPOSIT','WITHDRAWAL','POSITION','EXCHANGE') THEN a.entity_type||':'||COALESCE(a.entity_id,'') ELSE a.id END ORDER BY a.created_at DESC,a.id DESC) AS event_rank FROM audit_logs a WHERE a.action IN (" + placeholders + "))";
+      const actionGroups = {
+        admin: ['ADMIN_LOGIN','ADMIN_LOGOUT','USER_FROZEN','USER_UNFROZEN'],
+        deposit: ['DEPOSIT_REQUESTED','DEPOSIT_APPROVED','DEPOSIT_REJECTED'],
+        withdraw: ['WITHDRAWAL_REQUESTED','WITHDRAWAL_APPROVED','WITHDRAWAL_REJECTED'],
+        trade: ['TRADE_OPENED','TRADE_SETTLED'],
+        exchange: ['EXCHANGE_EXECUTED']
+      };
+      const filters = ['event_rank=1'];
+      const filterBindings = [];
+      if (type !== 'all') {
+        const group = actionGroups[type];
+        filters.push('a.action IN (' + group.map(() => '?').join(',') + ')');
+        filterBindings.push(...group);
+      }
+      if (status === 'pending') {
+        filters.push("a.action IN ('DEPOSIT_REQUESTED','DEPOSIT_APPROVED','DEPOSIT_REJECTED','WITHDRAWAL_REQUESTED','WITHDRAWAL_APPROVED','WITHDRAWAL_REJECTED') AND COALESCE(d.status,w.status)='PENDING'");
+      } else if (status === 'approved') {
+        filters.push("a.action IN ('DEPOSIT_REQUESTED','DEPOSIT_APPROVED','DEPOSIT_REJECTED','WITHDRAWAL_REQUESTED','WITHDRAWAL_APPROVED','WITHDRAWAL_REJECTED') AND COALESCE(d.status,w.status)='APPROVED'");
+      } else if (status === 'rejected') {
+        filters.push("a.action IN ('DEPOSIT_REQUESTED','DEPOSIT_APPROVED','DEPOSIT_REJECTED','WITHDRAWAL_REQUESTED','WITHDRAWAL_REJECTED') AND COALESCE(d.status,w.status)='REJECTED'");
+      } else if (status === 'settlement_pending') {
+        filters.push("a.action IN ('TRADE_OPENED','TRADE_SETTLED') AND p.status='OPEN'");
+      } else if (status === 'completed') {
+        filters.push("((a.action IN ('TRADE_OPENED','TRADE_SETTLED') AND p.status IS NOT NULL AND p.status<>'OPEN') OR a.action='EXCHANGE_EXECUTED')");
+      }
+      const auditFrom = " FROM ranked a LEFT JOIN users actor ON actor.id=a.actor_user_id LEFT JOIN deposit_requests d ON a.entity_type='DEPOSIT' AND d.id=a.entity_id LEFT JOIN withdrawal_requests w ON a.entity_type='WITHDRAWAL' AND w.id=a.entity_id LEFT JOIN positions p ON a.entity_type='POSITION' AND p.id=a.entity_id LEFT JOIN users target ON target.id=COALESCE(CASE WHEN a.entity_type='USER' THEN a.entity_id END,CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.userId') END,d.user_id,w.user_id,p.user_id)";
+      const auditWhere = " WHERE " + filters.join(' AND ');
       const [count, rows] = await Promise.all([
-        env.DB.prepare(ranked + " SELECT COUNT(*) AS total FROM ranked WHERE event_rank=1").bind(...actions).first(),
-        env.DB.prepare(ranked + " SELECT a.action,a.entity_type,a.metadata_json,a.created_at,COALESCE(actor.display_name,actor.email,'-') AS actor_name,COALESCE(actor.role,'-') AS actor_role,COALESCE(target.display_name,target.phone,'') AS target_name,COALESCE(d.asset,w.asset,p.symbol) AS transaction_asset,d.amount_units AS deposit_amount_units,w.amount_units AS withdrawal_amount_units,COALESCE(d.status,w.status,p.status,CASE WHEN a.action='EXCHANGE_EXECUTED' THEN 'COMPLETED' END) AS current_status,p.symbol AS trade_symbol,p.side AS trade_side,p.margin_units AS trade_margin_units,p.pnl_units AS trade_pnl_units FROM ranked a LEFT JOIN users actor ON actor.id=a.actor_user_id LEFT JOIN deposit_requests d ON a.entity_type='DEPOSIT' AND d.id=a.entity_id LEFT JOIN withdrawal_requests w ON a.entity_type='WITHDRAWAL' AND w.id=a.entity_id LEFT JOIN positions p ON a.entity_type='POSITION' AND p.id=a.entity_id LEFT JOIN users target ON target.id=COALESCE(CASE WHEN a.entity_type='USER' THEN a.entity_id END,CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.userId') END,d.user_id,w.user_id,p.user_id) WHERE a.event_rank=1 ORDER BY a.created_at DESC,a.id DESC LIMIT ? OFFSET ?").bind(...actions, limit, offset).all()
+        env.DB.prepare(ranked + " SELECT COUNT(*) AS total" + auditFrom + auditWhere).bind(...actions, ...filterBindings).first(),
+        env.DB.prepare(ranked + " SELECT a.action,a.entity_type,a.metadata_json,a.created_at,COALESCE(actor.display_name,actor.email,'-') AS actor_name,COALESCE(actor.role,'-') AS actor_role,COALESCE(target.display_name,target.phone,'') AS target_name,COALESCE(d.asset,w.asset,p.symbol) AS transaction_asset,d.amount_units AS deposit_amount_units,w.amount_units AS withdrawal_amount_units,COALESCE(d.status,w.status,p.status,CASE WHEN a.action='EXCHANGE_EXECUTED' THEN 'COMPLETED' END) AS current_status,p.symbol AS trade_symbol,p.side AS trade_side,p.margin_units AS trade_margin_units,p.pnl_units AS trade_pnl_units" + auditFrom + auditWhere + " ORDER BY a.created_at DESC,a.id DESC LIMIT ? OFFSET ?").bind(...actions, ...filterBindings, limit, offset).all()
       ]);
       const metadataFields = ['username','asset','amount','note','previousStatus','status','symbol','side','hands','margin','quantity','multiplier','entryPrice','pnl','returned','fromAsset','toAsset','from','to','fee','exchangeRate'];
       const logs = (rows.results || []).map(row => {
@@ -1570,7 +1601,7 @@ async function routeApi(request, env, ctx) {
           tradeProfitLoss: row.trade_pnl_units !== null && row.trade_pnl_units !== undefined ? formatUnits(row.trade_pnl_units) : null
         };
       });
-      return json({ ok: true, logs, total: Number(count?.total || 0), limit, offset });
+      return json({ ok: true, logs, total: Number(count?.total || 0), limit, offset, filters: { type, status } });
     }
     return fail('Endpoint admin tidak ditemukan.', 404, 'NOT_FOUND');
   }
